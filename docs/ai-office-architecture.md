@@ -544,3 +544,12 @@ diperbaiki.
   jam/menit/detik) untuk `Clock_*` (dulu cakram polos).
 - Studio dirapikan: green screen putih kedua yang terpasang melintang di tengah set, sekat lipat (2), kardus, dan
   gulungan kabel dihapus (`Office.tsx` `Studio`, `Fitout.tsx`).
+
+## 30. Papan tulis, flip chart, TV, APAR, tempat sampah (2026-11-29)
+
+`props.py`: `whiteboard_mobile` (bingkai aluminium, baki spidol + 3 spidol, 2 tiang, kaki T beroda) untuk
+`Whiteboard_02`/`Darkboard_*`; `whiteboard_wall` untuk papan dinding (`Whiteboard_01`, `Blackboard_*`; papan gelap
+diwarnai di kit); `flipchart` (easel kayu 3 kaki, kertas bergrafik `chartTexture`); `tv_wall` / `tv_rolling` (bezel
+tipis, layar ber-UV, braket / tiang + alas beroda) untuk `TV_Wall_*` / `Rolling_TV_*`; `fire_extinguisher` (tabung
+membulat, katup, tuas, selang, label) dan `waste_bin` (tabung meruncing berbibir) untuk `Fire_Extinguisher_*`,
+`Bin_*`, `Trashbin_*`.

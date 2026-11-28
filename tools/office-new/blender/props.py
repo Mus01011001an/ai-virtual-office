@@ -586,6 +586,75 @@ def wall_clock(R=0.17):
     p.append(cyl(0.008, 0.01, (0, -0.03, 0), 'Plastic', 10, rot=(math.pi / 2, 0, 0)))
     return model('wall_clock', p)
 
+
+# ------------------------------------------------------------------ papan, flip chart, TV, APAR, tempat sampah
+def whiteboard(name, mobile):
+    """Papan tulis: bingkai aluminium, baki spidol; beroda (2 tiang, kaki T, roda) atau menempel dinding (pusat di 0)."""
+    W, H = (1.56, 1.05) if mobile else (1.8, 1.1)
+    zc = 1.325 if mobile else 0.0
+    yb = 0.0 if mobile else -0.02
+    p = [box((W, 0.02, H), (0, yb, zc), 'Board', 0.002)]
+    for sz in (-1, 1):
+        p.append(box((W + 0.03, 0.03, 0.022), (0, yb, zc + sz * (H / 2 + 0.008)), 'Frame', 0.006, 2))
+    for sx in (-1, 1):
+        p.append(box((0.022, 0.03, H + 0.03), (sx * (W / 2 + 0.008), yb, zc), 'Frame', 0.006, 2))
+    p.append(box((W * 0.7, 0.07, 0.02), (0, yb - 0.04, zc - H / 2 - 0.02), 'Frame', 0.006))
+    for k in range(3):
+        p.append(cyl(0.008, 0.12, (-0.2 + k * 0.1, yb - 0.05, zc - H / 2 - 0.0), ('Can1', 'Can2', 'Plastic')[k], 8, rot=(0, math.pi / 2, 0)))
+    if mobile:
+        for sx in (-1, 1):
+            x = sx * (W / 2 + 0.04)
+            p.append(box((0.035, 0.035, 1.9), (x, 0, 0.98), 'Frame', 0.006))
+            p.append(box((0.04, 0.55, 0.04), (x, 0, 0.07), 'Frame', 0.008))
+            for sy in (-1, 1):
+                p.append(cyl(0.03, 0.025, (x, sy * 0.25, 0.03), 'Plastic', 12, rot=(0, math.pi / 2, 0)))
+    return model(name, p)
+
+
+def flipchart():
+    p = []
+    for x, y in ((-0.32, -0.12), (0.32, -0.12), (0.0, 0.32)):
+        p.append(rod((x * 0.8, y * 0.3, 1.75), (x, y, 0.0), 0.014, 'Wood', 8))
+    p.append(box((0.78, 0.02, 1.0), (0, -0.07, 1.35), 'Board', 0.004, rot=(-0.12, 0, 0)))
+    p.append(screen(0.7, 0.92, (0, -0.085, 1.35), 'Chart'))
+    p[-1].rotation_euler = (1.5708 - 0.12, 0, 0)
+    p.append(box((0.82, 0.03, 0.03), (0, -0.04, 1.86), 'Metal', 0.006, rot=(-0.12, 0, 0)))
+    p.append(box((0.7, 0.06, 0.02), (0, -0.13, 0.84), 'Wood', 0.004))
+    return model('flipchart', p)
+
+
+def tv_panel(name, rolling):
+    p = [box((1.22, 0.035, 0.71), (0, 0.0, 1.45 if rolling else 0.0), 'Plastic', 0.004)]
+    zc = 1.45 if rolling else 0.0
+    p.append(screen(1.19, 0.68, (0, -0.0185, zc)))
+    p.append(box((0.4, 0.03, 0.25), (0, 0.03, zc), 'Metal', 0.01))
+    if rolling:
+        p.append(box((0.06, 0.04, 1.5), (0, 0.06, 0.82), 'Metal', 0.008))
+        p.append(box((0.7, 0.5, 0.04), (0, 0.06, 0.07), 'Metal', 0.01))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                p.append(cyl(0.03, 0.025, (sx * 0.3, 0.06 + sy * 0.2, 0.03), 'Plastic', 12, rot=(0, math.pi / 2, 0)))
+    return model(name, p)
+
+
+def fire_extinguisher():
+    p = [cyl(0.075, 0.42, (0, 0, 0.23), 'Red', 24, bevel=0.01)]
+    p.append(sphere(0.075, (0, 0, 0.44), 'Red', scale=(1, 1, 0.6), segs=20, rings=8))
+    p.append(cyl(0.022, 0.06, (0, 0, 0.5), 'Metal', 12))
+    p.append(box((0.03, 0.14, 0.015), (0, 0.04, 0.545), 'Metal', 0.004, rot=(0.25, 0, 0)))
+    p.append(box((0.03, 0.12, 0.012), (0, 0.03, 0.525), 'Metal', 0.004))
+    p.append(rod((0, -0.02, 0.52), (0.07, -0.09, 0.3), 0.009, 'Plastic', 8))
+    p.append(box((0.09, 0.01, 0.12), (0, -0.075, 0.26), 'Mat', 0.002))
+    p.append(cyl(0.078, 0.01, (0, 0, 0.02), 'Plastic', 24))
+    return model('fire_extinguisher', p)
+
+
+def waste_bin():
+    p = [cyl(0.13, 0.4, (0, 0, 0.2), 'Metal', 24, r2=0.16, bevel=0.004)]
+    p.append(torus(0.158, 0.008, (0, 0, 0.4), 'Metal', seg=32, ring=6))
+    p.append(cyl(0.148, 0.004, (0, 0, 0.392), 'Plastic', 24))
+    return model('waste_bin', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -639,3 +708,10 @@ def build():
     tripod_camera()
     softbox_light()
     wall_clock()
+    whiteboard('whiteboard_mobile', True)
+    whiteboard('whiteboard_wall', False)
+    flipchart()
+    tv_panel('tv_wall', False)
+    tv_panel('tv_rolling', True)
+    fire_extinguisher()
+    waste_bin()
