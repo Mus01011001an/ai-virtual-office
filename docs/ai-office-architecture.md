@@ -569,3 +569,11 @@ shading halus) untuk `Tree_Round_*` (skala 0,75); `pine` (6 tingkat kerucut berg
   menggantikan `WeatherCover_01` (dulu lempeng krem bergaris biru).
 - `kit.ts` `Window_Awning_Slates_*` (atap teras barat): pergola — 2 balok gelap, bilah kayu melintang tiap 22 cm,
   2 tiang luar menapak lantai teras (dulu satu lempeng putih miring).
+
+## 33. Lift, peneduh jendela, pot beton (2026-11-29)
+
+- `props.py` `elevator_front`: portal stainless kedua sisi, kusen dalam, 2 daun pintu baja sikat bercelah tengah +
+  garis panel, tombol panggil menyala, penunjuk lantai di atas. `kit.ts` `wall()` memakainya untuk lubang lift
+  (dulu 2 lempeng abu + bingkai balok).
+- `Window_Awning_*` (peneduh jendela luar): rangka aluminium gelap + bilah louver miring (dulu lempeng krem).
+- `Concrete_Cube_*` (pintu masuk): pot beton bertepi miring berisi tanah + semak `plant_bush`.

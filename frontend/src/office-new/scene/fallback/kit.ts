@@ -281,12 +281,15 @@ function wall(name: string, pal: string, len: number, hole?: Hole, kind?: 'windo
     // pintu: kusen berprofil dari Blender (jamb, list penahan, architrave membulat kedua muka) — dulu 3 balok krem
     const casing = kind === 'door' ? kitModel(hole.x1 - hole.x0 > 1.5 ? 'door_casing_large' : 'door_casing', modelMaterials({ Casing: pbr('wood', '#5e4030') })) : null;
     if (casing) { casing.position.set((hole.x0 + hole.x1) / 2, 0, 0.075); g.add(casing); }
+    // lift: muka Blender (portal stainless, pintu baja sikat bercelah, tombol & penunjuk lantai)
+    const lift = kind === 'elevator' ? kitModel('elevator_front', modelMaterials({ Steel: mat('#b7bbc1', { metal: 0.8, rough: 0.28, smooth: true }), Can1: mat('#ff6a3a', { emissive: '#ff5a2a', ei: 2 }) })) : null;
+    if (lift) { lift.position.set((hole.x0 + hole.x1) / 2, 0, 0.075); g.add(lift); }
     const frame = mat(kind === 'elevator' ? '#9aa0a6' : '#e6e0d2');
     const f = 0.06;
     // Kusen menutupi sisi dalam lubang 3 mm: tanpa itu muka kusen sebidang persis dengan ujung dinding (x0/x1/y1)
     // dan GPU bergantian menggambar keduanya → berkedip (z-fighting) saat kamera bergerak.
     const e = 0.003;
-    if (!casing) {
+    if (!casing && !lift) {
       r(g, frame, [hole.x0 - f, hole.x0 + e], [hole.y0, hole.y1 + f], [-0.01, 0.17]);
       r(g, frame, [hole.x1 - e, hole.x1 + f], [hole.y0, hole.y1 + f], [-0.01, 0.17]);
       r(g, frame, [hole.x0 - e, hole.x1 + e], [hole.y1 - e, hole.y1 + f], [-0.01, 0.17]);
@@ -297,7 +300,7 @@ function wall(name: string, pal: string, len: number, hole?: Hole, kind?: 'windo
       r(g, mat(C.glassTint, { glass: true }), [hole.x0, hole.x1], [hole.y0, hole.y1], [0.07, 0.08]);
       r(g, frame, [(hole.x0 + hole.x1) / 2 - 0.025, (hole.x0 + hole.x1) / 2 + 0.025], [hole.y0, hole.y1], [0.06, 0.09]);
     }
-    if (kind === 'elevator') {
+    if (kind === 'elevator' && !lift) {
       const steel = mat('#b8bcc2', { metal: 0.6, rough: 0.35 });
       r(g, steel, [hole.x0, (hole.x0 + hole.x1) / 2 - 0.01], [0, hole.y1], [0.05, 0.09]);
       r(g, steel, [(hole.x0 + hole.x1) / 2 + 0.01, hole.x1], [0, hole.y1], [0.05, 0.09]);
@@ -448,8 +451,10 @@ function building(short: string, pal: string): THREE.Object3D | null {
   if (/^Window_Awning/.test(n)) {
     const g = new THREE.Group();
     const len = /Half|Corner/.test(n) ? 2.5 : 5;
-    const a = r(g, mat('#cfc9bd'), [0, len], [0, 0.05], [0, 0.7]);
-    a.rotation.x = 0.25;
+    // peneduh jendela: rangka aluminium gelap + bilah louver miring (dulu satu lempeng krem)
+    const fr = mat('#3a3d42', { metal: 0.5, rough: 0.45 }), lv = mat('#8c8f94', { metal: 0.6, rough: 0.4 });
+    for (const x of [0.02, len - 0.04]) { const arm = r(g, fr, [x, x + 0.04], [-0.02, 0.02], [0, 0.72]); arm.rotation.x = 0.25; }
+    for (let z = 0.06; z < 0.7; z += 0.09) { const sl = r(g, lv, [0.02, len - 0.02], [-0.06 - z * 0.25, -0.05 - z * 0.25 + 0.012], [z, z + 0.07]); sl.rotation.x = -0.5; }
     return g;
   }
   // penutup jendela luar Synty (kaca, tiang, jaring): di kit ini jatuh di dalam dinding → tidak digambar
@@ -995,7 +1000,8 @@ function furniture(n: string): THREE.Object3D | null {
     return g;
   }
   if (/^BikeStand/.test(n)) { for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.025, 6, 12, Math.PI), mat('#9aa0a6', { metal: 0.6 })); t.position.set(-0.75 + i * 0.5, 0, 0); g.add(t); } return g; }
-  if (/^Concrete_Cube/.test(n)) { b(g, mat('#9a9a94'), 0.6, 0.45, 0.6); return g; }
+  // pot beton di pintu masuk: kotak beton bertepi miring + semak di dalamnya (dulu balok abu kosong)
+  if (/^Concrete_Cube/.test(n)) { b(g, mat('#8f8c86', { rough: 0.9 }), 0.6, 0.45, 0.6); b(g, mat('#2b2018', { rough: 1 }), 0.52, 0.02, 0.52, 0, 0.44); const bush = kit('plant_bush'); if (bush) { bush.position.y = 0.3; bush.scale.setScalar(0.85); g.add(bush); } return g; }
   if (/^Janitor_Cart/.test(n)) { b(g, mat('#e0a43a'), 0.9, 0.9, 0.5); return g; }
   if (/^(Mop|Broom)/.test(n)) { cyl(g, mat(C.woodLight), 0.015, 1.3); b(g, mat('#e8e4da'), 0.25, 0.08, 0.08); return g; }
   if (/^Vacuum/.test(n)) { b(g, mat('#c3322b'), 0.3, 0.3, 0.4); return g; }

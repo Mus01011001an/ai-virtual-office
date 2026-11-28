@@ -761,6 +761,31 @@ def entrance_canopy(W=5.4, D=2.85):
             p.append(cyl(0.06, 0.012, (gx, gy - 0.025, 2.965), 'Glow', 16))
     return model('entrance_canopy', p)
 
+
+def elevator_front(W=1.1, H=2.2, wall=0.15):
+    """Muka lift: portal stainless kedua sisi, 2 daun pintu baja sikat dengan celah tengah & garis panel,
+    tombol panggil + penunjuk lantai menyala (sisi depan -Y). Pusat: tengah lubang, tengah tebal dinding."""
+    p = []
+    for side in (-1, 1):
+        y = side * (wall / 2 + 0.01)
+        for sx in (-1, 1):
+            p.append(box((0.1, 0.02, H + 0.1), (sx * (W / 2 + 0.05), y, (H + 0.1) / 2), 'Steel', 0.006, 2))
+        p.append(box((W + 0.2, 0.02, 0.1), (0, y, H + 0.05), 'Steel', 0.006, 2))
+    for sx in (-1, 1):
+        p.append(box((0.012, wall + 0.01, H), (sx * (W / 2 - 0.006), 0, H / 2), 'Steel', 0.002))
+    p.append(box((W, wall + 0.01, 0.012), (0, 0, H - 0.006), 'Steel', 0.002))
+    for sx in (-1, 1):
+        x = sx * (W / 4 + 0.002)
+        p.append(box((W / 2 - 0.016, 0.03, H - 0.02), (x, -0.01, H / 2 - 0.005), 'Steel', 0.003))
+        for z in (0.7, 1.5):
+            p.append(box((W / 2 - 0.06, 0.002, 0.006), (x, -0.026, z), 'Metal'))
+    p.append(box((0.09, 0.012, 0.2), (W / 2 + 0.2, -wall / 2 - 0.016, 1.1), 'Steel', 0.004))
+    for z in (1.05, 1.15):
+        p.append(cyl(0.016, 0.008, (W / 2 + 0.2, -wall / 2 - 0.024, z), 'GlowBlue' if z > 1.1 else 'Glow', 14, rot=(math.pi / 2, 0, 0)))
+    p.append(box((0.3, 0.012, 0.08), (0, -wall / 2 - 0.022, H + 0.19), 'Plastic', 0.004))
+    p.append(box((0.12, 0.004, 0.04), (0, -wall / 2 - 0.03, H + 0.19), 'Can1'))
+    return model('elevator_front', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -827,3 +852,4 @@ def build():
     bench()
     hedge()
     entrance_canopy()
+    elevator_front()
