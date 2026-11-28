@@ -60,6 +60,58 @@ export function marble(base: string, grout = true) {
   });
 }
 
+/**
+ * Lukisan untuk bingkai di dinding (6 gaya, warna redup seperti cetakan galeri): pegunungan senja, bidang warna,
+ * cakrawala laut, daun tropis, bukit berlapis, abstrak sapuan. Tekstur kuas halus di atasnya agar tidak tampak datar.
+ */
+export function artTexture(k: number) {
+  return canvasTex(`art${k % 6}`, 512, 640, (g) => {
+    seed = 101 + k * 17;
+    const W = 512, H = 640;
+    const grad = (stops: [number, string][], x0 = 0, y0 = 0, x1 = 0, y1 = H) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+    const hills = (base: number, amp: number, col: string, f: number) => {
+      g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W; x += 8) g.lineTo(x, base + Math.sin(x * f + k) * amp + Math.sin(x * f * 2.7 + k * 3) * amp * 0.35);
+      g.lineTo(W, H); g.closePath(); g.fill();
+    };
+    switch (k % 6) {
+      case 0: // pegunungan senja
+        g.fillStyle = grad([[0, '#2b2f45'], [0.55, '#c9825a'], [1, '#e8c39a']]); g.fillRect(0, 0, W, H);
+        g.fillStyle = 'rgba(255,226,180,0.85)'; g.beginPath(); g.arc(W * 0.62, H * 0.5, 46, 0, 7); g.fill();
+        hills(H * 0.55, 40, '#5b4a58', 0.012); hills(H * 0.66, 30, '#3e3443', 0.018); hills(H * 0.78, 22, '#2a2430', 0.025);
+        break;
+      case 1: // bidang warna (gaya galeri)
+        g.fillStyle = '#3a2f2a'; g.fillRect(0, 0, W, H);
+        for (const [y, h, c] of [[40, 250, '#9c4a32'], [310, 70, '#c99a5a'], [400, 200, '#3f4a52']] as [number, number, string][]) { g.fillStyle = c; g.globalAlpha = 0.92; g.fillRect(36, y, W - 72, h); }
+        g.globalAlpha = 1;
+        break;
+      case 2: // cakrawala laut
+        g.fillStyle = grad([[0, '#a9b8bf'], [0.5, '#d9d2c2'], [0.52, '#5f7a82'], [1, '#2f4650']]); g.fillRect(0, 0, W, H);
+        g.fillStyle = 'rgba(255,255,255,0.18)'; for (let i = 0; i < 40; i++) g.fillRect(rnd() * W, H * 0.55 + rnd() * H * 0.4, 20 + rnd() * 60, 2);
+        break;
+      case 3: { // daun tropis
+        g.fillStyle = '#d9cfbc'; g.fillRect(0, 0, W, H);
+        for (let i = 0; i < 9; i++) {
+          g.save(); g.translate(W * (0.2 + rnd() * 0.6), H * (0.2 + rnd() * 0.65)); g.rotate(rnd() * 6.28);
+          g.fillStyle = ['#2f4a3a', '#3f5e44', '#5a7a4e', '#24382c'][i % 4]; g.beginPath(); g.ellipse(0, 0, 40 + rnd() * 40, 110 + rnd() * 60, 0, 0, 7); g.fill();
+          g.strokeStyle = 'rgba(217,207,188,0.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -150); g.lineTo(0, 150); g.stroke(); g.restore();
+        }
+        break;
+      }
+      case 4: // bukit berlapis (pagi)
+        g.fillStyle = grad([[0, '#e9dcc4'], [1, '#cdb89a']]); g.fillRect(0, 0, W, H);
+        hills(H * 0.42, 26, '#b9a68a', 0.01); hills(H * 0.52, 30, '#9c8a72', 0.014); hills(H * 0.64, 28, '#7a6b5a', 0.02); hills(H * 0.78, 24, '#56493f', 0.028);
+        break;
+      default: // abstrak sapuan
+        g.fillStyle = '#e6ddcc'; g.fillRect(0, 0, W, H);
+        for (let i = 0; i < 14; i++) { g.strokeStyle = ['#2f3a4a', '#9c4a32', '#c99a5a', '#3f5e44', '#1f1c1a'][i % 5]; g.globalAlpha = 0.55 + rnd() * 0.4; g.lineWidth = 8 + rnd() * 40; g.lineCap = 'round'; g.beginPath(); g.moveTo(rnd() * W, rnd() * H); g.quadraticCurveTo(rnd() * W, rnd() * H, rnd() * W, rnd() * H); g.stroke(); }
+        g.globalAlpha = 1;
+    }
+    // tekstur kuas/kanvas halus
+    for (let i = 0; i < 2600; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)'; g.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 10, 1 + rnd() * 2); }
+  });
+}
+
 /** Papan kayu lurus (lounge, game room). */
 export function planks(base: string) {
   return canvasTex(`pl${base}`, 512, 512, (g) => {

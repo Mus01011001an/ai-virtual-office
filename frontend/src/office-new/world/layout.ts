@@ -280,7 +280,6 @@ export const FLOOR_DECOR: [string, number, number, number, number, number][] = [
   ['AirVent_02', 7.5, -14.55, 0, 1.25, 0.55],
   ['Cart_02', 8.8, -6.6, Math.PI / 2, 1.1, 0.7],
   ['Sink_01', 9.5, -5.6, -Math.PI / 2, 0.8, 0.8],
-  ['Janitor_Bucket_01', 8.6, -5.65, 0, 0.5, 0.5],
   // game room: retro gaming table, TV on wheels, mini fridge
   ['Table_01', 10.85, -13.6, Math.PI / 2, 1.35, 2.15],
   ['Rolling_TV_01', 16.8, -11.6, Math.PI, 1.3, 0.9],

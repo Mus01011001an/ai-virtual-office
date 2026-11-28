@@ -526,3 +526,13 @@ diperbaiki.
   batu gelap ber-overhang, bak cuci + keran; lemari gantung. `photocopier` (laci kertas, panel layar, kaca pindai);
   `Photocopier_02`/`Printer_0N` di meja diperkecil jadi printer laser.
 - Dibuang: kotak biru `Container_01` di konter dapur, `Printer_3D_Toy_01`.
+
+## 28. Lukisan galeri, tanpa troli kebersihan (2026-11-29)
+
+- Poster & `WallDressing_*` (dulu persegi warna polos) → lukisan berbingkai: `props.py` `art_portrait` (0,6 × 0,8) /
+  `art_landscape` (1,0 × 0,7) — bingkai kayu bertepi bulat, passe-partout, kanvas ber-UV; gambar dari
+  `textures.ts` `artTexture(k)` (6 gaya redup: pegunungan senja, bidang warna, cakrawala laut, daun tropis, bukit
+  berlapis, abstrak sapuan + tekstur kuas). Gaya & warna bingkai dipilih dari hash nama prop.
+- Dihapus (`assets.tsx` `REMOVED`): troli kebersihan kuning, pel, sapu, ember, papan "lantai basah", semprotan,
+  sertifikat, dinding foto karyawan, gambar anak (+ kotak tabrak `Janitor_Bucket_01` di `layout.ts`).
+- Luar gedung belum diubah (ditunda pemilik).

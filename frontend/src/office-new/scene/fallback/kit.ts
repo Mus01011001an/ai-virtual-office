@@ -4,7 +4,7 @@
 // muka ke +z, tebal z 0..0.15; lantai/plafon 2.5×2.5 dari pojok (x,z) ke (+x,+z).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { blobTexture, brick, carpet, chartTexture, detailTexture, marble, pbrTexture, screenTexture, signTexture, tiles } from './textures';
+import { artTexture, blobTexture, brick, carpet, chartTexture, detailTexture, marble, pbrTexture, screenTexture, signTexture, tiles } from './textures';
 import { Q } from '../quality';
 import { kitModel } from './kitModels';
 
@@ -458,7 +458,7 @@ const BRASS = () => mat('#b48f58', { metal: 0.9, rough: 0.3, smooth: true });
 type ModelMat = 'Fabric' | 'Fabric2' | 'Leather' | 'Wood' | 'WoodDark' | 'Laminate' | 'Stone' | 'Metal' | 'Chrome' | 'Plastic' | 'Keys' | 'Brass'
   | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell'
   | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish' | 'Ceramic' | 'Grille' | 'GlowGreen'
-  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing';
+  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing' | 'Art' | 'Mat';
 const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fabric: () => pbr('fabric', '#3a3d45'), Fabric2: () => pbr('fabric', '#b9a58a'), Leather: () => pbr('leather', '#4a3022'),
   Wood: () => pbr('wood', C.wood), WoodDark: () => pbr('wood', '#4a2e1e'), Laminate: () => mat('#d9d4cb', { smooth: true }),
@@ -475,6 +475,7 @@ const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fish: () => mat('#e0752a', { rough: 0.4, smooth: true }),
   Ceramic: () => mat('#f0eee8', { rough: 0.25, smooth: true }), Grille: () => mat('#2c2f35', { rough: 0.6, metal: 0.4 }),
   GlowGreen: () => mat('#9dffb8', { emissive: '#3dff7a', ei: 2.2 }),
+  Art: () => mat('#ffffff', { map: artTexture(0), rough: 0.8 }), Mat: () => mat('#ece7dd', { rough: 0.9, smooth: true }),
   Casing: () => pbr('wood', '#5e4030'), Door: () => pbr('wood', '#8a5a36'), Frame: () => mat('#b6b9be', { metal: 0.6, rough: 0.35, smooth: true }),
   Can1: () => mat('#a8302a', { rough: 0.35, metal: 0.4, smooth: true }), Can2: () => mat('#2c4f8a', { rough: 0.35, metal: 0.4, smooth: true }),
   Can3: () => mat('#d9a43a', { rough: 0.35, metal: 0.4, smooth: true }),
@@ -903,6 +904,13 @@ function furniture(n: string): THREE.Object3D | null {
   }
   if (/^CorkBoard/.test(n)) { r(g, mat('#5b3a24'), [-0.63, 0.63], [-0.03, 0.83], [0, 0.025]); r(g, mat('#b07a4a', { rough: 1 }), [-0.6, 0.6], [0, 0.8], [0.025, 0.035]); for (let i = 0; i < 6; i++) r(g, mat(['#f2e36b', '#f2efe8', '#8fd0f0'][i % 3]), [-0.5 + (i % 3) * 0.35, -0.3 + (i % 3) * 0.35], [0.1 + Math.floor(i / 3) * 0.35, 0.32 + Math.floor(i / 3) * 0.35], [0.035, 0.04]); return g; }
   if (/^Presentation_Chart/.test(n)) { b(g, mat(C.woodDark), 0.04, 1.8, 0.04, -0.35, 0, 0.1); b(g, mat(C.woodDark), 0.04, 1.8, 0.04, 0.35, 0, 0.1); const p = r(g, mat('#ffffff', { map: chartTexture('PROFITS') }), [-0.4, 0.4], [0.9, 1.9], [0.06, 0.07]); p.rotation.x = -0.08; return g; }
+  // lukisan berbingkai (Blender + gambar prosedural); WallDressing = lanskap digantung ±55 cm di atas titiknya
+  if (/^(Poster|WallDressing)/.test(n)) {
+    const wide = /^WallDressing/.test(n);
+    const k = [...n].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 3) % 6;
+    const art = kit(wide ? 'art_landscape' : 'art_portrait', { Art: mat('#ffffff', { map: artTexture(k), rough: 0.8 }), Casing: pbr('wood', k % 2 ? '#2a1f18' : '#6b4a33') });
+    if (art) { if (wide) art.position.y = 0.55; g.add(art); return g; }
+  }
   if (/^Poster_Stocks/.test(n)) { r(g, mat('#ffffff', { map: chartTexture('STOCKS') }), [-0.4, 0.4], [-0.5, 0.5], [0, 0.02]); return g; }
   if (/^(Poster|WallDressing|Certificate|Employee_Wall)/.test(n)) { const w = /Employee/.test(n) ? 1.6 : /Certificate/.test(n) ? 0.3 : 0.6; const h = /Employee/.test(n) ? 0.8 : /Certificate/.test(n) ? 0.4 : 0.8; r(g, mat('#2b2d31'), [-w / 2, w / 2], [-h / 2, h / 2], [0, 0.02]); r(g, mat(['#d9473a', '#2f5fa8', '#e0b04a', '#f2efe8', '#3d7a4f'][num % 5]), [-w / 2 + 0.03, w / 2 - 0.03], [-h / 2 + 0.03, h / 2 - 0.03], [0.02, 0.025]); return g; }
   if (/^Clock/.test(n)) { const c = cyl(g, mat('#f2efe8'), 0.16, 0.04); c.rotation.x = Math.PI / 2; c.position.set(0, 0, 0.02); return g; }

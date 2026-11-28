@@ -526,6 +526,20 @@ def photocopier():
     p.append(box((0.3, 0.26, 0.012), (0.42, -0.02, 0.78), 'Metal', 0.004))
     return model('photocopier', p)
 
+
+def art_frame(name, W, H):
+    """Lukisan berbingkai: bingkai kayu bertepi bulat, passe-partout putih tulang, kanvas ber-UV (kit memasang gambar)."""
+    f, d = 0.04, 0.035
+    p = []
+    for sx in (-1, 1):
+        p.append(box((f, d, H + 2 * f), (sx * (W / 2 + f / 2), -d / 2, 0), 'Casing', 0.006, 2))
+    for sz in (-1, 1):
+        p.append(box((W + 2 * f, d, f), (0, -d / 2, sz * (H / 2 + f / 2)), 'Casing', 0.006, 2))
+    p.append(box((W, 0.01, H), (0, -0.008, 0), 'Mat'))
+    m = 0.07 if W > 0.7 else 0.055
+    p.append(screen(W - 2 * m, H - 2 * m, (0, -0.017, 0), 'Art'))
+    return model(name, p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -574,3 +588,5 @@ def build():
     kitchen_counter('kitchen_counter_sink', sink=True)
     wall_cabinet()
     photocopier()
+    art_frame('art_portrait', 0.6, 0.8)
+    art_frame('art_landscape', 1.0, 0.7)
