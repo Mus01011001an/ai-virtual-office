@@ -3,7 +3,7 @@
 # Semua buatan sendiri (CC0 milik project). Dibangun lewat build.py.
 import math
 
-from lib import box, cyl, leaf, model, prism, rng, rounded_rect, screen, sphere, stadium, torus
+from lib import box, cyl, leaf, model, prism, rng, rod, rounded_rect, screen, sphere, stadium, torus
 
 
 # ------------------------------------------------------------------ lobi
@@ -540,6 +540,52 @@ def art_frame(name, W, H):
     p.append(screen(W - 2 * m, H - 2 * m, (0, -0.017, 0), 'Art'))
     return model(name, p)
 
+
+# ------------------------------------------------------------------ studio & jam dinding
+def tripod_camera():
+    """Tripod 3 kaki + kepala + kamera video (badan, lensa, jendela bidik). Depan kamera = -Y."""
+    p = []
+    top = (0, 0, 1.3)
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + 0.3
+        p.append(rod(top, (math.cos(a) * 0.42, math.sin(a) * 0.42, 0.0), 0.014, 'Metal', 8, r2=0.01))
+    p.append(cyl(0.012, 0.5, (0, 0, 1.05), 'Metal', 8))
+    p.append(cyl(0.05, 0.08, (0, 0, 1.34), 'Plastic', 16))
+    p.append(box((0.12, 0.3, 0.16), (0, 0.02, 1.46), 'Plastic', 0.015, 2))
+    p.append(cyl(0.05, 0.14, (0, -0.19, 1.47), 'Plastic', 20, rot=(math.pi / 2, 0, 0)))
+    p.append(cyl(0.042, 0.004, (0, -0.262, 1.47), 'Glass', 20, rot=(math.pi / 2, 0, 0)))
+    p.append(box((0.05, 0.1, 0.05), (0.06, 0.12, 1.56), 'Plastic', 0.008))
+    p.append(rod((0, 0.15, 1.4), (0, 0.55, 1.2), 0.01, 'Metal', 8))
+    return model('tripod_camera', p)
+
+
+def softbox_light():
+    p = []
+    top = (0, 0, 1.6)
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        p.append(rod((0, 0, 0.5), (math.cos(a) * 0.38, math.sin(a) * 0.38, 0.0), 0.012, 'Metal', 8))
+    p.append(cyl(0.014, 1.2, (0, 0, 1.1), 'Metal', 8))
+    p.append(cyl(0.3, 0.32, (0, -0.1, 1.85), 'Plastic', 4, rot=(math.pi / 2, 0, math.pi / 4), r2=0.08))
+    p.append(box((0.4, 0.006, 0.4), (0, -0.265, 1.85), 'Glow'))
+    p.append(cyl(0.04, 0.12, top, 'Metal', 10))
+    return model('softbox_light', p)
+
+
+def wall_clock(R=0.17):
+    """Jam dinding: bingkai bulat, muka terang, 12 penanda, jarum jam/menit/detik. Menempel ke dinding di +Y."""
+    p = [torus(R, 0.018, (0, -0.02, 0), 'Metal', rot=(math.pi / 2, 0, 0), seg=40, ring=8)]
+    p.append(cyl(R - 0.005, 0.02, (0, -0.012, 0), 'Mat', 40, rot=(math.pi / 2, 0, 0)))
+    for k in range(12):
+        a = k * math.pi / 6
+        L = 0.03 if k % 3 == 0 else 0.016
+        p.append(box((0.008, 0.004, L), (math.sin(a) * (R - 0.03), -0.024, math.cos(a) * (R - 0.03)), 'Plastic', rot=(0, -a, 0)))
+    for L, w, a in ((0.085, 0.012, 1.9), (0.125, 0.008, -0.6)):
+        p.append(box((w, 0.004, L), (math.sin(a) * L / 2, -0.028, math.cos(a) * L / 2), 'Plastic', rot=(0, -a, 0)))
+    p.append(box((0.003, 0.003, 0.13), (math.sin(2.6) * 0.055, -0.031, math.cos(2.6) * 0.055), 'Can1', rot=(0, -2.6, 0)))
+    p.append(cyl(0.008, 0.01, (0, -0.03, 0), 'Plastic', 10, rot=(math.pi / 2, 0, 0)))
+    return model('wall_clock', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -590,3 +636,6 @@ def build():
     photocopier()
     art_frame('art_portrait', 0.6, 0.8)
     art_frame('art_landscape', 1.0, 0.7)
+    tripod_camera()
+    softbox_light()
+    wall_clock()

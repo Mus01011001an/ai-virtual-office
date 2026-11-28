@@ -75,10 +75,10 @@ const MANAGER: Item[] = [
 const STUDIO: Item[] = [
   ['Computer_Setup_02', 3.6, 0.75, -8.0, -H], ['Chair_01', 2.1, 0, -8.0, H], ['GraphicsTablet_04', 3.3, 0.75, -7.4, -H],
   ['GraphicsTablet_StylusStand_01', 2.85, 0.75, -7.3], ['GraphicsTablet_Stylus_01', 2.95, 0.76, -7.55], ['Microphone_03', 2.9, 0.75, -8.6, -H],
-  ['Microphone_02', 0.7, 0, -12.0, P], ['Cord_01', 2.0, 0, -10.8], ['GreenScreen_02', 1.25, 0.01, -12.9, H],
+  ['Microphone_02', 0.7, 0, -12.0, P],
   ['ProjectorScreen_02_Down', 4.95, 3.0, -12.6, -H], ['Shelf_Wall_03', 4.98, 1.9, -8.6, -H],
   ['Headphones_02', 4.75, 1.9, -8.9, -H], ['HDD_Dock_01', 4.75, 1.9, -8.3, -H],
-  ['CorkBoard_02', -2.2, 0.38, -7.6, H], ['Divider_Folding_01_Preset', -1.9, 0, -10.2, H],
+  ['CorkBoard_02', -2.2, 0.38, -7.6, H],
   ['CableTray_01_Long', 4.3, 2.7, -13.6], ['CableTray_01_Curve', 4.3, 2.7, -7.3],
   ['CableTray_01_Cable_End_02', 1.3, 2.7, -13.6],
   ['Keypad_01', 1.3, 1.2, -4.99],

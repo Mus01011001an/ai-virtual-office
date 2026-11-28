@@ -467,7 +467,9 @@ function Studio() {
       <Prop name="Camera_Tripod_01" position={[0.5, 0, -9.6]} rot={Math.PI - 0.1} />
       <Prop name="Camera_Tripod_02" position={[2.3, 0, -9.9]} rot={Math.PI + 0.25} />
       <Prop name="Microphone_01" position={[1.25, 0, -11.5]} rot={Math.PI} />
-      <Prop name="Divider_Folding_01" position={[4.6, 0, -11.0]} rot={Math.PI / 2} />
+      {/* lampu studio softbox mengapit set (dulu sekat lipat) */}
+      <Prop name="Softbox_01" position={[-0.4, 0, -11.6]} rot={Math.PI - 0.6} />
+      <Prop name="Softbox_01" position={[2.9, 0, -11.6]} rot={Math.PI + 0.6} />
       <Prop name="Desk_04" position={[-0.9, 0, -6.7]} rot={Math.PI} />
       <Prop name="Computer_Monitor_Double_01" position={[-0.9, 0.75, -6.55]} rot={Math.PI} screen="Sceen_03" />
       <Prop name="Computer_Keyboard_01" position={[-0.9, 0.75, -6.95]} rot={Math.PI} />
@@ -475,8 +477,6 @@ function Studio() {
       <Prop name="Headphones_01" position={[-0.3, 0.75, -6.75]} rot={Math.PI + 0.4} />
       <Prop name="Rug_05" position={[1.25, 0.005, -11.4]} palette="02" />
       <Prop name="Table_Drafting_01" position={[3.7, 0, -6.4]} rot={Math.PI} />
-      <Prop name="CardboardBox_04" position={[-2.0, 0, -13.8]} rot={0.4} />
-      <Prop name="Cord_Pile_01" position={[0.9, 0, -10.6]} rot={0.2} />
       <Prop name="Poster_02" position={[-2.33, 2.0, -9.5]} rot={Math.PI / 2} />
     </group>
   );

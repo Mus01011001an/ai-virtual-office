@@ -913,10 +913,13 @@ function furniture(n: string): THREE.Object3D | null {
   }
   if (/^Poster_Stocks/.test(n)) { r(g, mat('#ffffff', { map: chartTexture('STOCKS') }), [-0.4, 0.4], [-0.5, 0.5], [0, 0.02]); return g; }
   if (/^(Poster|WallDressing|Certificate|Employee_Wall)/.test(n)) { const w = /Employee/.test(n) ? 1.6 : /Certificate/.test(n) ? 0.3 : 0.6; const h = /Employee/.test(n) ? 0.8 : /Certificate/.test(n) ? 0.4 : 0.8; r(g, mat('#2b2d31'), [-w / 2, w / 2], [-h / 2, h / 2], [0, 0.02]); r(g, mat(['#d9473a', '#2f5fa8', '#e0b04a', '#f2efe8', '#3d7a4f'][num % 5]), [-w / 2 + 0.03, w / 2 - 0.03], [-h / 2 + 0.03, h / 2 - 0.03], [0.02, 0.025]); return g; }
+  if (/^Clock/.test(n)) { const ck = kit('wall_clock', { Metal: mat('#2b2d31', { rough: 0.4, smooth: true }), Mat: mat('#f1ede4', { rough: 0.6, smooth: true }) }); if (ck) return ck; }
   if (/^Clock/.test(n)) { const c = cyl(g, mat('#f2efe8'), 0.16, 0.04); c.rotation.x = Math.PI / 2; c.position.set(0, 0, 0.02); return g; }
   if (/^Minigolf_Green/.test(n)) { b(g, mat('#3f8a3a', { rough: 1 }), 3, 0.04, 1.1); return g; }
   if (/^Minigolf_Flag/.test(n)) { cyl(g, mat('#e8e4da'), 0.008, 0.6); r(g, mat('#d9473a'), [0, 0.18], [0.45, 0.58], [0, 0.005]); return g; }
   if (/^GreenScreen/.test(n)) { b(g, mat('#2b2d31'), 0.04, 2.6, 0.04, -1.5); b(g, mat('#2b2d31'), 0.04, 2.6, 0.04, 1.5); r(g, mat(num === 2 ? '#f2f2ee' : '#3fb05a', { rough: 1 }), [-1.5, 1.5], [0, 2.5], [-0.02, 0]); return g; }
+  if (/^Camera_Tripod/.test(n)) { const tc = kit('tripod_camera'); if (tc) return tc; }
+  if (/^Softbox/.test(n)) { const sb = kit('softbox_light'); if (sb) return sb; }
   if (/^Camera_Tripod/.test(n)) { for (let i = 0; i < 3; i++) { const l = b(g, mat('#1b1c20'), 0.03, 1.4, 0.03, Math.sin(i * 2.1) * 0.2, 0, Math.cos(i * 2.1) * 0.2); l.rotation.set(Math.cos(i * 2.1) * -0.15, 0, Math.sin(i * 2.1) * 0.15); } b(g, mat('#1b1c20'), 0.25, 0.22, 0.4, 0, 1.4); return g; }
   if (/^Microphone/.test(n)) { cyl(g, mat('#1b1c20'), 0.012, 1.4); cyl(g, mat('#1b1c20'), 0.15, 0.02); ball(g, mat('#3a3d45'), [0.07, 0.11, 0.07], [0, 1.45, 0]); return g; }
   if (/^TableTennis_01/.test(n)) { for (const [x, z] of [[-1.2, -0.6], [1.2, -0.6], [-1.2, 0.6], [1.2, 0.6]]) b(g, mat('#2b2d31'), 0.06, 0.74, 0.06, x, 0, z); b(g, mat('#2f5f8a'), 2.74, 0.03, 1.52, 0, 0.74); b(g, mat('#f2f2ee'), 2.74, 0.031, 0.02, 0, 0.74); b(g, mat('#f2f2ee'), 0.02, 0.15, 1.6, 0, 0.77); return g; }

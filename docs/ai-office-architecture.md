@@ -536,3 +536,11 @@ diperbaiki.
 - Dihapus (`assets.tsx` `REMOVED`): troli kebersihan kuning, pel, sapu, ember, papan "lantai basah", semprotan,
   sertifikat, dinding foto karyawan, gambar anak (+ kotak tabrak `Janitor_Bucket_01` di `layout.ts`).
 - Luar gedung belum diubah (ditunda pemilik).
+
+## 29. Studio & jam dinding (2026-11-29)
+
+- `props.py`: `tripod_camera` (tripod 3 kaki, kepala, kamera berlensa + jendela bidik, gagang) untuk `Camera_Tripod_*`;
+  `softbox_light` (`Softbox_01`, baru: 2 lampu studio mengapit set); `wall_clock` (bingkai, 12 penanda, jarum
+  jam/menit/detik) untuk `Clock_*` (dulu cakram polos).
+- Studio dirapikan: green screen putih kedua yang terpasang melintang di tengah set, sekat lipat (2), kardus, dan
+  gulungan kabel dihapus (`Office.tsx` `Studio`, `Fitout.tsx`).
