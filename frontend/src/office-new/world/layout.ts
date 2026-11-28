@@ -375,7 +375,6 @@ export const OBSTACLES: Box[] = [
   box(6.4, 13.6, 0.9, 1.8), // treadmill under the standing desk
   box(13.4, 12.3, 0.7, 0.7), // print station chair
   box(11.42, 13.6, 0.1, 2.5), box(7.72, 14.2, 0.1, 1.25), box(4.9, 13.85, 0.1, 2.0), // dividers
-  box(-6.0, -2.1, 1.4, 0.4), // shelf
   box(1.4, 5.4, 0.8, 0.8),
   ...DECOR_BOXES.map((e) => e.box),
 ];

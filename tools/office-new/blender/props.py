@@ -255,6 +255,69 @@ def water_cooler():
     return model('water_cooler', p)
 
 
+
+# ------------------------------------------------------------------ buku & akuarium
+def books(name, x0, x1, hmax, seed, stack=False):
+    """Deret buku di rak (punggung menghadap depan): tebal/tinggi acak, warna sampul redup, pita judul, satu bersandar."""
+    R = rng(seed)
+    p = []
+    mats = ['Book1', 'Book2', 'Book3', 'Book4']
+    if stack:
+        z = 0.0
+        while z < hmax - 0.03:
+            th = R.uniform(0.025, 0.045)
+            w, d = R.uniform(0.24, 0.3), R.uniform(0.17, 0.21)
+            p.append(box((w, d, th), ((x0 + x1) / 2 + R.uniform(-0.02, 0.02), 0, z + th / 2), R.choice(mats), 0.002, 1, rot=(0, 0, R.uniform(-0.12, 0.12))))
+            z += th
+        return model(name, p)
+    x = x0
+    hmin = max(0.16, hmax * 0.68)
+    while x < x1 - 0.03:
+        th = R.uniform(0.022, 0.048)
+        h = R.uniform(hmin, hmax)
+        d = R.uniform(0.16, 0.22)
+        m = R.choice(mats)
+        if x + th > x1 - 0.06 and R.random() < 0.7:
+            # buku terakhir bersandar ke kiri
+            a = 0.32
+            if x + th / 2 + 0.06 > x1:
+                break
+            p.append(box((th, d, h), (x + th / 2 + 0.05, -0.11 + d / 2, h / 2 * 0.95), m, 0.002, 1, rot=(0, a, 0)))
+            break
+        p.append(box((th, d, h), (x + th / 2, -0.11 + d / 2, h / 2), m, 0.002, 1))
+        p.append(box((th + 0.001, 0.003, h * 0.08), (x + th / 2, -0.11 - 0.0005, h * 0.78), 'Pages'))
+        x += th + R.uniform(0.0, 0.004)
+    return model(name, p)
+
+
+def aquarium(W=1.2, D=0.45):
+    """Akuarium di atas kabinet: kaca, air, kerikil, batu, tanaman air, ikan kecil, tutup berlampu."""
+    R = rng(21)
+    p = [box((W, D, 0.72), (0, 0, 0.36), 'WoodDark', 0.006)]
+    for sx in (-1, 1):
+        p.append(box((W / 2 - 0.03, 0.01, 0.62), (sx * W / 4, -D / 2 - 0.004, 0.37), 'WoodDark', 0.003))
+        p.append(box((0.012, 0.02, 0.12), (sx * 0.04, -D / 2 - 0.015, 0.45), 'Metal', 0.003))
+    z0, H = 0.72, 0.5
+    p.append(box((W, D, 0.03), (0, 0, z0 + 0.015), 'Metal', 0.004))
+    p.append(box((W - 0.04, D - 0.04, 0.05), (0, 0, z0 + 0.055), 'Gravel', 0.01))
+    p.append(box((W - 0.03, D - 0.03, H - 0.09), (0, 0, z0 + 0.03 + (H - 0.09) / 2), 'Water'))
+    p.append(box((W, D, H), (0, 0, z0 + H / 2), 'Glass'))
+    p.append(box((W + 0.01, D + 0.01, 0.04), (0, 0, z0 + H + 0.02), 'Plastic', 0.006))
+    p.append(box((W - 0.1, 0.02, 0.008), (0, -D / 2 + 0.03, z0 + H - 0.005), 'Glow'))
+    for k in range(3):
+        p.append(sphere(0.07 - k * 0.012, (-0.35 + k * 0.32, 0.08 - k * 0.05, z0 + 0.09), 'Gravel', scale=(1.3, 1, 0.7), segs=10, rings=6))
+    for i in range(22):
+        x = R.uniform(-W / 2 + 0.08, W / 2 - 0.08)
+        y = R.uniform(-0.05, D / 2 - 0.06)
+        p.append(leaf(R.uniform(0.18, 0.36), R.uniform(0.02, 0.035), 'Leaf' if i % 3 else 'Leaf2', (x, y, z0 + 0.08),
+                      R.uniform(0, 6.28), math.pi / 2 - R.uniform(0.05, 0.35), 0, bend=0.05, fold=0.2, shape='blade'))
+    for i in range(6):
+        x, y, z = R.uniform(-0.45, 0.45), R.uniform(-0.12, 0.1), z0 + R.uniform(0.16, 0.38)
+        yaw = R.choice((0, math.pi))
+        p.append(sphere(0.5, (x, y, z), 'Fish', scale=(0.045, 0.014, 0.022), segs=10, rings=6, rot=(0, 0, yaw)))
+        p.append(box((0.002, 0.012, 0.02), (x + (0.025 if yaw == 0 else -0.025), y, z), 'Fish', rot=(0, 0, yaw)))
+    return model('aquarium', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -276,3 +339,13 @@ def build():
     cabinet(0.75, 2, 'cabinet_low')
     fridge()
     water_cooler()
+    aquarium()
+    # rentang & tinggi sama dengan isi rak di Furniture.tsx (BOOKS)
+    books('books_01', -0.45, 0.45, 0.29, 1)
+    books('books_02', -0.49, 0.49, 0.30, 2)
+    books('books_03', -0.48, 0.48, 0.30, 3)
+    books('books_05', -0.19, 0.19, 0.37, 5)
+    books('books_06', -0.03, 0.21, 0.38, 6)
+    books('books_07', -0.18, 0.18, 0.38, 7)
+    books('books_04', -0.2, 0.2, 0.19, 4, stack=True)
+    books('books_08', -0.2, 0.2, 0.17, 8, stack=True)

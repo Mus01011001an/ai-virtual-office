@@ -193,13 +193,12 @@ const BOOKS: Item[] = [
   ['Book_Group_05', -0.19, 0.19, 0.37], ['Book_Group_06', -0.03, 0.21, 0.38], ['Book_Group_07', -0.18, 0.18, 0.38],
   ['Book_Group_04', -0.2, 0.2, 0.19], ['Book_Group_08', -0.2, 0.2, 0.17],
 ];
+// rak rapi (2026-11-29): tanpa mainan/kotak warna-warni — buku Blender, tanaman kecil, tumpukan buku
 const TRINKETS: Item[] = [
-  ['Plant_09', -0.16, 0.16, 0.37], ['Plant_11', -0.1, 0.12, 0.31], ['Photo_05', -0.13, 0.13, 0.28], ['Figure_Knight_01', -0.06, 0.06, 0.22],
-  ['Spaceship_01', -0.12, 0.12, 0.25], ['Printer_3D_Toy_01', -0.06, 0.06, 0.22], ['Speaker_Bluetooth_02', -0.2, 0.2, 0.15], ['Folder_Holder_03', -0.05, 0.05, 0.4],
+  ['Plant_09', -0.16, 0.16, 0.37], ['Plant_11', -0.1, 0.12, 0.31], ['Book_Group_08', -0.2, 0.2, 0.17],
 ];
 const TOPS: Item[] = [
-  ['Plant_08', -0.15, 0.17, 0.39], ['Globe_01', -0.19, 0.24, 0.58], ['Plant_03', -0.23, 0.23, 0.3], ['Trophy_01', -0.16, 0.16, 0.47],
-  ['Book_Group_04', -0.2, 0.2, 0.19], ['Radio_02', -0.34, 0.34, 0.28], ['Jellybeans_01', -0.11, 0.11, 0.31], ['Box_01', -0.22, 0.22, 0.36],
+  ['Plant_09', -0.16, 0.16, 0.37], ['Book_Group_04', -0.2, 0.2, 0.19], ['Plant_11', -0.1, 0.12, 0.31],
 ];
 
 function fillShelf(shelf: string, seed: number) {

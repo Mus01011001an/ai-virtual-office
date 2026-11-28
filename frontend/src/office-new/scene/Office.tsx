@@ -676,9 +676,6 @@ function Lounge() {
       <Prop name="Couch_06" position={[-8.1, 0, 8.1]} />
       <Prop name="CoffeeTable_03" position={[-8.1, 0, 9.4]} />
       <Prop name="Cup_Red_01" position={[-8.0, 0.53, 9.3]} />
-      <Prop name="Shelf_06" position={[-6.0, 0, -2.28]} />
-      <Prop name="Book_Group_04" position={[-5.6, 0.89, -2.28]} />
-      <Prop name="Radio_02" position={[-6.4, 0.89, -2.28]} />
       <Prop name="Plant_14" position={[-9.2, 0, 6.6]} />
       <Prop name="Plant_06" position={[1.4, 0, 5.4]} />
     </group>

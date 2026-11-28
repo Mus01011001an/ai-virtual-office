@@ -120,7 +120,7 @@ const GAME: Item[] = [
 ];
 
 const LOUNGE: Item[] = [
-  ['Fishtank_FX_01', -9.35, 0, 3.6, H], ['Fish_01', -9.35, 1.0, 3.3, H], ['Fish_01', -9.3, 1.1, 3.9, -H],
+
   ['Fish_01', -9.4, 0.9, 3.65, H + 0.3], ['Fish_01', -9.32, 1.05, 3.05, -H + 0.2],
   ['PoolBall_02', P1.x - 0.6, 0.93, P1.z + 0.2], ['PoolBall_03', P1.x + 0.9, 0.93, P1.z - 0.3], ['PoolBall_04', P1.x + 0.2, 0.93, P1.z + 0.4],
   ['TableFootball_Ball_01', FOOSBALL.x, 0.82, FOOSBALL.z], ['Prank_Cushion_01', SOFA.x - 0.5, 0.47, SOFA.z - 0.05, P],
@@ -313,8 +313,7 @@ const CEILING_EXTRAS: Item[] = [
   ['Light_03', r.x - 1.15, 3.35, r.z - 0.05], ['Light_03', r.x, 3.35, r.z - 0.05], ['Light_03', r.x + 1.15, 3.35, r.z - 0.05],
   ['Lobby_Pendant_01', -15, 3.0, 11.4], // cincin cahaya besar di tengah lobi
   ['Light_Fluorescent_01', 7.5, 3.0, -11.0], ['Light_Fluorescent_01', 7.5, 3.0, -8.0],
-  // fans, air conditioning, projectors
-  ['CeilingFan_01', -5, 3.0, 5], ['CeilingFan_01', -5, 3.0, 11], ['CeilingFan_02', 12.5, 3.0, -11.5],
+  // air conditioning, projectors (kipas plafon dihapus 2026-11-29)
   ['B:Ceiling_Aircon_01', 7.5, 3.0, 8.5], ['B:Ceiling_Aircon_01', 14, 3.0, 8.5], ['B:Ceiling_Aircon_01', -15, 3.0, -1.2],
   ['Projector_01_Ceiling', -17.6, 3.0, -10.3, -H], ['Projector_01_Ceiling', 1.5, 3.0, -10.5, H],
   ['CableTray_01_Cross', 12.5, 2.6, 3.9],

@@ -448,7 +448,8 @@ const MODEL_PLASTIC = () => mat('#1d1e22', { rough: 0.55, smooth: true });
 const GLOW = () => mat('#ffe9c8', { emissive: '#ffcf8f', ei: 2.4 });
 const BRASS = () => mat('#b48f58', { metal: 0.9, rough: 0.3, smooth: true });
 type ModelMat = 'Fabric' | 'Fabric2' | 'Leather' | 'Wood' | 'WoodDark' | 'Laminate' | 'Stone' | 'Metal' | 'Chrome' | 'Plastic' | 'Keys' | 'Brass'
-  | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell';
+  | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell'
+  | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish';
 const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fabric: () => pbr('fabric', '#3a3d45'), Fabric2: () => pbr('fabric', '#b9a58a'), Leather: () => pbr('leather', '#4a3022'),
   Wood: () => pbr('wood', C.wood), WoodDark: () => pbr('wood', '#4a2e1e'), Laminate: () => mat('#d9d4cb', { smooth: true }),
@@ -459,6 +460,11 @@ const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Leaf2: () => mat('#5f7d33', { rough: 0.5, smooth: true, double: true }), Pot: () => mat('#cfc9c0', { rough: 0.7, smooth: true }),
   Soil: () => mat('#2b2018', { rough: 1 }), Trunk: () => mat('#5a4030', { rough: 0.9, smooth: true }),
   Shell: () => mat('#e4dfd5', { rough: 0.42, smooth: true }),
+  Book1: () => mat('#5e2420', { rough: 0.7, smooth: true }), Book2: () => mat('#22304a', { rough: 0.7, smooth: true }),
+  Book3: () => mat('#2a4232', { rough: 0.7, smooth: true }), Book4: () => mat('#9a8466', { rough: 0.7, smooth: true }),
+  Pages: () => mat('#d8cfba', { rough: 0.8, smooth: true }), Gravel: () => mat('#6e6252', { rough: 1, smooth: true }),
+  Fish: () => mat('#e0752a', { rough: 0.4, smooth: true }),
+  Water: () => { const w = mat('#3f8a8e', { glass: true }) as THREE.MeshStandardMaterial; return w; },
 };
 /** Bahan untuk model Blender per nama material; `m` menimpa bawaan (warna kain, kayu, layar, pot, …). */
 function modelMaterials(m: Partial<Record<ModelMat, THREE.Material>>) {
@@ -725,6 +731,7 @@ function small(n: string): THREE.Object3D | null {
   if (hit(/^Donut/)) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.025, 6, 10), mat('#d79a5b')); t.rotation.x = Math.PI / 2; t.position.y = 0.025; g.add(t); return g; }
   if (hit(/^Note_\d/)) { r(g, mat(['#f2d74e', '#f2a65a', '#f28fb0', '#8fd0f0', '#a8e07a'][Number(n.slice(-1)) % 5], { rough: 0.9 }), [-0.038, 0.038], [-0.038, 0.038], [0, 0.003]); return g; }
   if (hit(/^(Papers?|Paper_Pile|Paper_0|Note|NotePad|Folder|Clipboard|Book_Magazine|Calender|Certificate)/)) { b(g, mat(hit(/Folder_Manila/) ? '#e2c27a' : hit(/Note_/) ? '#f2e36b' : '#f2efe8'), 0.22, hit(/Pile/) ? 0.08 : 0.012, 0.3); return g; }
+  if (hit(/^Book_Group_0[1-8]/)) { const bk = kit(`books_${n.slice(11, 13)}`); if (bk) return bk; }
   if (hit(/^Book_Group/)) { const cols = ['#2f5fa8', '#b8352b', '#e0b04a', '#2f7a46', '#5b3a24']; for (let i = 0; i < 5; i++) b(g, mat(cols[i]), 0.045, 0.24, 0.17, -0.1 + i * 0.05, 0); return g; }
   if (hit(/^Computer_Keyboard/)) { const k = kit('keyboard'); if (k) return k; b(g, mat('#202126'), 0.44, 0.02, 0.14); return g; }
   if (hit(/^Computer_Mouse$|^Computer_Mouse_/)) { const m = kit('mouse'); if (m) return m; b(g, mat('#202126'), 0.06, 0.025, 0.1); return g; }
@@ -830,6 +837,8 @@ function furniture(n: string): THREE.Object3D | null {
   }
   if (/^WaterCooler/.test(n)) { const w = kit('water_cooler'); if (w) return w; }
   if (/^WaterCooler/.test(n)) { b(g, mat('#e8e4da'), 0.32, 1.0, 0.32); cyl(g, mat('#8fc3ef', { glass: true }), 0.14, 0.42, 0, 1.0); return g; }
+  if (/^Fishtank_FX|^Fish_/.test(n)) return g; // air & ikan sudah di model akuarium
+  if (/^Fishtank/.test(n)) { const aq = kit('aquarium'); if (aq) return aq; }
   if (/^Fishtank/.test(n)) { b(g, mat('#2b2d31'), 1.2, 0.8, 0.45); b(g, mat('#4aa3d8', { emissive: '#1e6fa0', ei: 0.6 }), 1.15, 0.5, 0.4, 0, 0.8); return g; }
   if (/^Kitchen_CounterSink/.test(n)) { b(g, mat('#e8e4da'), 1.0, 0.86, 0.62); b(g, mat('#3a3d45'), 1.02, 0.04, 0.64, 0, 0.86); b(g, mat('#c9ccd0', { metal: 0.6 }), 0.5, 0.02, 0.35, 0, 0.9); cyl(g, mat('#c9ccd0', { metal: 0.6 }), 0.015, 0.3, 0, 0.9, -0.22); return g; }
   if (/^Kitchen_Counter/.test(n)) { b(g, mat('#e8e4da'), 1.0, 0.86, 0.62); b(g, mat('#3a3d45'), 1.02, 0.04, 0.64, 0, 0.86); b(g, mat('#2b2d31'), 0.02, 0.02, 0.2, 0, 0.7, 0.32); return g; }

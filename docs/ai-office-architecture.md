@@ -480,3 +480,13 @@ posisinya sama → kedip).
 
 GLB kit dipindah ke `frontend/src/office-new/assets/kit/furniture.glb` dan diimpor `?url` di `kitModels.ts`: Vite memberi nama ber-hash,
 sehingga browser tidak memakai model lama (file di `public/` dikirim `max-age=604800, immutable`).
+
+## 24. Buku & akuarium Blender, tanpa kipas & rak penghalang (2026-11-29)
+
+- `props.py`: `books_01…08` (deret buku di rak dengan rentang & tinggi sama `BOOKS` di `Furniture.tsx`: sampul merah
+  tua/navy/hijau/krem, pita judul, buku terakhir bersandar; `04/08` tumpukan mendatar) dan `aquarium` (kabinet walnut,
+  kaca, air, kerikil, batu, tanaman air, 6 ikan, tutup berlampu). Kit: `Book_Group_0N` → `books_0N`, `Fishtank*` →
+  `aquarium`; `Fishtank_FX`/`Fish_*` tidak digambar lagi (dulu kotak).
+- Isi rak (`Furniture.tsx` `TRINKETS`/`TOPS`): tanpa figur, pesawat, globe, piala, permen, kotak, radio.
+- Kipas plafon (`CeilingFan_*`, `Fitout.tsx`) dihapus. Rak rendah + buku + radio di bukaan lounge → koridor (−6; −2,28)
+  dihapus beserta kotak tabraknya (`layout.ts`).
