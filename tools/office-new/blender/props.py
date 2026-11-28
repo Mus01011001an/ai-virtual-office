@@ -746,6 +746,21 @@ def hedge(L=2.4, seed=81):
         p.append(clump(0.42, (x, R.uniform(-0.05, 0.05), 0.42), 'Leaf' if k % 2 else 'Leaf2', R, scale=(1.1, 0.85, 1.0)))
     return model('hedge', p)
 
+
+def entrance_canopy(W=5.4, D=2.85):
+    """Kanopi pintu masuk: pelat tebal bertepi fascia gelap, plafon bawah kayu bilah, 6 lampu sorot tanam bercahaya.
+    Pusat sama dengan WeatherCover lama (x tengah, z −1,4…+1,45, tinggi 2,9–3,2)."""
+    p = [box((W, D, 0.12), (0, -0.025, 3.14), 'Metal', 0.01, 2)]
+    p.append(box((W + 0.04, D + 0.04, 0.2), (0, -0.025, 3.1), 'Metal', 0.02, 2))
+    x = -W / 2 + 0.06
+    while x < W / 2 - 0.05:
+        p.append(box((0.06, D - 0.1, 0.03), (x, -0.025, 2.985), 'Wood', 0.006))
+        x += 0.1
+    for gx in (-1.6, 0, 1.6):
+        for gy in (-0.6, 0.6):
+            p.append(cyl(0.06, 0.012, (gx, gy - 0.025, 2.965), 'Glow', 16))
+    return model('entrance_canopy', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -811,3 +826,4 @@ def build():
     lamp_post()
     bench()
     hedge()
+    entrance_canopy()

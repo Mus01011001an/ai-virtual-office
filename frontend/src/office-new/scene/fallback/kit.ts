@@ -434,7 +434,17 @@ function building(short: string, pal: string): THREE.Object3D | null {
   if (/^Pillar_Metal/.test(n)) { const g = new THREE.Group(); b(g, mat('#2b2b2f'), 0.1, 3.0, 0.1); return g; }
   if (/^Pillar/.test(n)) { const g = new THREE.Group(); b(g, mat(/Exterior/.test(n) ? '#d8d2c4' : WALL['01']), 0.4, 3.28, 0.4); return g; }
   if (/^GardenEdge/.test(n)) { const g = new THREE.Group(); r(g, mat('#8a8780'), [0, 2.5], [0, 0.25], [0, 0.2]); return g; }
+  if (/^WeatherCover/.test(n)) { const cv = kitModel('entrance_canopy', modelMaterials({ Metal: mat('#2b2d31', { rough: 0.5, smooth: true }), Wood: pbr('wood', '#8a5f3c') })); if (cv) return cv; }
   if (/^WeatherCover/.test(n)) { const g = new THREE.Group(); r(g, mat('#e3ded3'), [-2.7, 2.7], [2.95, 3.2], [-1.4, 1.45]); r(g, mat('#2f6fb0'), [-2.7, 2.7], [2.9, 2.95], [1.3, 1.45]); return g; }
+  if (/^Window_Awning_Slates/.test(n)) {
+    // pergola teras: 2 balok + bilah kayu melintang (dulu satu lempeng putih)
+    const g = new THREE.Group();
+    const wood = pbr('wood', '#7a5236'), beam = mat('#2b2d31', { rough: 0.5 });
+    for (const z of [0.15, 2.4]) r(g, beam, [-0.05, 5.05], [0.0, 0.12], [z - 0.05, z + 0.05]);
+    for (let x = 0.05; x < 5; x += 0.22) r(g, wood, [x, x + 0.06], [0.12, 0.2], [0, 2.6]);
+    for (const x of [0.05, 4.85]) r(g, beam, [x, x + 0.1], [-2.4, 0.0], [2.35, 2.45]); // tiang luar (pergola menapak lantai teras)
+    return g;
+  }
   if (/^Window_Awning/.test(n)) {
     const g = new THREE.Group();
     const len = /Half|Corner/.test(n) ? 2.5 : 5;

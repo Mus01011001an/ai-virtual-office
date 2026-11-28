@@ -562,3 +562,10 @@ shading halus) untuk `Tree_Round_*` (skala 0,75); `pine` (6 tingkat kerucut berg
 `lamp_post` (alas, tiang meruncing, lengan + penyangga, kepala lentera kaca bercahaya) untuk `LampPost_*`; `bench`
 (5 bilah dudukan + 3 bilah sandaran kayu, rangka besi + sandaran tangan) untuk `Benchseat_*`/`Outdoor_Seat_*`;
 `hedge` (gumpalan daun memanjang) untuk `Small_Hedge_*`. Helper `clump()` di `props.py`.
+
+## 32. Kanopi pintu masuk & pergola teras (2026-11-29)
+
+- `props.py` `entrance_canopy`: pelat tebal + fascia gelap, plafon bawah bilah kayu, 6 lampu sorot tanam (Glow) —
+  menggantikan `WeatherCover_01` (dulu lempeng krem bergaris biru).
+- `kit.ts` `Window_Awning_Slates_*` (atap teras barat): pergola — 2 balok gelap, bilah kayu melintang tiap 22 cm,
+  2 tiang luar menapak lantai teras (dulu satu lempeng putih miring).
