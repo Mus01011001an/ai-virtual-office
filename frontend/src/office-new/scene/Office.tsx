@@ -501,6 +501,7 @@ function GameRoom() {
   return (
     <group>
       <Prop name="Couch_06" position={[17.6, 0, -14.2]} />
+      <Prop name="Lobby_Rug_01" position={[17.1, 0.005, -12.9]} scale={[0.85, 1, 0.75]} />
       <Prop name="B:FeatureWall_Wood_01" position={[12.5, 0, -14.845]} />
       <Prop name="Rug_04" position={[15.6, 0.005, -13.0]} rot={Math.PI / 2} palette="02" />
       <Prop name="VendingMachine_01" position={[19.4, 0, -11.3]} rot={-Math.PI / 2} />

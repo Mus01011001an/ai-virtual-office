@@ -501,3 +501,16 @@ diperbaiki.
 - `ToiletStalls_01` (`kit.ts`): deret 2 bilik 2,1 × 1,5 m dari dinding belakang (sekat laminasi, rel aluminium, pintu
   sedikit terbuka); posisinya di `Fitout.tsx` dipindah ke tengah tiap toilet (dulu separuh di lounge).
 - Ruang server diberi lampu ruangan (`ROOM_LIGHTS` [7,5; −11], High kini 11 lampu) — dulu gelap total.
+
+## 26. Cubicle tinggi abu, meja kerja, pintu, mesin minuman (Blender) + ruang nonton (2026-11-29)
+
+- `props.py`: `cubicle_wall_2` / `cubicle_wall_1` / `cubicle_post` — sekat **1,65 m** (menutupi orang duduk; yang
+  terlihat dari luar hanya label nama di atasnya), kain abu `#6c6f75`, rangka & tutup atas aluminium, kaki. Dipakai
+  `CubicalWall_*`; `Divider_*` (prosedural) ikut abu/aluminium. `desk_work` (daun tebal, kaki panel, panel modesti, talang
+  kabel, laci 3 susun berpegangan) untuk `Desk_04` (meja tiap agen & staf).
+- `door_leaf` / `door_leaf_glass` (panel timbul, gagang tuas krom kedua sisi, 3 engsel, pelat tendang; 03 berkaca intip)
+  untuk semua `Door_0N` (04 kini abu, bukan hijau). `vending` (etalase kaca berlampu, rak kaleng/botol, keypad, slot,
+  lampu merek) untuk `VendingMachine*`.
+- Meja manajer: globe & piala kotak diganti tanaman & tumpukan buku.
+- Ruang game → ruang nonton: kursi kulit, meja kopi batu, karpet di depan sofa & TV, 2 rak buku (`Shelf_01`) di
+  dinding utara (`FLOOR_DECOR` + `Office.tsx`).

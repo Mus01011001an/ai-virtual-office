@@ -285,6 +285,11 @@ export const FLOOR_DECOR: [string, number, number, number, number, number][] = [
   ['Table_01', 10.85, -13.6, Math.PI / 2, 1.35, 2.15],
   ['Rolling_TV_01', 16.8, -11.6, Math.PI, 1.3, 0.9],
   ['MiniFridge_01', 19.45, -12.6, -Math.PI / 2, 0.8, 0.8],
+  // ruang game → ruang nonton (2026-11-29): kursi kulit + meja kopi di depan sofa & TV, dua rak buku di dinding utara
+  ['Lobby_Armchair_01', 15.45, -13.15, 0.7, 0.85, 0.85],
+  ['Lobby_CoffeeTable_01', 17.6, -12.85, 0, 0.95, 0.95],
+  ['Shelf_01', 12.45, -14.62, 0, 1.1, 0.45],
+  ['Shelf_01', 13.6, -14.62, 0, 1.1, 0.45],
   // kitchen second fridge
   ['Fridge_02', -19.4, -1.9, Math.PI / 2, 0.85, 0.95],
   // reception (lobi rapi): patung, ruang tunggu (2 kursi kulit, meja kopi batu, meja samping), lidah mertua mengapit dinding logo

@@ -365,6 +365,103 @@ def sink_vanity(W=0.6, D=0.48):
     p.append(box((0.02, 0.12, 0.018), (0, 0.1, 1.03), 'Chrome', 0.006))
     return model('sink_vanity', p)
 
+
+# ------------------------------------------------------------------ ruang kerja, pintu, mesin minuman
+CUBE_H = 1.65
+
+
+def cubicle_wall(length, name, x0):
+    """Sekat cubicle tinggi (menutupi orang duduk): panel kain abu dalam rangka aluminium, tutup atas membulat, kaki."""
+    x1 = x0 + length
+    cx = (x0 + x1) / 2
+    p = [box((length - 0.02, 0.05, CUBE_H - 0.1), (cx, 0, 0.06 + (CUBE_H - 0.1) / 2), 'Fabric', 0.006)]
+    p.append(box((length, 0.064, 0.05), (cx, 0, CUBE_H - 0.025), 'Frame', 0.02, 3))
+    p.append(box((length, 0.06, 0.06), (cx, 0, 0.03), 'Frame', 0.006))
+    p.append(box((length - 0.02, 0.054, 0.012), (cx, 0, 0.78), 'Frame', 0.003))
+    for x in (x0 + 0.06, x1 - 0.06):
+        p.append(box((0.08, 0.2, 0.02), (x, 0, 0.01), 'Metal', 0.004))
+    return model(name, p)
+
+
+def cubicle_post():
+    return model('cubicle_post', [box((0.07, 0.07, CUBE_H + 0.02), (0, 0, (CUBE_H + 0.02) / 2), 'Frame', 0.012, 2)])
+
+
+def desk_work(W=1.6, D=0.8):
+    """Meja kerja cubicle: daun tebal bertepi bulat, rangka kaki panel, panel modesti, laci 3 susun berpegangan, talang kabel."""
+    p = [box((W, D, 0.028), (0, 0, 0.736), 'Laminate', 0.006, 2)]
+    for sx in (-1, 1):
+        p.append(box((0.05, D - 0.1, 0.05), (sx * (W / 2 - 0.06), 0, 0.03), 'Metal', 0.006))
+        p.append(box((0.05, 0.06, 0.68), (sx * (W / 2 - 0.06), 0, 0.37), 'Metal', 0.006))
+        p.append(box((0.05, D - 0.14, 0.04), (sx * (W / 2 - 0.06), 0, 0.7), 'Metal', 0.006))
+    p.append(box((W - 0.2, 0.018, 0.36), (0, D / 2 - 0.08, 0.5), 'Metal', 0.004))
+    p.append(box((W - 0.4, 0.12, 0.06), (0, D / 2 - 0.16, 0.66), 'Metal', 0.004))
+    px = W / 2 - 0.36
+    p.append(box((0.42, D - 0.16, 0.6), (px, -0.02, 0.33), 'Laminate', 0.005))
+    for k, (z, h) in enumerate(((0.56, 0.12), (0.41, 0.14), (0.18, 0.26))):
+        p.append(box((0.4, 0.012, h - 0.012), (px, -D / 2 + 0.055, z), 'Laminate', 0.003))
+        p.append(box((0.14, 0.02, 0.012), (px, -D / 2 + 0.045, z + h / 2 - 0.035), 'Chrome', 0.004))
+    p.append(cyl(0.03, 0.006, (-W / 2 + 0.2, D / 2 - 0.12, 0.751), 'Plastic', 16))
+    return model('desk_work', p)
+
+
+def door_leaf(name, glass=False, W=1.1, H=2.15, T=0.045):
+    """Daun pintu: slab bertepi bulat, (kaca intip), gagang tuas krom kedua sisi, 3 engsel, pelat tendang. Engsel di x=0."""
+    p = []
+    if glass:
+        gx0, gx1, gz0, gz1 = 0.35, 0.75, 1.1, 1.9
+        p.append(box((W, T, gz0), (W / 2, 0, gz0 / 2), 'Door', 0.004))
+        p.append(box((W, T, H - gz1), (W / 2, 0, (gz1 + H) / 2), 'Door', 0.004))
+        p.append(box((gx0, T, gz1 - gz0), (gx0 / 2, 0, (gz0 + gz1) / 2), 'Door', 0.004))
+        p.append(box((W - gx1, T, gz1 - gz0), ((gx1 + W) / 2, 0, (gz0 + gz1) / 2), 'Door', 0.004))
+        p.append(box((gx1 - gx0, 0.01, gz1 - gz0), ((gx0 + gx1) / 2, 0, (gz0 + gz1) / 2), 'Glass'))
+        for side in (-1, 1):
+            p.append(box((gx1 - gx0 + 0.04, 0.012, 0.02), ((gx0 + gx1) / 2, side * (T / 2 + 0.004), gz0 - 0.01), 'Frame', 0.003))
+            p.append(box((gx1 - gx0 + 0.04, 0.012, 0.02), ((gx0 + gx1) / 2, side * (T / 2 + 0.004), gz1 + 0.01), 'Frame', 0.003))
+    else:
+        p.append(box((W, T, H), (W / 2, 0, H / 2), 'Door', 0.004))
+        for side in (-1, 1):
+            for z0, z1 in ((0.25, 0.95), (1.15, 1.95)):
+                p.append(box((W - 0.3, 0.004, z1 - z0), (W / 2, side * (T / 2 + 0.001), (z0 + z1) / 2), 'Door', 0.002))
+    for side in (-1, 1):
+        y = side * (T / 2 + 0.012)
+        p.append(cyl(0.028, 0.012, (W - 0.1, y, 1.0), 'Chrome', 16, rot=(1.5708, 0, 0)))
+        p.append(box((0.13, 0.02, 0.02), (W - 0.15, side * (T / 2 + 0.04), 1.0), 'Chrome', 0.008))
+        p.append(box((W - 0.06, 0.004, 0.2), (W / 2, side * (T / 2 + 0.002), 0.11), 'Steel', 0.002))
+    for z in (0.25, 1.05, 1.9):
+        p.append(cyl(0.012, 0.11, (0.0, 0, z), 'Chrome', 10))
+    return model(name, p)
+
+
+def vending(W=0.9, D=0.8, H=1.9, seed=41):
+    """Mesin minuman: badan bertepi bulat, etalase kaca berlampu dengan rak & kaleng/botol, panel tombol, slot ambil, lampu merek."""
+    R = rng(seed)
+    p = [box((W, D, H), (0, 0, H / 2 + 0.04), 'Metal', 0.02, 3)]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(cyl(0.025, 0.04, (sx * (W / 2 - 0.08), sy * (D / 2 - 0.08), 0.02), 'Plastic', 10))
+    gx0, gx1 = -W / 2 + 0.05, W / 2 - 0.25
+    p.append(box((gx1 - gx0, 0.02, 1.32), ((gx0 + gx1) / 2, -D / 2 + 0.06, 1.12), 'Glow'))
+    for k in range(5):
+        z = 0.56 + k * 0.26
+        p.append(box((gx1 - gx0, 0.3, 0.012), ((gx0 + gx1) / 2, -D / 2 + 0.2, z), 'Steel', 0.002))
+        x = gx0 + 0.05
+        while x < gx1 - 0.05:
+            can = R.random() < 0.6
+            p.append(cyl(0.032 if can else 0.03, 0.12 if can else 0.2, (x, -D / 2 + 0.12, z + (0.06 if can else 0.1)), R.choice(('Can1', 'Can2', 'Can3', 'Book3')), 14))
+            x += 0.085
+    p.append(box((gx1 - gx0 + 0.02, 0.012, 1.34), ((gx0 + gx1) / 2, -D / 2 - 0.004, 1.12), 'Glass'))
+    px = W / 2 - 0.13
+    p.append(box((0.2, 0.012, 0.36), (px, -D / 2 - 0.004, 1.25), 'Plastic', 0.004))
+    for r_ in range(4):
+        for c_ in range(3):
+            p.append(box((0.035, 0.01, 0.03), (px - 0.05 + c_ * 0.05, -D / 2 - 0.012, 1.15 + r_ * 0.055), 'Chrome', 0.003))
+    p.append(box((0.12, 0.012, 0.05), (px, -D / 2 - 0.012, 1.41), 'GlowBlue'))
+    p.append(box((0.04, 0.014, 0.1), (px, -D / 2 - 0.012, 0.95), 'Chrome', 0.003))
+    p.append(box((W - 0.3, 0.03, 0.16), (-0.05, -D / 2 - 0.006, 0.28), 'Plastic', 0.01))
+    p.append(box((W - 0.06, 0.012, 0.12), (0, -D / 2 - 0.004, H - 0.06), 'Glow'))
+    return model('vending', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -400,3 +497,10 @@ def build():
     toilet()
     urinal()
     sink_vanity()
+    cubicle_wall(2.0, 'cubicle_wall_2', -2.0)
+    cubicle_wall(1.0, 'cubicle_wall_1', 0.0)
+    cubicle_post()
+    desk_work()
+    door_leaf('door_leaf')
+    door_leaf('door_leaf_glass', glass=True)
+    vending()

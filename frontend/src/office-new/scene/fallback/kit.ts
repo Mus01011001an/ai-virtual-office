@@ -370,7 +370,10 @@ function doorLeaf(name: string) {
     return g;
   }
   const n = Number(name.slice(-2));
-  const col = ['#cfd2cf', '#8a5a36', '#9c6c43', '#2f5a5c', '#7d8187'][(n - 1) % 5];
+  const col = ['#cfd2cf', '#8a5a36', '#9c6c43', '#4d5658', '#7d8187'][(n - 1) % 5];
+  // daun pintu Blender: panel timbul, gagang tuas krom, engsel, pelat tendang; 03 berkaca intip
+  const leaf = kitModel(n === 3 ? 'door_leaf_glass' : 'door_leaf', modelMaterials({ Door: n === 2 || n === 3 ? pbr('wood', col) : mat(col, { rough: 0.5, smooth: true }) }));
+  if (leaf) return leaf;
   const m = mat(col);
   r(g, m, [0, 1.1], [0, 2.15], [-0.025, 0.025]);
   if (n === 3) r(g, mat(C.glassTint, { glass: true }), [0.35, 0.75], [1.1, 1.9], [-0.03, 0.03]);
@@ -449,7 +452,8 @@ const GLOW = () => mat('#ffe9c8', { emissive: '#ffcf8f', ei: 2.4 });
 const BRASS = () => mat('#b48f58', { metal: 0.9, rough: 0.3, smooth: true });
 type ModelMat = 'Fabric' | 'Fabric2' | 'Leather' | 'Wood' | 'WoodDark' | 'Laminate' | 'Stone' | 'Metal' | 'Chrome' | 'Plastic' | 'Keys' | 'Brass'
   | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell'
-  | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish' | 'Ceramic' | 'Grille' | 'GlowGreen';
+  | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish' | 'Ceramic' | 'Grille' | 'GlowGreen'
+  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3';
 const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fabric: () => pbr('fabric', '#3a3d45'), Fabric2: () => pbr('fabric', '#b9a58a'), Leather: () => pbr('leather', '#4a3022'),
   Wood: () => pbr('wood', C.wood), WoodDark: () => pbr('wood', '#4a2e1e'), Laminate: () => mat('#d9d4cb', { smooth: true }),
@@ -466,6 +470,9 @@ const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fish: () => mat('#e0752a', { rough: 0.4, smooth: true }),
   Ceramic: () => mat('#f0eee8', { rough: 0.25, smooth: true }), Grille: () => mat('#2c2f35', { rough: 0.6, metal: 0.4 }),
   GlowGreen: () => mat('#9dffb8', { emissive: '#3dff7a', ei: 2.2 }),
+  Door: () => pbr('wood', '#8a5a36'), Frame: () => mat('#b6b9be', { metal: 0.6, rough: 0.35, smooth: true }),
+  Can1: () => mat('#a8302a', { rough: 0.35, metal: 0.4, smooth: true }), Can2: () => mat('#2c4f8a', { rough: 0.35, metal: 0.4, smooth: true }),
+  Can3: () => mat('#d9a43a', { rough: 0.35, metal: 0.4, smooth: true }),
   Water: () => { const w = mat('#3f8a8e', { glass: true }) as THREE.MeshStandardMaterial; return w; },
 };
 /** Bahan untuk model Blender per nama material; `m` menimpa bawaan (warna kain, kayu, layar, pot, …). */
@@ -553,6 +560,7 @@ function execChair() {
 }
 
 function desk(n: number) {
+  if (n === 4) { const dw = kit('desk_work', { Laminate: mat('#d3cfc7', { smooth: true }) }); if (dw) return dw; }
   const g = new THREE.Group();
   const topCol = [C.woodLight, '#e6e1d6', C.wood, '#d8cdb4', '#cfc8bb', '#e6e1d6'][(n - 1) % 6];
   const top = n === 1 || n === 3 ? pbr('wood', topCol) : mat(topCol);
@@ -817,6 +825,7 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^TV_Wall|^Rolling_TV/.test(n)) { g.add(screenBoard(1.2, 0.7, 1, /Rolling/.test(n) ? 1.0 : 0)); if (/Rolling/.test(n)) b(g, mat('#2b2d31'), 0.06, 1.0, 0.06); return g; }
   if (/^ArcadeMachine/.test(n)) { b(g, mat('#3a1f6a'), 0.7, 1.8, 0.75); const s = plane(g, SKIN_SCREEN(3), 0.5, 0.4, 0, 1.35, 0.376); s.rotation.x = -0.2; b(g, mat('#2b2d31'), 0.6, 0.06, 0.25, 0, 0.95, 0.45); return g; }
   if (/^Jukebox/.test(n)) { b(g, mat('#8a2b2b'), 0.8, 1.5, 0.6); ball(g, mat('#ffcf7a', { emissive: '#ffb347', ei: 1.2 }), [0.7, 0.5, 0.3], [0, 1.5, 0.05]); return g; }
+  if (/^VendingMachine/.test(n)) { const vm = kit('vending'); if (vm) return vm; }
   if (/^VendingMachine/.test(n)) {
     // mesin minuman: rangka arang, etalase kaca berlampu berisi rak & produk, kolom tombol, slot ambil, strip merek
     const body = mat('#2a2d33', { rough: 0.45 }), steel = mat('#b9bcc2', { metal: 0.6, rough: 0.35 });
@@ -922,16 +931,22 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^Light_0/.test(n)) return lamp(num);
   if (/^LampPost/.test(n)) { cyl(g, mat('#1b1c20'), 0.06, 3.8); ball(g, mat('#fff2d8', { emissive: '#ffd8a0', ei: 3 }), [0.35, 0.25, 0.35], [0, 3.85, 0]); return g; }
   if (/^CeilingFan/.test(n)) { cyl(g, mat('#e8e4da'), 0.02, 0.4, 0, -0.4); for (let i = 0; i < 4; i++) { const bl = b(g, mat('#e8e4da'), 0.12, 0.01, 0.6, 0, -0.42, 0); bl.rotation.y = (i * Math.PI) / 2; bl.position.set(Math.sin((i * Math.PI) / 2) * 0.32, -0.42, Math.cos((i * Math.PI) / 2) * 0.32); } return g; }
+  // sekat cubicle Blender: 1,65 m (menutupi orang duduk, hanya nama di atasnya), kain abu, rangka aluminium
+  if (/^CubicalWall/.test(n)) {
+    const part = { Fabric: pbr('fabric', '#6c6f75') };
+    const cw = kit(/Pillar/.test(n) ? 'cubicle_post' : /Half/.test(n) ? 'cubicle_wall_1' : 'cubicle_wall_2', part);
+    if (cw) return cw;
+  }
   if (/^(Divider|CubicalWall)/.test(n)) {
     const tall = /Tall/.test(n);
     const h = tall ? 1.7 : 1.38;
-    if (/Pillar/.test(n)) { b(g, mat(C.cream), 0.07, h + 0.03, 0.07); return g; }
+    if (/Pillar/.test(n)) { b(g, mat('#b6b9be', { metal: 0.6, rough: 0.35 }), 0.07, h + 0.03, 0.07); return g; }
     const half = /Half/.test(n);
     const len = /Divider_Half/.test(n) ? 1 : half ? 1 : 2;
     // CubicalWall_01 membentang ke -x dari pivot (lihat Furniture.tsx), varian Half ke +x.
     const x0 = half ? 0 : -len, x1 = half ? len : 0;
-    const frame = mat(C.cream);
-    r(g, pbr('fabric', /Divider/.test(n) ? '#6d7480' : C.teal), [x0, x1], [0.05, h - 0.05], [-0.025, 0.025]);
+    const frame = mat('#b6b9be', { metal: 0.6, rough: 0.35 });
+    r(g, pbr('fabric', '#6c6f75'), [x0, x1], [0.05, h - 0.05], [-0.025, 0.025]);
     r(g, frame, [x0, x1], [h - 0.05, h], [-0.035, 0.035]);
     r(g, frame, [x0, x1], [0, 0.05], [-0.035, 0.035]);
     return g;

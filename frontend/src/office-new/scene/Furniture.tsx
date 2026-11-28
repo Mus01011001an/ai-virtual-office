@@ -49,7 +49,7 @@ const EXTRAS: Record<AgentId, [string, number, number, number?][]> = {
   designer: [['GraphicsTablet_01', 0.55, 0.12], ['Plant_Flowers_01', -0.8, -0.2], ['PencilCup_01', 0.85, -0.25]],
   research: [['Paper_Pile_01', -0.7, 0.05], ['FolderTray_01', 0.75, -0.18], ['Cup_Coffee_Disposable_Closed_01', 0.5, 0.15]],
   qa: [['Headphones_01', -0.65, 0.1], ['DeskToy_NewtownsCradle_01', 0.72, -0.22], ['Plant_08', -0.85, -0.28]],
-  manager: [['Phone_Desk_01', 0.75, -0.05], ['Globe_01', -0.85, -0.22], ['Trophy_01', 0.9, -0.3]],
+  manager: [['Phone_Desk_01', 0.75, -0.05], ['Plant_09', -0.85, -0.22], ['Book_Group_08', 0.9, -0.3]],
 };
 
 const NOTES = ['Note_01', 'Note_02', 'Note_03', 'Note_04', 'Note_05', 'Note_06', 'Note_07'];
