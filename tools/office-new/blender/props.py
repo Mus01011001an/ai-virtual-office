@@ -318,6 +318,53 @@ def aquarium(W=1.2, D=0.45):
         p.append(box((0.002, 0.012, 0.02), (x + (0.025 if yaw == 0 else -0.025), y, z), 'Fish', rot=(0, 0, yaw)))
     return model('aquarium', p)
 
+
+# ------------------------------------------------------------------ ruang server & toilet
+def server_rack(W=0.62, D=1.0, H=2.0, seed=31):
+    """Rak server 42U: rangka, pintu jaring berbingkai, unit server berlampu (hijau/biru) di balik jaring."""
+    R = rng(seed)
+    p = [box((W, D, H), (0, 0, H / 2), 'Metal', 0.008)]
+    p.append(box((W - 0.04, 0.01, H - 0.12), (0, -D / 2 - 0.004, H / 2), 'Grille', 0.002))
+    for z in (0.06, H - 0.06):
+        p.append(box((W, 0.03, 0.06), (0, -D / 2 - 0.01, z), 'Metal', 0.004))
+    for sx in (-1, 1):
+        p.append(box((0.03, 0.03, H), (sx * (W / 2 - 0.015), -D / 2 - 0.01, H / 2), 'Metal', 0.004))
+    p.append(box((0.012, 0.03, 0.18), (W / 2 - 0.06, -D / 2 - 0.03, 1.05), 'Chrome', 0.004))
+    z = 0.16
+    while z < H - 0.2:
+        u = R.choice((0.045, 0.09, 0.09, 0.135))
+        for k in range(R.randint(2, 6)):
+            p.append(box((0.012, 0.004, 0.008), (-W / 2 + 0.07 + k * 0.022, -D / 2 - 0.0105, z + u / 2), 'GlowGreen' if R.random() < 0.7 else 'GlowBlue'))
+        z += u + 0.006
+    return model('server_rack', p)
+
+
+def toilet():
+    p = [cyl(0.14, 0.36, (0, 0.02, 0.18), 'Ceramic', 24, r2=0.11, bevel=0.01)]
+    p.append(sphere(0.5, (0, -0.06, 0.36), 'Ceramic', scale=(0.36, 0.46, 0.14), segs=24, rings=10))
+    p.append(torus(0.15, 0.022, (0, -0.06, 0.43), 'Ceramic', seg=32, ring=8))
+    p[-1].scale = (1.0, 1.25, 1.0)
+    p.append(box((0.38, 0.03, 0.42), (0, 0.17, 0.66), 'Ceramic', 0.02, 3, rot=(-0.25, 0, 0)))
+    p.append(box((0.4, 0.17, 0.36), (0, 0.24, 0.62), 'Ceramic', 0.03, 3))
+    p.append(cyl(0.025, 0.012, (0, 0.24, 0.805), 'Chrome', 16))
+    return model('toilet', p)
+
+
+def urinal():
+    p = [box((0.36, 0.06, 0.7), (0, 0.03, 0.85), 'Ceramic', 0.03, 3)]
+    p.append(sphere(0.5, (0, -0.1, 0.78), 'Ceramic', scale=(0.36, 0.3, 0.62), segs=20, rings=10))
+    p.append(cyl(0.012, 0.12, (0, 0.02, 1.26), 'Chrome', 12))
+    return model('urinal', p)
+
+
+def sink_vanity(W=0.6, D=0.48):
+    p = [box((W, D, 0.3), (0, 0, 0.66), 'WoodDark', 0.006)]
+    p.append(box((W + 0.02, D + 0.02, 0.03), (0, 0, 0.825), 'Stone', 0.006))
+    p.append(sphere(0.5, (0, -0.02, 0.84), 'Ceramic', scale=(0.42, 0.32, 0.12), segs=24, rings=8))
+    p.append(cyl(0.016, 0.2, (0, 0.16, 0.94), 'Chrome', 12))
+    p.append(box((0.02, 0.12, 0.018), (0, 0.1, 1.03), 'Chrome', 0.006))
+    return model('sink_vanity', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -349,3 +396,7 @@ def build():
     books('books_07', -0.18, 0.18, 0.38, 7)
     books('books_04', -0.2, 0.2, 0.19, 4, stack=True)
     books('books_08', -0.2, 0.2, 0.17, 8, stack=True)
+    server_rack()
+    toilet()
+    urinal()
+    sink_vanity()

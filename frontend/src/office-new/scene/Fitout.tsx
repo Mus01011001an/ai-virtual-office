@@ -19,14 +19,14 @@ const Items = ({ list }: { list: Item[] }) => (
 // ------------------------------------------------------------------ restrooms (women's x -2.5..0, men's x 0..2.5, z 10..15)
 const RESTROOMS: Item[] = [
   // women's: two stalls at the back, vanity on the west wall
-  ['ToiletStalls_01', -2.25, 0, 14.85, P], ['Toilet_01', -0.71, 0, 14.85, P], ['Toilet_01', -1.75, 0, 14.85, P],
+  ['ToiletStalls_01', -1.23, 0, 14.85, P], ['Toilet_01', -0.71, 0, 14.85, P], ['Toilet_01', -1.75, 0, 14.85, P],
   ['Toilet_Paper_01', -0.35, 0.7, 14.85, P], ['Toilet_Paper_02', -1.35, 0.85, 14.85, P],
   ['Bathroom_Sink_01', -2.5, 0, 12.9, H], ['Bathroom_Mirror_01', -2.48, 0, 12.9, H], ['Bathroom_Light_01', -2.48, 2.95, 12.9, H],
   ['Soap_Dispenser_01', -2.5, 1.0, 13.05, H], ['Flowers_02', -2.1, 0.95, 10.6, 0.4],
   ['HandDryer_02', 0, 1.25, 10.7, -H], ['PaperTowel_Dispenser_01', -0.3, 1.3, 10.0], ['Bin_03', -0.35, 0, 10.45],
   ['Sign_Toilets_Female_01', -1.25, 2.3, 9.84, P], ['Sign_Toilets_Disabled_01', -2.15, 1.6, 9.84, P],
   // men's: urinals on the east wall, vanity on the divider, stalls at the back
-  ['ToiletStalls_01', 0.3, 0, 14.85, P], ['Toilet_01', 0.8, 0, 14.85, P], ['Toilet_01', 1.84, 0, 14.85, P],
+  ['ToiletStalls_01', 1.32, 0, 14.85, P], ['Toilet_01', 0.8, 0, 14.85, P], ['Toilet_01', 1.84, 0, 14.85, P],
   ['Toilet_Paper_01', 1.2, 0.7, 14.85, P], ['Toilet_Paper_01', 2.2, 0.7, 14.85, P], ['Sign_OutofOrder_01', 1.84, 1.35, 13.28, P],
   ['Bathroom_Sink_02', 0.15, 0, 12.9, H], ['Bathroom_Mirror_01', 0.17, 0, 12.9, H], ['Bathroom_Light_01', 0.17, 2.95, 12.9, H],
   ['Soap_Dispenser_01', 0.15, 1.0, 13.05, H], ['Urinal_02', 2.5, 0, 11.7, -H], ['HandDryer_01', 2.2, 0, 10.0], ['Bin_03', 0.55, 0, 13.05],

@@ -449,7 +449,7 @@ const GLOW = () => mat('#ffe9c8', { emissive: '#ffcf8f', ei: 2.4 });
 const BRASS = () => mat('#b48f58', { metal: 0.9, rough: 0.3, smooth: true });
 type ModelMat = 'Fabric' | 'Fabric2' | 'Leather' | 'Wood' | 'WoodDark' | 'Laminate' | 'Stone' | 'Metal' | 'Chrome' | 'Plastic' | 'Keys' | 'Brass'
   | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell'
-  | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish';
+  | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish' | 'Ceramic' | 'Grille' | 'GlowGreen';
 const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fabric: () => pbr('fabric', '#3a3d45'), Fabric2: () => pbr('fabric', '#b9a58a'), Leather: () => pbr('leather', '#4a3022'),
   Wood: () => pbr('wood', C.wood), WoodDark: () => pbr('wood', '#4a2e1e'), Laminate: () => mat('#d9d4cb', { smooth: true }),
@@ -464,6 +464,8 @@ const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Book3: () => mat('#2a4232', { rough: 0.7, smooth: true }), Book4: () => mat('#9a8466', { rough: 0.7, smooth: true }),
   Pages: () => mat('#d8cfba', { rough: 0.8, smooth: true }), Gravel: () => mat('#6e6252', { rough: 1, smooth: true }),
   Fish: () => mat('#e0752a', { rough: 0.4, smooth: true }),
+  Ceramic: () => mat('#f0eee8', { rough: 0.25, smooth: true }), Grille: () => mat('#2c2f35', { rough: 0.6, metal: 0.4 }),
+  GlowGreen: () => mat('#9dffb8', { emissive: '#3dff7a', ei: 2.2 }),
   Water: () => { const w = mat('#3f8a8e', { glass: true }) as THREE.MeshStandardMaterial; return w; },
 };
 /** Bahan untuk model Blender per nama material; `m` menimpa bawaan (warna kain, kayu, layar, pot, …). */
@@ -846,6 +848,7 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^Fridge/.test(n)) { const f = kit('fridge'); if (f) return f; }
   if (/^Fridge/.test(n)) { b(g, mat('#1e1f23'), 0.85, 1.9, 0.72); b(g, mat('#c9ccd0', { metal: 0.6 }), 0.03, 0.5, 0.04, -0.04, 0.9, 0.37); b(g, mat('#c9ccd0', { metal: 0.6 }), 0.03, 0.5, 0.04, 0.04, 0.9, 0.37); return g; }
   if (/^MiniFridge/.test(n)) { b(g, mat('#2b2d31'), 0.5, 0.85, 0.5); return g; }
+  if (/^Server_Cabinet/.test(n)) { const sr = kit('server_rack'); if (sr) return sr; }
   if (/^Server_Cabinet/.test(n)) {
     b(g, mat('#17181b'), 0.62, 2.0, 1.0);
     const led = mat('#3dff7a', { emissive: '#3dff7a', ei: 2 });
@@ -893,6 +896,23 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^TableTennis_01/.test(n)) { for (const [x, z] of [[-1.2, -0.6], [1.2, -0.6], [-1.2, 0.6], [1.2, 0.6]]) b(g, mat('#2b2d31'), 0.06, 0.74, 0.06, x, 0, z); b(g, mat('#2f5f8a'), 2.74, 0.03, 1.52, 0, 0.74); b(g, mat('#f2f2ee'), 2.74, 0.031, 0.02, 0, 0.74); b(g, mat('#f2f2ee'), 0.02, 0.15, 1.6, 0, 0.77); return g; }
   if (/^TableFootball_01/.test(n)) { b(g, mat(C.woodDark), 1.2, 0.2, 0.75, 0, 0.7); b(g, mat('#2f7a46'), 1.1, 0.02, 0.65, 0, 0.9); for (const x of [-0.5, 0.5]) for (const z of [-0.3, 0.3]) b(g, mat(C.woodDark), 0.06, 0.7, 0.06, x, 0, z); const rod = mat('#c9ccd0', { metal: 0.7 }); for (let i = 0; i < 6; i++) { const x = -0.45 + i * 0.18; r(g, rod, [x - 0.012, x + 0.012], [0.93, 0.955], [-0.5, 0.5]); r(g, mat('#2b2d31'), [x - 0.012, x + 0.012], [0.93, 0.955], [-0.62, -0.5]); r(g, mat(i % 2 ? '#c3322b' : '#2f5fa8'), [x - 0.025, x + 0.025], [0.9, 0.98], [-0.08, 0.08]); } return g; }
   if (/^PoolTable/.test(n)) return pool(num);
+  // toilet (Blender): pivot = muka dinding, model digeser ke depan agar tidak masuk dinding (dulu separuh tertanam)
+  if (/^Toilet_01/.test(n)) { const t = kit('toilet'); if (t) { t.position.z = 0.33; g.add(t); return g; } }
+  if (/^Urinal/.test(n)) { const u = kit('urinal'); if (u) { u.position.z = 0.07; g.add(u); return g; } }
+  if (/^Bathroom_Sink|^Sink/.test(n)) { const v = kit('sink_vanity'); if (v) { v.position.z = 0.26; g.add(v); return g; } }
+  if (/^ToiletStalls/.test(n)) {
+    // deret 2 bilik: lebar 2,1 m, dalam 1,5 m dari dinding belakang (pivot), sekat laminasi + rel atas aluminium, pintu sedikit terbuka
+    const lam = mat('#7d756a', { rough: 0.45 }), al = mat('#b9bcc2', { metal: 0.6, rough: 0.35 });
+    for (const x of [-1.05, 0, 1.05]) { r(g, lam, [x - 0.015, x + 0.015], [0.15, 2.0], [0, 1.45]); r(g, al, [x - 0.025, x + 0.025], [0, 0.15], [1.38, 1.46]); }
+    for (const x0 of [-1.05, 0]) {
+      r(g, lam, [x0, x0 + 0.38], [0.15, 2.0], [1.43, 1.46]);
+      const door = new THREE.Group(); door.position.set(x0 + 0.38, 0, 1.445); door.rotation.y = -0.45; g.add(door);
+      r(door, lam, [0, 0.66], [0.15, 1.98], [-0.015, 0.015]);
+      r(door, al, [0.56, 0.6], [1.0, 1.06], [0.015, 0.035]);
+    }
+    r(g, al, [-1.06, 1.06], [1.98, 2.03], [1.4, 1.47]);
+    return g;
+  }
   if (/^(Toilet_01|Urinal)/.test(n)) { b(g, mat('#f2f2ee'), 0.4, 0.42, 0.55); if (/Toilet/.test(n)) b(g, mat('#f2f2ee'), 0.4, 0.4, 0.15, 0, 0.42, -0.22); return g; }
   if (/^ToiletStalls/.test(n)) { for (const x of [-0.95, 0.95]) b(g, mat('#a8a194'), 0.04, 2.0, 1.5, x, 0.12); b(g, mat('#a8a194'), 1.9, 2.0, 0.04, 0, 0.12, 0.75); return g; }
   if (/^Bathroom_Sink|^Sink/.test(n)) { b(g, mat('#f2f2ee'), 0.55, 0.15, 0.45, 0, 0.75); b(g, mat('#c9ccd0'), 0.08, 0.75, 0.08); return g; }

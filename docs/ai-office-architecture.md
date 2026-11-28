@@ -490,3 +490,14 @@ sehingga browser tidak memakai model lama (file di `public/` dikirim `max-age=60
 - Isi rak (`Furniture.tsx` `TRINKETS`/`TOPS`): tanpa figur, pesawat, globe, piala, permen, kotak, radio.
 - Kipas plafon (`CeilingFan_*`, `Fitout.tsx`) dihapus. Rak rendah + buku + radio di bukaan lounge → koridor (−6; −2,28)
   dihapus beserta kotak tabraknya (`layout.ts`).
+
+## 25. Ruang server & toilet dirapikan (2026-11-29)
+
+Survei semua ruangan (manajer, studio, server, ruang game, keamanan, toilet, pintu masuk): yang masih kotak/gelap
+diperbaiki.
+- `props.py`: `server_rack` (rangka, pintu jaring berbingkai, handle, lampu indikator hijau/biru per unit) untuk
+  `Server_Cabinet*`; `toilet`, `urinal`, `sink_vanity` (kabinet walnut + puncak batu + wastafel keramik + keran krom).
+  Kloset/urinoir/wastafel digeser ke depan dari muka dinding (dulu separuh tertanam).
+- `ToiletStalls_01` (`kit.ts`): deret 2 bilik 2,1 × 1,5 m dari dinding belakang (sekat laminasi, rel aluminium, pintu
+  sedikit terbuka); posisinya di `Fitout.tsx` dipindah ke tengah tiap toilet (dulu separuh di lounge).
+- Ruang server diberi lampu ruangan (`ROOM_LIGHTS` [7,5; −11], High kini 11 lampu) — dulu gelap total.
