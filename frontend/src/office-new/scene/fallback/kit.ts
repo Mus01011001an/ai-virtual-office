@@ -403,7 +403,9 @@ function building(short: string, pal: string): THREE.Object3D | null {
     r(g, m, [0, 2.5], [0, 0.03], [0, 2.5]);
     return g;
   }
+  if (/^Ceiling_Panel_Light/.test(n)) { const pl = kitModel('panel_light', modelMaterials({ Glow: mat('#fff4e2', { emissive: '#ffe2b8', ei: 0.55 }) })); if (pl) { pl.position.y = -0.01; const g2 = new THREE.Group(); g2.add(pl); return g2; } }
   if (/^Ceiling_Panel_Light/.test(n)) { const g = new THREE.Group(); b(g, mat('#3a3a3c'), 0.66, 0.02, 0.66, 0, -0.025); b(g, mat('#e9dcc4', { emissive: '#ffe2b8', ei: 0.42 }), 0.58, 0.02, 0.58, 0, -0.035); return g; }
+  if (/^Ceiling_Aircon/.test(n)) { const ac = kitModel('ac_cassette', modelMaterials({ Laminate: mat('#eeece6', { rough: 0.5, smooth: true }) })); if (ac) return ac; }
   if (/^Ceiling_Aircon/.test(n)) { const g = new THREE.Group(); b(g, mat('#e9e7e1'), 0.9, 0.12, 0.9, 0, -0.12); b(g, mat('#9a9a96'), 0.6, 0.01, 0.6, 0, -0.13); return g; }
   if (/^Roof_Side_Corner/.test(n)) { const g = new THREE.Group(); b(g, mat('#d8d2c4'), 0.36, 0.28, 0.36, 0, 0); return g; }
   // tutup parapet di atas dinding, simetris (dulu menjorok 14 cm ke dalam ruang & sebidang dengan video wall → kedip)
@@ -473,7 +475,7 @@ const BRASS = () => mat('#b48f58', { metal: 0.9, rough: 0.3, smooth: true });
 type ModelMat = 'Fabric' | 'Fabric2' | 'Leather' | 'Wood' | 'WoodDark' | 'Laminate' | 'Stone' | 'Metal' | 'Chrome' | 'Plastic' | 'Keys' | 'Brass'
   | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell'
   | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish' | 'Ceramic' | 'Grille' | 'GlowGreen'
-  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing' | 'Art' | 'Mat' | 'Board' | 'Chart' | 'Red';
+  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing' | 'Art' | 'Mat' | 'Board' | 'Chart' | 'Red' | 'Cork' | 'Paper' | 'Note';
 const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fabric: () => pbr('fabric', '#3a3d45'), Fabric2: () => pbr('fabric', '#b9a58a'), Leather: () => pbr('leather', '#4a3022'),
   Wood: () => pbr('wood', C.wood), WoodDark: () => pbr('wood', '#4a2e1e'), Laminate: () => mat('#d9d4cb', { smooth: true }),
@@ -492,6 +494,7 @@ const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   GlowGreen: () => mat('#9dffb8', { emissive: '#3dff7a', ei: 2.2 }),
   Board: () => mat('#f4f3ef', { rough: 0.2, smooth: true }), Chart: () => mat('#ffffff', { map: chartTexture('PROFITS'), rough: 0.9 }),
   Red: () => mat('#b3271f', { rough: 0.35, smooth: true }),
+  Cork: () => pbr('fabric', '#a87a50'), Paper: () => mat('#f2efe8', { rough: 0.9, smooth: true }), Note: () => mat('#f0d860', { rough: 0.9, smooth: true }),
   Art: () => mat('#ffffff', { map: artTexture(0), rough: 0.8 }), Mat: () => mat('#ece7dd', { rough: 0.9, smooth: true }),
   Casing: () => pbr('wood', '#5e4030'), Door: () => pbr('wood', '#8a5a36'), Frame: () => mat('#b6b9be', { metal: 0.6, rough: 0.35, smooth: true }),
   Can1: () => mat('#a8302a', { rough: 0.35, metal: 0.4, smooth: true }), Can2: () => mat('#2c4f8a', { rough: 0.35, metal: 0.4, smooth: true }),
@@ -720,6 +723,7 @@ function lamp(n: number) {
   const g = new THREE.Group();
   const glow = mat('#fff2d8', { emissive: '#ffd8a0', ei: 2.2 });
   if (n === 8) { b(g, mat('#2b2b2f'), 0.1, 0.25, 0.08, 0, -0.12); ball(g, glow, [0.12, 0.12, 0.12], [0, 0.05, 0.08]); return g; }
+  if (n === 6 || n === 7) { const dl = kit('downlight', { Laminate: mat('#2e2a28', { rough: 0.5, smooth: true }), Glow: mat('#fff2d8', { emissive: '#ffd8a0', ei: 1.3 }) }); if (dl) return dl; }
   if (n === 6 || n === 7) { cyl(g, mat('#3a3330'), 0.2, 0.06, 0, -0.06); cyl(g, mat('#fff2d8', { emissive: '#ffd8a0', ei: 1.1 }), 0.15, 0.01, 0, -0.07); return g; }
   // lampu gantung kubah (Blender), kap hitam / putih (04) / kuningan (05)
   const dome = kit('pendant_dome', { Metal: n === 4 ? mat('#e8e4da', { rough: 0.5, smooth: true }) : n === 5 ? BRASS() : MODEL_METAL() });
@@ -928,6 +932,7 @@ function furniture(n: string): THREE.Object3D | null {
     else r(g, board, [-0.9, 0.9], [-0.55, 0.55], [0, 0.03]);
     return g;
   }
+  if (/^CorkBoard/.test(n)) { const cb2 = kit('corkboard'); if (cb2) return cb2; }
   if (/^CorkBoard/.test(n)) { r(g, mat('#5b3a24'), [-0.63, 0.63], [-0.03, 0.83], [0, 0.025]); r(g, mat('#b07a4a', { rough: 1 }), [-0.6, 0.6], [0, 0.8], [0.025, 0.035]); for (let i = 0; i < 6; i++) r(g, mat(['#f2e36b', '#f2efe8', '#8fd0f0'][i % 3]), [-0.5 + (i % 3) * 0.35, -0.3 + (i % 3) * 0.35], [0.1 + Math.floor(i / 3) * 0.35, 0.32 + Math.floor(i / 3) * 0.35], [0.035, 0.04]); return g; }
   if (/^Presentation_Chart/.test(n)) { const fc = kit('flipchart'); if (fc) return fc; }
   if (/^Presentation_Chart/.test(n)) { b(g, mat(C.woodDark), 0.04, 1.8, 0.04, -0.35, 0, 0.1); b(g, mat(C.woodDark), 0.04, 1.8, 0.04, 0.35, 0, 0.1); const p = r(g, mat('#ffffff', { map: chartTexture('PROFITS') }), [-0.4, 0.4], [0.9, 1.9], [0.06, 0.07]); p.rotation.x = -0.08; return g; }
@@ -1001,6 +1006,7 @@ function furniture(n: string): THREE.Object3D | null {
   }
   if (/^BikeStand/.test(n)) { for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.025, 6, 12, Math.PI), mat('#9aa0a6', { metal: 0.6 })); t.position.set(-0.75 + i * 0.5, 0, 0); g.add(t); } return g; }
   // pot beton di pintu masuk: kotak beton bertepi miring + semak di dalamnya (dulu balok abu kosong)
+  if (/^Pole_0/.test(n)) { const bl = kit('bollard', { Steel: mat('#3a3d42', { metal: 0.6, rough: 0.4, smooth: true }), Glow: mat('#fff2d8', { emissive: '#ffd8a0', ei: 1.4 }) }); if (bl) return bl; }
   if (/^Concrete_Cube/.test(n)) { b(g, mat('#8f8c86', { rough: 0.9 }), 0.6, 0.45, 0.6); b(g, mat('#2b2018', { rough: 1 }), 0.52, 0.02, 0.52, 0, 0.44); const bush = kit('plant_bush'); if (bush) { bush.position.y = 0.3; bush.scale.setScalar(0.85); g.add(bush); } return g; }
   if (/^Janitor_Cart/.test(n)) { b(g, mat('#e0a43a'), 0.9, 0.9, 0.5); return g; }
   if (/^(Mop|Broom)/.test(n)) { cyl(g, mat(C.woodLight), 0.015, 1.3); b(g, mat('#e8e4da'), 0.25, 0.08, 0.08); return g; }
@@ -1010,6 +1016,7 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^Balloon/.test(n)) { ball(g, mat(num === 2 ? '#2f6fb0' : '#d9473a', { rough: 0.3 }), [0.3, 0.36, 0.3], [0, 1.6, 0]); return g; }
   if (/^Xmas_Tree/.test(n)) { cyl(g, mat('#2f6a34'), 0.5, 1.6, 0, 0.1, 0, CONE); return g; }
   if (/^Ducting|^Pipe_|^CableTray/.test(n)) { const m = mat(/Cable/.test(n) ? '#4a4d52' : '#9aa0a6', { metal: 0.4 }); const len = /Long/.test(n) ? 2.5 : 1.25; b(g, m, len, /Ducting_02/.test(n) ? 0.5 : 0.25, /Ducting/.test(n) ? 0.4 : 0.15, len / 2, -0.25); return g; }
+  if (/^(AirVent|Aircon)/.test(n)) { const sp = kit('ac_split', { Laminate: mat('#eeece6', { rough: 0.5, smooth: true }) }); if (sp) { sp.position.z = 0.23; g.add(sp); return g; } }
   if (/^(AirVent|Aircon)/.test(n)) { b(g, mat('#e8e4da'), 0.5, 0.25, 0.1); return g; }
   if (/^Fan_Pedistal/.test(n)) { cyl(g, mat('#2b2d31'), 0.02, 1.2); ball(g, mat('#e8e4da'), [0.4, 0.4, 0.12], [0, 1.25, 0]); return g; }
   if (/^SwissBall/.test(n)) { ball(g, mat('#2f6fb0', { rough: 0.4 }), [0.6, 0.6, 0.6], [0, 0.3, 0]); return g; }

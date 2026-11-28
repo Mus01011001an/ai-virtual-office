@@ -786,6 +786,68 @@ def elevator_front(W=1.1, H=2.2, wall=0.15):
     p.append(box((0.12, 0.004, 0.04), (0, -wall / 2 - 0.03, H + 0.19), 'Can1'))
     return model('elevator_front', p)
 
+
+# ------------------------------------------------------------------ plafon, AC, bollard, papan gabus
+def downlight():
+    """Lampu sorot tanam bulat (pusat di plafon, menggantung ke -Z): cincin trim + reflektor + cahaya."""
+    p = [cyl(0.11, 0.012, (0, 0, -0.006), 'Laminate', 32, bevel=0.003)]
+    p.append(torus(0.1, 0.008, (0, 0, -0.012), 'Chrome', seg=32, ring=6))
+    p.append(cyl(0.088, 0.003, (0, 0, -0.0145), 'Glow', 24))
+    return model('downlight', p)
+
+
+def panel_light(S=0.6):
+    p = [box((S + 0.03, S + 0.03, 0.015), (0, 0, -0.0075), 'Frame', 0.004)]
+    p.append(box((S - 0.02, S - 0.02, 0.004), (0, 0, -0.016), 'Glow'))
+    return model('panel_light', p)
+
+
+def ac_cassette(S=0.9):
+    """AC kaset plafon: badan putih, kisi tengah, 4 lubang hembus berbilah di keempat sisi."""
+    p = [box((S, S, 0.06), (0, 0, -0.03), 'Laminate', 0.012, 2)]
+    p.append(box((0.42, 0.42, 0.006), (0, 0, -0.062), 'Grille', 0.002))
+    for k in range(4):
+        a = k * math.pi / 2
+        cx, cy = math.cos(a) * 0.33, math.sin(a) * 0.33
+        size = (0.5, 0.07, 0.006) if k % 2 else (0.07, 0.5, 0.006)
+        p.append(box(size, (cx, cy, -0.062), 'Plastic', 0.002))
+    return model('ac_cassette', p)
+
+
+def ac_split(W=0.9):
+    """AC dinding (split): badan membulat, celah hembus berbilah di bawah, lampu indikator."""
+    p = [box((W, 0.22, 0.28), (0, 0.11, 0.14), 'Laminate', 0.04, 4)]
+    p.append(box((W - 0.12, 0.02, 0.05), (0, -0.0, 0.05), 'Grille', 0.006))
+    p.append(box((W - 0.14, 0.04, 0.012), (0, -0.01, 0.04), 'Laminate', 0.004, rot=(0.5, 0, 0)))
+    p.append(cyl(0.006, 0.004, (W / 2 - 0.08, -0.002, 0.2), 'GlowBlue', 10, rot=(math.pi / 2, 0, 0)))
+    return model('ac_split', p)
+
+
+def bollard():
+    p = [cyl(0.07, 0.85, (0, 0, 0.425), 'Steel', 20, bevel=0.004)]
+    p.append(sphere(0.07, (0, 0, 0.85), 'Steel', scale=(1, 1, 0.45), segs=20, rings=8))
+    p.append(cyl(0.072, 0.04, (0, 0, 0.7), 'Glow', 20))
+    p.append(cyl(0.11, 0.02, (0, 0, 0.01), 'Metal', 20))
+    return model('bollard', p)
+
+
+def corkboard(W=1.26, H=0.86, seed=91):
+    """Papan gabus: bingkai kayu bertepi bulat, gabus, kertas & catatan tertusuk paku warna."""
+    R = rng(seed)
+    p = []
+    for sx in (-1, 1):
+        p.append(box((0.03, 0.03, H), (sx * (W / 2 - 0.015), -0.015, H / 2 - 0.03), 'Wood', 0.006, 2))
+    for z in (-0.03 + 0.015, H - 0.045):
+        p.append(box((W, 0.03, 0.03), (0, -0.015, z), 'Wood', 0.006, 2))
+    p.append(box((W - 0.06, 0.012, H - 0.06), (0, -0.01, H / 2 - 0.03), 'Cork'))
+    for k in range(7):
+        w, h = R.choice(((0.21, 0.29), (0.15, 0.1), (0.075, 0.075)))
+        x, z = R.uniform(-W / 2 + 0.16, W / 2 - 0.16), R.uniform(0.15, H - 0.2)
+        m = 'Note' if w < 0.1 else 'Paper'
+        p.append(box((w, 0.002, h), (x, -0.018, z), m, rot=(0, R.uniform(-0.08, 0.08), 0)))
+        p.append(sphere(0.008, (x, -0.022, z + h / 2 - 0.02), R.choice(('Can1', 'Can2', 'Can3')), segs=8, rings=4))
+    return model('corkboard', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -853,3 +915,9 @@ def build():
     hedge()
     entrance_canopy()
     elevator_front()
+    downlight()
+    panel_light()
+    ac_cassette()
+    ac_split()
+    bollard()
+    corkboard()

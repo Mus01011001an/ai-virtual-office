@@ -577,3 +577,11 @@ shading halus) untuk `Tree_Round_*` (skala 0,75); `pine` (6 tingkat kerucut berg
   (dulu 2 lempeng abu + bingkai balok).
 - `Window_Awning_*` (peneduh jendela luar): rangka aluminium gelap + bilah louver miring (dulu lempeng krem).
 - `Concrete_Cube_*` (pintu masuk): pot beton bertepi miring berisi tanah + semak `plant_bush`.
+
+## 34. Lampu plafon, AC, bollard, papan gabus (2026-11-29)
+
+`props.py`: `downlight` (trim bulat + cincin krom + cahaya) untuk `Light_06/07`; `panel_light` (bingkai aluminium +
+diffuser LED) untuk `Ceiling_Panel_Light_*`; `ac_cassette` (kisi tengah + 4 celah hembus) untuk `Ceiling_Aircon_*`;
+`ac_split` (badan membulat, celah hembus berbilah, lampu indikator; dimajukan 23 cm dari dinding) untuk
+`Aircon_*`/`AirVent_*`; `bollard` (tiang baja berkepala bulat + cincin cahaya) untuk `Pole_0N`; `corkboard`
+(bingkai kayu, gabus, kertas & catatan berpaku warna) untuk `CorkBoard_*`.
