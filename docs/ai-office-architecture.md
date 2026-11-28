@@ -472,3 +472,8 @@ piring & mangkuk buah punya bentuk).
 Kursi: model kotak `chair_meeting` dihapus → `chair_shell` (Blender `furniture.py`: cangkang satu bagian melengkung,
 kaki kayu miring + kawat silang, 2,1k segitiga) untuk `Chair_03/04/07/09/11` (dapur, studio, teras, ruang game, cetak);
 warna cangkang di `kit.ts` `SHELL`. `build.py` argumen ke-3 = render pratinjau model tertentu.
+
+Lanjutan §23: diukur ulang (malam) koridor 22, dapur 70, lounge 42 — dalam rentang video. Peralatan dapur di
+`fallback/kit.ts` `small()` kini berbentuk (microwave berpintu kaca gelap + panel, mesin kopi + teko kaca, ketel kerucut
+berpegangan, pemanggang berlubang roti, blender bergelas); `Kettle_*_Base` tidak digambar (sudah termasuk ketel,
+posisinya sama → kedip).

@@ -711,6 +711,13 @@ function small(n: string): THREE.Object3D | null {
   if (hit(/^Cup_Coffee|^Cup_(Paper|Styrofoam|Lid)/)) { cyl(g, mat('#efe9dd'), 0.04, 0.13); cyl(g, mat('#2c2c2c'), 0.042, 0.02, 0, 0.12); return g; }
   if (hit(/^Cup_Red/)) { cyl(g, mat('#c3322b'), 0.045, 0.12); return g; }
   if (hit(/^Cup|^Mug|^Can_|^EnergyDrink|^Bottle|^Milk/)) { cyl(g, mat(hit(/Boss/) ? '#e0b04a' : '#e8e4da'), 0.04, 0.1); return g; }
+  // peralatan dapur: bentuk & detail (dulu kotak polos seukuran)
+  if (hit(/^Microwave/)) { b(g, mat('#2c2e33', { rough: 0.5 }), 0.5, 0.3, 0.38); r(g, mat('#14161a', { rough: 0.15 }), [-0.23, 0.1], [0.04, 0.26], [0.19, 0.195]); r(g, mat('#c9ccd0', { metal: 0.7, rough: 0.3 }), [0.12, 0.23], [0.04, 0.26], [0.19, 0.195]); r(g, mat('#7fd0ff', { emissive: '#4ab0ff', ei: 0.8 }), [0.14, 0.21], [0.2, 0.23], [0.195, 0.198]); return g; }
+  if (hit(/^CoffeeMachine/)) { b(g, mat('#26282c', { rough: 0.45 }), 0.26, 0.05, 0.3); b(g, mat('#26282c', { rough: 0.45 }), 0.26, 0.34, 0.12, 0, 0.05, -0.09); b(g, mat('#26282c', { rough: 0.45 }), 0.26, 0.06, 0.3, 0, 0.33); cyl(g, mat(C.glassTint, { glass: true }), 0.06, 0.13, 0, 0.05, 0.05); cyl(g, mat('#2b2d31'), 0.062, 0.02, 0, 0.18, 0.05); return g; }
+  if (hit(/^Kettle_\d+_Base/)) return g; // alas sudah termasuk di model ketel (posisinya sama → kedip)
+  if (hit(/^Kettle/)) { cyl(g, mat('#cfd2d6', { metal: 0.8, rough: 0.25, smooth: true }), 0.08, 0.2, 0, 0.02, 0, CONE); cyl(g, mat('#2b2d31'), 0.1, 0.02); r(g, mat('#2b2d31'), [-0.02, 0.02], [0.12, 0.2], [-0.11, -0.08]); return g; }
+  if (hit(/^Toaster/)) { b(g, mat('#c9ccd0', { metal: 0.7, rough: 0.3 }), 0.28, 0.18, 0.16); for (const x of [-0.05, 0.05]) r(g, mat('#14161a'), [x - 0.025, x + 0.025], [0.175, 0.182], [-0.06, 0.06]); return g; }
+  if (hit(/^Blender_/)) { b(g, mat('#2b2d31'), 0.15, 0.1, 0.15); cyl(g, mat(C.glassTint, { glass: true }), 0.06, 0.22, 0, 0.1); cyl(g, mat('#2b2d31'), 0.063, 0.03, 0, 0.32); return g; }
   if (hit(/^FruitBowl/)) { cyl(g, mat('#e8e2d6', { rough: 0.4, smooth: true }), 0.13, 0.06, 0, 0, 0, CONE); for (const [x, z, c] of [[-0.05, 0, '#b8352b'], [0.05, 0.03, '#d98a2b'], [0.01, -0.06, '#7a9a3a'], [0.04, -0.03, '#b8352b']] as [number, number, string][]) ball(g, mat(c, { rough: 0.5, smooth: true }), [0.07, 0.07, 0.07], [x, 0.07, z]); return g; }
   if (hit(/^Dishes/)) { for (let i = 0; i < 3; i++) cyl(g, mat('#efebe4', { rough: 0.35, smooth: true }), 0.12, 0.012, 0, i * 0.014); return g; }
   if (hit(/^Coffee_Tray/)) { b(g, mat('#a8875e'), 0.3, 0.02, 0.3); for (const [x, z] of [[-0.07, -0.07], [0.07, -0.07], [-0.07, 0.07], [0.07, 0.07]]) { cyl(g, mat('#efe9dd'), 0.045, 0.16, x, 0.02, z); cyl(g, mat('#2a3b5a'), 0.047, 0.05, x, 0.08, z); } return g; }
