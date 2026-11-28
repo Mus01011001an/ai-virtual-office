@@ -40,7 +40,7 @@ const RESTROOMS: Item[] = [
 const k = KITCHEN_ISLAND, t = MEETING_TABLE, r = RECEPTION, P1 = POOL_TABLES[1];
 const KITCHEN: Item[] = [
   ['Kitchen_CounterSink_Dishes_01', -19.95, 0, 0, H], ['Kettle_01_Base_01', -19.45, 0.95, 0.9, H], ['Knife_Holder_01', -19.6, 0.95, -0.9, H],
-  ['Blender_01', -19.5, 0.95, 1.3, H], ['Toaster_02', -19.5, 0.95, 2.05, H], ['Container_01', -19.55, 0.95, -0.15], ['PaperRoll_01', -19.55, 0.95, 2.9],
+  ['Blender_01', -19.5, 0.95, 1.3, H], ['Toaster_02', -19.5, 0.95, 2.05, H], ['PaperRoll_01', -19.55, 0.95, 2.9],
   ['Pan_01', -19.4, 0.96, 0.45, H], ['Knife_Holder_02', -18.9, 1.1, 4.98, P],
   // mug shelf by the fridge
   ['Shelf_Wall_02', -18.75, 1.5, 4.98, P], ['Cup_01', -19.3, 1.5, 4.76], ['Cup_02', -18.9, 1.5, 4.76], ['Cup_03', -18.5, 1.5, 4.76],
@@ -151,7 +151,7 @@ const CORRIDOR: Item[] = [
 
 const WORKSPACE: Item[] = [
   // on the storage cabinets
-  ['Printer_3D_01', 19.55, 1.19, 2.9, -H], ['Printer_3D_Toy_01', 19.45, 1.19, 3.25], ['FaxMachine_01', 19.55, 1.51, 3.6, -H], ['Printer_01', 19.55, 1.19, 4.3, -H],
+  ['Printer_3D_01', 19.55, 1.19, 2.9, -H], ['FaxMachine_01', 19.55, 1.51, 3.6, -H], ['Printer_01', 19.55, 1.19, 4.3, -H],
   // supply rack (Shelf_03 at 19.55, 5.8)
   ['Box_01', 19.55, 0.43, 5.5, -H], ['CardboardBox_05', 19.55, 0.43, 6.1, -H], ['Folder_Holder_03', 19.55, 0.93, 5.4, -H], ['Folder_Holder_04', 19.55, 0.93, 5.6, -H],
   ['FolderTray_03', 19.55, 0.93, 6.05, -H], ['Paper_Pile_03', 19.55, 1.43, 5.5, -H], ['Papers_03', 19.55, 1.43, 6.1, -H],

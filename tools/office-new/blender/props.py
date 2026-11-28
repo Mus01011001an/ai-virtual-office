@@ -405,7 +405,7 @@ def desk_work(W=1.6, D=0.8):
     return model('desk_work', p)
 
 
-def door_leaf(name, glass=False, W=1.1, H=2.15, T=0.045):
+def door_leaf(name, glass=False, W=1.058, H=2.176, T=0.045):
     """Daun pintu: slab bertepi bulat, (kaca intip), gagang tuas krom kedua sisi, 3 engsel, pelat tendang. Engsel di x=0."""
     p = []
     if glass:
@@ -419,9 +419,9 @@ def door_leaf(name, glass=False, W=1.1, H=2.15, T=0.045):
             p.append(box((gx1 - gx0 + 0.04, 0.012, 0.02), ((gx0 + gx1) / 2, side * (T / 2 + 0.004), gz0 - 0.01), 'Frame', 0.003))
             p.append(box((gx1 - gx0 + 0.04, 0.012, 0.02), ((gx0 + gx1) / 2, side * (T / 2 + 0.004), gz1 + 0.01), 'Frame', 0.003))
     else:
-        p.append(box((W, T, H), (W / 2, 0, H / 2), 'Door', 0.004))
+        p.append(box((W, T, H - 0.004), (W / 2, 0, 0.004 + (H - 0.004) / 2), 'Door', 0.004))
         for side in (-1, 1):
-            for z0, z1 in ((0.25, 0.95), (1.15, 1.95)):
+            for z0, z1 in ((0.25, 0.97), (1.17, 1.98)):
                 p.append(box((W - 0.3, 0.004, z1 - z0), (W / 2, side * (T / 2 + 0.001), (z0 + z1) / 2), 'Door', 0.002))
     for side in (-1, 1):
         y = side * (T / 2 + 0.012)
@@ -461,6 +461,70 @@ def vending(W=0.9, D=0.8, H=1.9, seed=41):
     p.append(box((W - 0.3, 0.03, 0.16), (-0.05, -D / 2 - 0.006, 0.28), 'Plastic', 0.01))
     p.append(box((W - 0.06, 0.012, 0.12), (0, -D / 2 - 0.004, H - 0.06), 'Glow'))
     return model('vending', p)
+
+
+def door_casing(name, W=1.1, H=2.2, wall=0.15):
+    """Kusen pintu berprofil: kusen dalam (jamb) menutup tebal dinding, list penahan daun, architrave membulat + bead
+    di kedua muka dinding, kepala kusen menyambung siku. Pusat di tengah lubang (x), tengah tebal dinding (y), lantai (z)."""
+    p = []
+    a, at = 0.075, 0.018          # lebar & tebal architrave
+    d = wall + 0.004              # jamb sedikit lebih tebal dari dinding
+    for sx in (-1, 1):
+        p.append(box((0.018, d, H), (sx * (W / 2 - 0.009), 0, H / 2), 'Casing', 0.002))
+        p.append(box((0.012, 0.03, H - 0.01), (sx * (W / 2 - 0.024), 0.038, (H - 0.01) / 2), 'Casing', 0.002))
+    p.append(box((W, d, 0.018), (0, 0, H - 0.009), 'Casing', 0.002))
+    p.append(box((W - 0.03, 0.03, 0.012), (0, 0.038, H - 0.024), 'Casing', 0.002))
+    for side in (-1, 1):
+        y = side * (wall / 2 + at / 2)
+        for sx in (-1, 1):
+            p.append(box((a, at, H + a), (sx * (W / 2 + a / 2), y, (H + a) / 2), 'Casing', 0.007, 3))
+            p.append(cyl(0.007, H, (sx * (W / 2 + 0.006), y + side * at * 0.4, H / 2), 'Casing', 8))
+        p.append(box((W + 2 * a, at, a), (0, y, H + a / 2), 'Casing', 0.007, 3))
+        p.append(cyl(0.007, W + 0.012, (0, y + side * at * 0.4, H + 0.006), 'Casing', 8, rot=(0, 1.5708, 0)))
+        for sx in (-1, 1):  # plint kecil di kaki architrave
+            p.append(box((a + 0.01, at + 0.008, 0.12), (sx * (W / 2 + a / 2), y + side * 0.003, 0.06), 'Casing', 0.004))
+    return model(name, p)
+
+
+def kitchen_counter(name, sink=False, W=1.0, D=0.62):
+    """Konter dapur: kabinet 2 pintu bertepi, celah, pegangan bar krom, plint mundur, puncak batu ber-overhang (+ bak cuci & keran)."""
+    p = [box((W - 0.004, D - 0.04, 0.1), (0, 0.02, 0.05), 'Metal', 0.004)]
+    p.append(box((W - 0.004, D - 0.03, 0.74), (0, 0.015, 0.47), 'Laminate', 0.004))
+    for sx in (-1, 1):
+        p.append(box((W / 2 - 0.008, 0.018, 0.72), (sx * W / 4, -D / 2 + 0.012, 0.47), 'Laminate', 0.003))
+        p.append(box((0.012, 0.025, 0.16), (sx * 0.04, -D / 2 - 0.006, 0.68), 'Chrome', 0.004))
+    p.append(box((W + 0.004, D + 0.02, 0.04), (0, 0, 0.88), 'Stone', 0.006, 2))
+    if sink:
+        p.append(box((0.5, 0.36, 0.006), (0, 0.02, 0.9005), 'Steel', 0.002))
+        p.append(box((0.46, 0.32, 0.004), (0, 0.02, 0.902), 'Metal'))
+        p.append(cyl(0.015, 0.3, (0, 0.24, 1.05), 'Chrome', 12))
+        p.append(box((0.025, 0.18, 0.025), (0, 0.16, 1.19), 'Chrome', 0.01))
+    return model(name, p)
+
+
+def wall_cabinet(W=1.0, D=0.35, H=0.7):
+    p = [box((W - 0.004, D, H), (0, 0, H / 2), 'Laminate', 0.004)]
+    for sx in (-1, 1):
+        p.append(box((W / 2 - 0.008, 0.018, H - 0.01), (sx * W / 4, -D / 2 - 0.009, H / 2), 'Laminate', 0.003))
+        p.append(box((0.012, 0.025, 0.14), (sx * 0.04, -D / 2 - 0.028, 0.1), 'Chrome', 0.004))
+    return model('wall_cabinet', p)
+
+
+def photocopier():
+    p = [box((0.68, 0.62, 0.62), (0, 0, 0.31 + 0.06), 'Laminate', 0.012, 2)]
+    for k in range(3):
+        p.append(box((0.62, 0.012, 0.14), (0, -0.316, 0.16 + k * 0.17), 'Laminate', 0.004))
+        p.append(box((0.2, 0.02, 0.02), (0, -0.33, 0.21 + k * 0.17), 'Metal', 0.006))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(cyl(0.025, 0.06, (sx * 0.28, sy * 0.25, 0.03), 'Plastic', 10))
+    p.append(box((0.7, 0.6, 0.22), (0, 0.02, 0.79), 'Laminate', 0.015, 2))
+    p.append(box((0.5, 0.36, 0.006), (0.04, 0.04, 0.903), 'Glass'))
+    p.append(box((0.62, 0.46, 0.04), (0, 0.04, 0.92), 'Metal', 0.01, 2, rot=(0.0, 0, 0)))
+    p.append(box((0.22, 0.12, 0.03), (-0.2, -0.29, 0.92), 'Plastic', 0.006, rot=(-0.4, 0, 0)))
+    p.append(box((0.12, 0.004, 0.06), (-0.2, -0.335, 0.935), 'GlowBlue', rot=(-0.4, 0, 0)))
+    p.append(box((0.3, 0.26, 0.012), (0.42, -0.02, 0.78), 'Metal', 0.004))
+    return model('photocopier', p)
 
 def build():
     reception_desk()
@@ -504,3 +568,9 @@ def build():
     door_leaf('door_leaf')
     door_leaf('door_leaf_glass', glass=True)
     vending()
+    door_casing('door_casing')
+    door_casing('door_casing_large', 1.9, 2.35)
+    kitchen_counter('kitchen_counter')
+    kitchen_counter('kitchen_counter_sink', sink=True)
+    wall_cabinet()
+    photocopier()

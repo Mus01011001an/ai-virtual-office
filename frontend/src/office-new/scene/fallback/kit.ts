@@ -278,14 +278,19 @@ function wall(name: string, pal: string, len: number, hole?: Hole, kind?: 'windo
     r(g, m, [hole.x1, len], [0, 3], T);
     if (hole.y0 > 0) r(g, m, [hole.x0, hole.x1], [0, hole.y0], T);
     r(g, m, [hole.x0, hole.x1], [hole.y1, 3], T);
+    // pintu: kusen berprofil dari Blender (jamb, list penahan, architrave membulat kedua muka) — dulu 3 balok krem
+    const casing = kind === 'door' ? kitModel(hole.x1 - hole.x0 > 1.5 ? 'door_casing_large' : 'door_casing', modelMaterials({ Casing: pbr('wood', '#5e4030') })) : null;
+    if (casing) { casing.position.set((hole.x0 + hole.x1) / 2, 0, 0.075); g.add(casing); }
     const frame = mat(kind === 'elevator' ? '#9aa0a6' : '#e6e0d2');
     const f = 0.06;
     // Kusen menutupi sisi dalam lubang 3 mm: tanpa itu muka kusen sebidang persis dengan ujung dinding (x0/x1/y1)
     // dan GPU bergantian menggambar keduanya → berkedip (z-fighting) saat kamera bergerak.
     const e = 0.003;
-    r(g, frame, [hole.x0 - f, hole.x0 + e], [hole.y0, hole.y1 + f], [-0.01, 0.17]);
-    r(g, frame, [hole.x1 - e, hole.x1 + f], [hole.y0, hole.y1 + f], [-0.01, 0.17]);
-    r(g, frame, [hole.x0 - e, hole.x1 + e], [hole.y1 - e, hole.y1 + f], [-0.01, 0.17]);
+    if (!casing) {
+      r(g, frame, [hole.x0 - f, hole.x0 + e], [hole.y0, hole.y1 + f], [-0.01, 0.17]);
+      r(g, frame, [hole.x1 - e, hole.x1 + f], [hole.y0, hole.y1 + f], [-0.01, 0.17]);
+      r(g, frame, [hole.x0 - e, hole.x1 + e], [hole.y1 - e, hole.y1 + f], [-0.01, 0.17]);
+    }
     if (kind === 'window') {
       // ambang jendela sedikit di atas & di luar puncak dinding bawah (juga sebidang sebelumnya)
       r(g, frame, [hole.x0 - 0.05, hole.x1 + 0.05], [hole.y0 - 0.04, hole.y0 + e], [-0.03, 0.22]);
@@ -300,7 +305,7 @@ function wall(name: string, pal: string, len: number, hole?: Hole, kind?: 'windo
   }
   if (style === 'Trim' || style === 'Baseboard') {
     const base = mat(style === 'Trim' ? '#4a2c1c' : '#3a2f28');
-    const segs: [number, number][] = hole && hole.y0 === 0 ? [[0, hole.x0 - 0.06], [hole.x1 + 0.06, len]] : [[0, len]];
+    const segs: [number, number][] = hole && hole.y0 === 0 ? [[0, hole.x0 - 0.085], [hole.x1 + 0.085, len]] : [[0, len]];
     for (const s of segs) r(g, base, s, [0, 0.12], [0.15, 0.17]);
   }
   if (style === 'Trim') r(g, mat('#efe6d2'), [0, len], [2.86, 3], [0.15, 0.19]);
@@ -453,7 +458,7 @@ const BRASS = () => mat('#b48f58', { metal: 0.9, rough: 0.3, smooth: true });
 type ModelMat = 'Fabric' | 'Fabric2' | 'Leather' | 'Wood' | 'WoodDark' | 'Laminate' | 'Stone' | 'Metal' | 'Chrome' | 'Plastic' | 'Keys' | 'Brass'
   | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell'
   | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish' | 'Ceramic' | 'Grille' | 'GlowGreen'
-  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3';
+  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing';
 const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fabric: () => pbr('fabric', '#3a3d45'), Fabric2: () => pbr('fabric', '#b9a58a'), Leather: () => pbr('leather', '#4a3022'),
   Wood: () => pbr('wood', C.wood), WoodDark: () => pbr('wood', '#4a2e1e'), Laminate: () => mat('#d9d4cb', { smooth: true }),
@@ -470,7 +475,7 @@ const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fish: () => mat('#e0752a', { rough: 0.4, smooth: true }),
   Ceramic: () => mat('#f0eee8', { rough: 0.25, smooth: true }), Grille: () => mat('#2c2f35', { rough: 0.6, metal: 0.4 }),
   GlowGreen: () => mat('#9dffb8', { emissive: '#3dff7a', ei: 2.2 }),
-  Door: () => pbr('wood', '#8a5a36'), Frame: () => mat('#b6b9be', { metal: 0.6, rough: 0.35, smooth: true }),
+  Casing: () => pbr('wood', '#5e4030'), Door: () => pbr('wood', '#8a5a36'), Frame: () => mat('#b6b9be', { metal: 0.6, rough: 0.35, smooth: true }),
   Can1: () => mat('#a8302a', { rough: 0.35, metal: 0.4, smooth: true }), Can2: () => mat('#2c4f8a', { rough: 0.35, metal: 0.4, smooth: true }),
   Can3: () => mat('#d9a43a', { rough: 0.35, metal: 0.4, smooth: true }),
   Water: () => { const w = mat('#3f8a8e', { glass: true }) as THREE.MeshStandardMaterial; return w; },
@@ -851,6 +856,9 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^Fishtank_FX|^Fish_/.test(n)) return g; // air & ikan sudah di model akuarium
   if (/^Fishtank/.test(n)) { const aq = kit('aquarium'); if (aq) return aq; }
   if (/^Fishtank/.test(n)) { b(g, mat('#2b2d31'), 1.2, 0.8, 0.45); b(g, mat('#4aa3d8', { emissive: '#1e6fa0', ei: 0.6 }), 1.15, 0.5, 0.4, 0, 0.8); return g; }
+  // dapur Blender: kabinet berpintu & berpegangan, puncak batu gelap (+ bak cuci), lemari gantung
+  if (/^Kitchen_Counter/.test(n)) { const kc = kit(/Sink/.test(n) ? 'kitchen_counter_sink' : 'kitchen_counter', { Laminate: mat('#e6e1d6', { rough: 0.5, smooth: true }), Stone: stoneMat('#4a4845') }); if (kc) return kc; }
+  if (/^Kitchen_Cabinet/.test(n)) { const wc = kit('wall_cabinet', { Laminate: mat('#e6e1d6', { rough: 0.5, smooth: true }) }); if (wc) return wc; }
   if (/^Kitchen_CounterSink/.test(n)) { b(g, mat('#e8e4da'), 1.0, 0.86, 0.62); b(g, mat('#3a3d45'), 1.02, 0.04, 0.64, 0, 0.86); b(g, mat('#c9ccd0', { metal: 0.6 }), 0.5, 0.02, 0.35, 0, 0.9); cyl(g, mat('#c9ccd0', { metal: 0.6 }), 0.015, 0.3, 0, 0.9, -0.22); return g; }
   if (/^Kitchen_Counter/.test(n)) { b(g, mat('#e8e4da'), 1.0, 0.86, 0.62); b(g, mat('#3a3d45'), 1.02, 0.04, 0.64, 0, 0.86); b(g, mat('#2b2d31'), 0.02, 0.02, 0.2, 0, 0.7, 0.32); return g; }
   if (/^Kitchen_Cabinet/.test(n)) { b(g, mat('#e8e4da'), 1.0, 0.7, 0.35); return g; }
@@ -865,6 +873,7 @@ function furniture(n: string): THREE.Object3D | null {
     return g;
   }
   if (/^Server_Node/.test(n)) { b(g, mat('#2a2c31'), 0.45, 0.09, 0.6); return g; }
+  if (/^Photocopier|^Printer_0|^Printer$/.test(n)) { const pc = kit('photocopier', { Laminate: mat('#dcd8cf', { rough: 0.5, smooth: true }), Metal: mat('#3a3d45', { rough: 0.5, smooth: true }) }); if (pc) { if (!/^Photocopier_01/.test(n)) pc.scale.setScalar(0.48); return pc; } } // di meja: printer laser kecil
   if (/^Photocopier|^Printer_0|^Printer$/.test(n)) { b(g, mat('#d8d4cc'), 0.7, 1.0, 0.6); b(g, mat('#3a3d45'), 0.5, 0.05, 0.4, 0, 1.0); return g; }
   if (/^PaperShredder/.test(n)) { b(g, mat('#3a3d45'), 0.4, 0.6, 0.3); return g; }
   if (/^(Trashbin|Bin_|Bin$|Bin_Rubbish)/.test(n)) { cyl(g, mat('#3a3d45'), 0.16, 0.38); return g; }

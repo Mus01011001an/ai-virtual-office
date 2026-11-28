@@ -514,3 +514,15 @@ diperbaiki.
 - Meja manajer: globe & piala kotak diganti tanaman & tumpukan buku.
 - Ruang game → ruang nonton: kursi kulit, meja kopi batu, karpet di depan sofa & TV, 2 rak buku (`Shelf_01`) di
   dinding utara (`FLOOR_DECOR` + `Office.tsx`).
+
+## 27. Kusen pintu berprofil, daun pintu pas, dapur & fotokopi (2026-11-29)
+
+- `props.py` `door_casing` / `door_casing_large`: kusen walnut — jamb menutup tebal dinding, list penahan daun,
+  architrave membulat + bead di kedua muka, plint di kaki. `kit.ts` `wall()` memakainya untuk lubang pintu (dulu 3 balok
+  krem); list lantai berhenti 8,5 cm dari lubang agar tidak bertumpuk dengan architrave.
+- Daun pintu `door_leaf*` kini 1,058 × 2,176 m (= bukaan dalam kusen − celah 3 mm), engsel di `DOOR_OPEN[0] + 0,021`
+  (`Office.tsx` `single`) → pintu penuh mengisi kusen, tidak ada celah 5 cm di atas / 2 cm di sisi.
+- `kitchen_counter` / `kitchen_counter_sink` / `wall_cabinet`: kabinet 2 pintu bercelah + pegangan krom, plint, puncak
+  batu gelap ber-overhang, bak cuci + keran; lemari gantung. `photocopier` (laci kertas, panel layar, kaca pindai);
+  `Photocopier_02`/`Printer_0N` di meja diperkecil jadi printer laser.
+- Dibuang: kotak biru `Container_01` di konter dapur, `Printer_3D_Toy_01`.

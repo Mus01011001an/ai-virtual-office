@@ -42,7 +42,7 @@ interface Piece {
   /** Door leaves, the middle and half width of the opening (piece frame x), and whether there are light switches beside it. */
   door?: { leaves: Leaf[]; mid: number; half: number; switches: boolean };
 }
-const single = (model: string, back: boolean, z = 0.075): Piece['door'] => ({ mid: 1.25, half: 0.55, switches: true, leaves: [{ model, x: DOOR_OPEN[0] + 0.02, z, swing: back ? 1 : -1 }] });
+const single = (model: string, back: boolean, z = 0.075): Piece['door'] => ({ mid: 1.25, half: 0.55, switches: true, leaves: [{ model, x: DOOR_OPEN[0] + 0.021, z, swing: back ? 1 : -1 }] }); // engsel tepat di dalam kusen (jamb 18 mm + celah 3 mm)
 /** The glass wall's own door (frame x 0.11..1.2), hinged at its left edge. */
 const glassDoor = (back: boolean): Piece['door'] => ({ mid: 0.65, half: 0.5, switches: false, leaves: [{ model: 'SM_Bld_Glass_Door_01', x: 0.11, z: 0.12, swing: back ? 1 : -1, offset: [-0.11, -0.12] }] });
 const double = (): Piece['door'] => ({
