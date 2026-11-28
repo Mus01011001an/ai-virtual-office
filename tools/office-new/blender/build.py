@@ -1,7 +1,7 @@
 # Bangun semua model kit Office Baru (furniture.py + props.py) jadi satu GLB.
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
-#     --python tools/office-new/blender/build.py -- frontend/public/office-new/kit/furniture.glb [preview.png]
+#     --python tools/office-new/blender/build.py -- frontend/src/office-new/assets/kit/furniture.glb [preview.png]
 #
 # Argumen kedua (opsional): render pratinjau model (Workbench) untuk dicek sebelum dipakai; argumen ketiga (opsional):
 # nama model dipisah koma = hanya model itu yang dirender (dekat).

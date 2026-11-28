@@ -381,7 +381,7 @@ mainan. Bloom, grade warna, vignette tetap.
 `furniture.py` (kursi & meja), `props.py` (baru), `build.py` (bangun semua → satu GLB, opsional render pratinjau):
 
 ```
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/office-new/blender/build.py -- frontend/public/office-new/kit/furniture.glb [preview.png]
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/office-new/blender/build.py -- frontend/src/office-new/assets/kit/furniture.glb [preview.png]
 ```
 
 `furniture.glb` ±1,26 MB, 30 model. Baru di `props.py` (nama Blender → dipakai kit untuk):
@@ -477,3 +477,6 @@ Lanjutan §23: diukur ulang (malam) koridor 22, dapur 70, lounge 42 — dalam re
 `fallback/kit.ts` `small()` kini berbentuk (microwave berpintu kaca gelap + panel, mesin kopi + teko kaca, ketel kerucut
 berpegangan, pemanggang berlubang roti, blender bergelas); `Kettle_*_Base` tidak digambar (sudah termasuk ketel,
 posisinya sama → kedip).
+
+GLB kit dipindah ke `frontend/src/office-new/assets/kit/furniture.glb` dan diimpor `?url` di `kitModels.ts`: Vite memberi nama ber-hash,
+sehingga browser tidak memakai model lama (file di `public/` dikirim `max-age=604800, immutable`).
