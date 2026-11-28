@@ -20,6 +20,7 @@ import { BEACONS, TV_Z, VIDEO_WALL } from './socScreens';
 import { Prop, type Palette } from './assets';
 import { asset } from './assetMode';
 import { fitDecorToKit } from './fallback/fitDecor';
+import { kitModel } from './fallback/kitModels';
 import { sfx } from './sfx';
 import { useCanvasTexture, roundRect, fitText, FONT, MONO } from './canvasTexture';
 import { agentBodies, player, shotCamera, walkers } from '../world/runtime';
@@ -213,14 +214,24 @@ const PINES = (() => {
 function Pines() {
   const crown = useRef<THREE.InstancedMesh>(null!);
   const trunk = useRef<THREE.InstancedMesh>(null!);
-  const geo = useMemo(() => ({
-    crown: mergeGeometries([
-      new THREE.ConeGeometry(1.3, 2.0, 7).translate(0, 1.7, 0),
-      new THREE.ConeGeometry(1.0, 1.8, 7).translate(0, 2.65, 0),
-      new THREE.ConeGeometry(0.68, 1.5, 7).translate(0, 3.5, 0),
-    ])!,
-    trunk: new THREE.CylinderGeometry(0.14, 0.2, 1.0, 6).translate(0, 0.5, 0),
-  }), []);
+  const geo = useMemo(() => {
+    // pinus Blender (6 tingkat kerucut bergerigi, terkulai) bila GLB kit ada; kalau tidak, 3 kerucut lama
+    const tag = (name: string) => { const m = new THREE.MeshBasicMaterial(); m.name = name; return m; };
+    const pine = kitModel('pine', tag);
+    const part = (name: string) => {
+      const list: THREE.BufferGeometry[] = [];
+      pine?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).name === name) list.push(m.geometry.clone().applyMatrix4(m.matrix)); });
+      return list.length ? mergeGeometries(list.map((g) => { const x = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(x.attributes)) if (k !== 'position' && k !== 'normal') x.deleteAttribute(k); return x; })) : null;
+    };
+    return {
+      crown: part('Leaf') ?? mergeGeometries([
+        new THREE.ConeGeometry(1.3, 2.0, 7).translate(0, 1.7, 0),
+        new THREE.ConeGeometry(1.0, 1.8, 7).translate(0, 2.65, 0),
+        new THREE.ConeGeometry(0.68, 1.5, 7).translate(0, 3.5, 0),
+      ])!,
+      trunk: part('Trunk') ?? new THREE.CylinderGeometry(0.14, 0.2, 1.0, 6).translate(0, 0.5, 0),
+    };
+  }, []);
   useEffect(() => {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
     PINES.forEach(([x, z, s], i) => {

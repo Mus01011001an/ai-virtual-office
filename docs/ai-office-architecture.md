@@ -553,3 +553,12 @@ diwarnai di kit); `flipchart` (easel kayu 3 kaki, kertas bergrafik `chartTexture
 tipis, layar ber-UV, braket / tiang + alas beroda) untuk `TV_Wall_*` / `Rolling_TV_*`; `fire_extinguisher` (tabung
 membulat, katup, tuas, selang, label) dan `waste_bin` (tabung meruncing berbibir) untuk `Fire_Extinguisher_*`,
 `Bin_*`, `Trashbin_*`.
+
+## 31. Luar gedung (2026-11-29)
+
+`props.py`: `tree_round` (batang meruncing, 4 cabang, tajuk 18 gumpalan daun dua warna — icosphere bergeser acak,
+shading halus) untuk `Tree_Round_*` (skala 0,75); `pine` (6 tingkat kerucut bergerigi terkulai) dipakai instanced mesh
+`Pines` di `Office.tsx` (geometri diambil dari GLB per material `Leaf`/`Trunk`; tanpa GLB → 3 kerucut lama);
+`lamp_post` (alas, tiang meruncing, lengan + penyangga, kepala lentera kaca bercahaya) untuk `LampPost_*`; `bench`
+(5 bilah dudukan + 3 bilah sandaran kayu, rangka besi + sandaran tangan) untuk `Benchseat_*`/`Outdoor_Seat_*`;
+`hedge` (gumpalan daun memanjang) untuk `Small_Hedge_*`. Helper `clump()` di `props.py`.

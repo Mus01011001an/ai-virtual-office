@@ -655,6 +655,97 @@ def waste_bin():
     p.append(cyl(0.148, 0.004, (0, 0, 0.392), 'Plastic', 24))
     return model('waste_bin', p)
 
+
+# ------------------------------------------------------------------ luar gedung
+def clump(r, loc, mat, R, sub=2, jitter=0.16, scale=(1, 1, 1)):
+    """Gumpalan daun: icosphere yang titiknya digeser acak (siluet tidak bulat sempurna), shading datar (low-poly rapi)."""
+    import bpy as _b
+    _b.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=r, location=(0, 0, 0))
+    o = _b.context.active_object
+    for v in o.data.vertices:
+        k = 1 + R.uniform(-jitter, jitter)
+        v.co = (v.co.x * k * scale[0], v.co.y * k * scale[1], v.co.z * k * scale[2])
+    o.data.materials.append(__import__('lib').material(mat))
+    o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons))
+    o.location = loc
+    return o
+
+
+def tree_round(seed=61):
+    """Pohon peneduh ±4,2 m: batang meruncing bercabang, tajuk dari 11 gumpalan daun dua warna."""
+    R = rng(seed)
+    p = [cyl(0.16, 1.9, (0, 0, 0.95), 'Trunk', 10, r2=0.1)]
+    tips = []
+    for k in range(4):
+        a = k * math.pi / 2 + 0.4
+        tip = (math.cos(a) * 0.75, math.sin(a) * 0.75, 2.7 + R.uniform(-0.2, 0.3))
+        p.append(rod((0, 0, 1.7), tip, 0.07, 'Trunk', 8, r2=0.035))
+        tips.append(tip)
+    for k in range(18):
+        bx, by, bz = tips[k % 4]
+        c = (bx * R.uniform(0.2, 1.25), by * R.uniform(0.2, 1.25), bz + R.uniform(-0.15, 1.2))
+        p.append(clump(R.uniform(0.45, 0.75), c, 'Leaf' if k % 3 else 'Leaf2', R))
+    return model('tree_round', p)
+
+
+def pine(seed=71):
+    """Pinus ±4,3 m: batang + 6 tingkat kerucut bergerigi yang makin kecil ke atas (cabang terkulai)."""
+    R = rng(seed)
+    p = [cyl(0.14, 1.4, (0, 0, 0.7), 'Trunk', 8, r2=0.09)]
+    z = 0.9
+    for k in range(6):
+        rb = 1.45 - k * 0.22
+        h = 1.25 - k * 0.1
+        bpy_cone = cyl(rb, h, (0, 0, z + h / 2), 'Leaf', 14, r2=0.05)
+        for v in bpy_cone.data.vertices:
+            if v.co.z < 0:
+                f = 1 + R.uniform(-0.12, 0.12)
+                v.co = (v.co.x * f, v.co.y * f, v.co.z - R.uniform(0, 0.12))
+        bpy_cone.rotation_euler = (0, 0, R.uniform(0, 6.28))
+        p.append(bpy_cone)
+        z += h * 0.55
+    return model('pine', p)
+
+
+def lamp_post():
+    """Lampu jalan: alas, tiang meruncing, lengan, kepala lentera dengan kaca & cahaya. Kepala menghadap -Y (depan)."""
+    p = [cyl(0.16, 0.25, (0, 0, 0.125), 'Metal', 12, bevel=0.01), cyl(0.09, 0.15, (0, 0, 0.32), 'Metal', 12, r2=0.06)]
+    p.append(cyl(0.055, 3.1, (0, 0, 1.95), 'Metal', 12, r2=0.04))
+    p.append(rod((0, 0, 3.35), (0, -0.5, 3.5), 0.025, 'Metal', 8))
+    p.append(rod((0, 0, 3.0), (0, -0.35, 3.45), 0.015, 'Metal', 8))
+    p.append(cyl(0.2, 0.16, (0, -0.55, 3.48), 'Metal', 16, r2=0.06, bevel=0.005))
+    p.append(cyl(0.12, 0.1, (0, -0.55, 3.35), 'Glass', 16, r2=0.17))
+    p.append(cyl(0.11, 0.01, (0, -0.55, 3.3), 'Glow', 16))
+    p.append(sphere(0.04, (0, 0, 3.53), 'Metal', segs=10, rings=6))
+    return model('lamp_post', p)
+
+
+def bench(W=1.6):
+    """Bangku taman: 5 bilah dudukan + 3 bilah sandaran kayu, rangka samping besi cor dengan sandaran tangan."""
+    p = []
+    for k in range(5):
+        p.append(box((W, 0.075, 0.03), (0, -0.2 + k * 0.085, 0.44), 'Wood', 0.008, 2))
+    for k in range(3):
+        p.append(box((W, 0.03, 0.08), (0, 0.24, 0.58 + k * 0.11), 'Wood', 0.008, 2, rot=(-0.18, 0, 0)))
+    for sx in (-1, 1):
+        x = sx * (W / 2 - 0.08)
+        p.append(rod((x, -0.22, 0.0), (x, -0.18, 0.43), 0.025, 'Metal', 8))
+        p.append(rod((x, 0.22, 0.0), (x, 0.28, 0.9), 0.025, 'Metal', 8))
+        p.append(box((0.04, 0.46, 0.04), (x, 0.0, 0.42), 'Metal', 0.01))
+        p.append(box((0.05, 0.42, 0.04), (x, -0.02, 0.66), 'Metal', 0.015))
+        p.append(rod((x, -0.22, 0.66), (x, -0.2, 0.44), 0.02, 'Metal', 8))
+    return model('bench', p)
+
+
+def hedge(L=2.4, seed=81):
+    R = rng(seed)
+    p = []
+    n = 6
+    for k in range(n):
+        x = -L / 2 + (k + 0.5) * L / n
+        p.append(clump(0.42, (x, R.uniform(-0.05, 0.05), 0.42), 'Leaf' if k % 2 else 'Leaf2', R, scale=(1.1, 0.85, 1.0)))
+    return model('hedge', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -715,3 +806,8 @@ def build():
     tv_panel('tv_rolling', True)
     fire_extinguisher()
     waste_bin()
+    tree_round()
+    pine()
+    lamp_post()
+    bench()
+    hedge()

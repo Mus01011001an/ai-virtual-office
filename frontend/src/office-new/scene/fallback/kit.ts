@@ -820,6 +820,7 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^CoffeeTable/.test(n)) { const ct = kitModel('table_coffee', modelMaterials({ Wood: pbr('wood', num === 2 ? '#6a4128' : C.wood) })); if (ct) return ct; }
   if (/^CoffeeTable/.test(n)) { b(g, pbr('wood', num === 2 ? '#6a4128' : C.wood), 1.1, 0.05, 0.6, 0, 0.38); b(g, mat('#1b1c20'), 1.0, 0.38, 0.5, 0, 0); return g; }
   if (/^Couch/.test(n)) return couch(num);
+  if (/^Benchseat|^Outdoor_Seat/.test(n)) { const bn = kit('bench', { Wood: pbr('wood', '#8a5f3c') }); if (bn) return bn; }
   if (/^Benchseat|^Outdoor_Seat/.test(n)) { b(g, mat(C.wood), 1.6, 0.06, 0.45, 0, 0.42); b(g, mat('#2b2d31'), 0.06, 0.42, 0.4, -0.7); b(g, mat('#2b2d31'), 0.06, 0.42, 0.4, 0.7); return g; }
   if (/^Computer_Monitor_Double/.test(n)) { monitor(g, -0.3, 1); monitor(g, 0.3, 2); return g; }
   if (/^Computer_Monitor_Triple/.test(n)) { monitor(g, -0.58, 0); monitor(g, 0, 1); monitor(g, 0.58, 2); return g; }
@@ -892,6 +893,9 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^CoatRack/.test(n)) { cyl(g, mat(C.woodDark), 0.025, 1.8); cyl(g, mat(C.woodDark), 0.22, 0.03); return g; }
   if (/^Plant_Flowers|^Flowers/.test(n)) { const pd = kit('plant_desk', { Pot: mat('#e8e4da', { rough: 0.4, smooth: true }) }); if (pd) { pd.scale.setScalar(1.5); return pd; } }
   if (/^Plant_Flowers|^Flowers/.test(n)) { cyl(g, mat('#e8e4da'), 0.06, 0.18); for (let i = 0; i < 5; i++) ball(g, mat(['#d9473a', '#f2c94c', '#e86a92'][i % 3]), [0.06, 0.06, 0.06], [Math.sin(i) * 0.05, 0.3 + (i % 2) * 0.05, Math.cos(i) * 0.05]); return g; }
+  // luar gedung (Blender): pohon peneduh bercabang, pagar tanaman bergumpal
+  if (/^Tree_Round/.test(n)) { const tr = kit('tree_round', { Leaf: mat('#3f6b3a', { rough: 0.8, smooth: true }), Leaf2: mat('#5d7d3c', { rough: 0.8, smooth: true }) }); if (tr) { tr.scale.setScalar(0.75); return tr; } }
+  if (/^Small_Hedge/.test(n)) { const hd = kit('hedge', { Leaf: mat('#355e34', { rough: 0.85, smooth: true }), Leaf2: mat('#4a6e38', { rough: 0.85, smooth: true }) }); if (hd) { hd.scale.set(0.55, 0.6, 0.6); return hd; } }
   if (/^Plant|^Tree_Round|^Small_Hedge|^Neon_Cactus/.test(n)) { if (/Tree/.test(n)) { cyl(g, mat('#5a3d28'), 0.1, 1.2); ball(g, mat('#3f7a3a'), [1.6, 1.4, 1.6], [0, 1.9, 0]); return g; } if (/Hedge/.test(n)) { b(g, mat('#2f6a34'), 1.2, 0.6, 0.5); return g; } return plant(num); }
   if (/^Rug/.test(n)) {
     // karpet merah tua seperti video (koridor & lounge); dulu panel tengah krem `.visible = false` tetap ikut tergabung
@@ -957,6 +961,7 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^Bathroom_Light/.test(n)) return lamp(6);
   if (/^Light_Fluorescent/.test(n)) { b(g, mat('#fff8ea', { emissive: '#fff1d6', ei: 1.6 }), 1.2, 0.05, 0.2, 0, -0.06); return g; }
   if (/^Light_0/.test(n)) return lamp(num);
+  if (/^LampPost/.test(n)) { const lp = kit('lamp_post', { Metal: mat('#1e2024', { metal: 0.6, rough: 0.45, smooth: true }) }); if (lp) return lp; }
   if (/^LampPost/.test(n)) { cyl(g, mat('#1b1c20'), 0.06, 3.8); ball(g, mat('#fff2d8', { emissive: '#ffd8a0', ei: 3 }), [0.35, 0.25, 0.35], [0, 3.85, 0]); return g; }
   if (/^CeilingFan/.test(n)) { cyl(g, mat('#e8e4da'), 0.02, 0.4, 0, -0.4); for (let i = 0; i < 4; i++) { const bl = b(g, mat('#e8e4da'), 0.12, 0.01, 0.6, 0, -0.42, 0); bl.rotation.y = (i * Math.PI) / 2; bl.position.set(Math.sin((i * Math.PI) / 2) * 0.32, -0.42, Math.cos((i * Math.PI) / 2) * 0.32); } return g; }
   // sekat cubicle Blender: 1,65 m (menutupi orang duduk, hanya nama di atasnya), kain abu, rangka aluminium
