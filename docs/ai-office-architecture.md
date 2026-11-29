@@ -593,3 +593,10 @@ diffuser LED) untuk `Ceiling_Panel_Light_*`; `ac_cassette` (kisi tengah + 4 cela
 `Phone_Conference_*`; `headphones` untuk `Headphones_*`/`Headset_*`; `security_camera` (pelat, lengan, badan peluru,
 kap, lensa) untuk `Security_Camera_*`; `smoke_detector` untuk `Fire_Detector_*`/`Sprinkler`; `projector` (lensa,
 kisi) untuk `Projector_0*` (versi plafon digantung 25 cm). Sebelumnya semua kotak kecil berwarna (`small()` SIZE).
+
+## 36. Kardus & barang kecil meja (2026-11-29)
+
+`props.py`: `cardboard_box` (tepi lembut, lakban tutup & sisi, garis lipatan) / `cardboard_open` (tutup terbuka) untuk
+`CardboardBox_*`/`Box_*` (`*Stack*` = 2 kardus, atas diputar); `stapler`, `calculator` (layar + tombol), `router`
+(antena, lampu status) untuk `Modem*`/`HDD*`, `speaker` (2 corong) untuk `Speaker*`, `pen_cup` (wadah + 6 pena warna)
+untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, flashdisk, dsb.) tetap kotak mini.

@@ -475,7 +475,7 @@ const BRASS = () => mat('#b48f58', { metal: 0.9, rough: 0.3, smooth: true });
 type ModelMat = 'Fabric' | 'Fabric2' | 'Leather' | 'Wood' | 'WoodDark' | 'Laminate' | 'Stone' | 'Metal' | 'Chrome' | 'Plastic' | 'Keys' | 'Brass'
   | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell'
   | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish' | 'Ceramic' | 'Grille' | 'GlowGreen'
-  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing' | 'Art' | 'Mat' | 'Board' | 'Chart' | 'Red' | 'Cork' | 'Paper' | 'Note';
+  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing' | 'Art' | 'Mat' | 'Board' | 'Chart' | 'Red' | 'Cork' | 'Paper' | 'Note' | 'Cardboard' | 'Tape';
 const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fabric: () => pbr('fabric', '#3a3d45'), Fabric2: () => pbr('fabric', '#b9a58a'), Leather: () => pbr('leather', '#4a3022'),
   Wood: () => pbr('wood', C.wood), WoodDark: () => pbr('wood', '#4a2e1e'), Laminate: () => mat('#d9d4cb', { smooth: true }),
@@ -494,6 +494,7 @@ const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   GlowGreen: () => mat('#9dffb8', { emissive: '#3dff7a', ei: 2.2 }),
   Board: () => mat('#f4f3ef', { rough: 0.2, smooth: true }), Chart: () => mat('#ffffff', { map: chartTexture('PROFITS'), rough: 0.9 }),
   Red: () => mat('#b3271f', { rough: 0.35, smooth: true }),
+  Cardboard: () => mat('#a98157', { rough: 0.95, smooth: true }), Tape: () => mat('#c9a978', { rough: 0.5, smooth: true }),
   Cork: () => pbr('fabric', '#a87a50'), Paper: () => mat('#f2efe8', { rough: 0.9, smooth: true }), Note: () => mat('#f0d860', { rough: 0.9, smooth: true }),
   Art: () => mat('#ffffff', { map: artTexture(0), rough: 0.8 }), Mat: () => mat('#ece7dd', { rough: 0.9, smooth: true }),
   Casing: () => pbr('wood', '#5e4030'), Door: () => pbr('wood', '#8a5a36'), Frame: () => mat('#b6b9be', { metal: 0.6, rough: 0.35, smooth: true }),
@@ -762,6 +763,11 @@ function small(n: string): THREE.Object3D | null {
   if (hit(/^Toaster/)) { b(g, mat('#c9ccd0', { metal: 0.7, rough: 0.3 }), 0.28, 0.18, 0.16); for (const x of [-0.05, 0.05]) r(g, mat('#14161a'), [x - 0.025, x + 0.025], [0.175, 0.182], [-0.06, 0.06]); return g; }
   if (hit(/^Blender_/)) { b(g, mat('#2b2d31'), 0.15, 0.1, 0.15); cyl(g, mat(C.glassTint, { glass: true }), 0.06, 0.22, 0, 0.1); cyl(g, mat('#2b2d31'), 0.063, 0.03, 0, 0.32); return g; }
   // barang kecil (Blender): lampu meja berlengan, telepon meja, headphone, CCTV, detektor asap, proyektor
+  if (hit(/^(Stapler|JellyStapler)/)) { const st = kit('stapler'); if (st) return st; }
+  if (hit(/^Calculator/)) { const ca = kit('calculator', { Screen: mat('#9fb0a0', { rough: 0.4 }) }); if (ca) return ca; }
+  if (hit(/^(Modem|HDD)/)) { const ro = kit('router'); if (ro) return ro; }
+  if (hit(/^Speaker/)) { const sp2 = kit('speaker'); if (sp2) return sp2; }
+  if (hit(/^(Cup_Pens|PencilCup)/)) { const pc2 = kit('pen_cup'); if (pc2) return pc2; }
   if (hit(/^(Desklamp|DeskLamp)/)) { const dl = kit('desk_lamp', { Metal: mat(['#2b2d31', '#e8e4da', '#3f5e44', '#b48f58'][n.length % 4], { rough: 0.4, metal: 0.4, smooth: true }), Glow: mat('#fff2d8', { emissive: '#ffd8a0', ei: 1.2 }) }); if (dl) return dl; }
   if (hit(/^Phone_Desk|^Phone_Conference/)) { const ph = kit('desk_phone'); if (ph) return ph; }
   if (hit(/^(Headphones|Headset)/)) { const hp = kit('headphones'); if (hp) return hp; }
@@ -911,6 +917,8 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^(Trashbin|Bin_|Bin$|Bin_Rubbish)/.test(n)) { cyl(g, mat('#3a3d45'), 0.16, 0.38); return g; }
   if (/^Fire_Extinguisher/.test(n)) { const fe = kit('fire_extinguisher'); if (fe) return fe; }
   if (/^Fire_Extinguisher/.test(n)) { cyl(g, mat('#c3322b', { rough: 0.4 }), 0.07, 0.5); return g; }
+  // kardus Blender (lakban, tepi lembut); tumpukan = 2 kardus, atas sedikit diputar
+  if (/^CardboardBox|^Box_/.test(n)) { const cb3 = kit(/Open/.test(n) ? 'cardboard_open' : 'cardboard_box'); if (cb3) { if (/Stack/.test(n)) { const top = kit('cardboard_box'); if (top) { top.position.y = 0.32; top.rotation.y = 0.25; top.scale.setScalar(0.9); cb3.add(top); } } return cb3; } }
   if (/^CardboardBox|^Pallet|^Box_/.test(n)) { if (/Pallet/.test(n)) b(g, mat('#a8875e'), 1.2, 0.14, 1.0); else if (/Stack/.test(n)) { b(g, mat('#b98d5a'), 0.5, 0.35, 0.4); b(g, mat('#a9804f'), 0.45, 0.3, 0.38, 0.02, 0.35); } else b(g, mat('#b98d5a'), 0.45, 0.32, 0.38); return g; }
   if (/^Cabinets/.test(n)) { const cb = kit(num === 3 ? 'cabinet_low' : 'cabinet_tall', { Laminate: num === 2 ? pbr('wood', C.wood) : mat('#b9bcc2', { rough: 0.5, smooth: true }) }); if (cb) return cb; }
   if (/^Cabinets/.test(n)) { b(g, mat(num === 2 ? C.wood : '#b9bcc2'), 0.45, num === 3 ? 0.75 : 1.3, 0.6); for (let i = 0; i < 3; i++) b(g, mat('#2b2d31'), 0.12, 0.02, 0.02, 0, 0.3 + i * 0.38, 0.31); return g; }

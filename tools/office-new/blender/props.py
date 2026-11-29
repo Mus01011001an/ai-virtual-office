@@ -902,6 +902,61 @@ def projector():
         p.append(box((0.004, 0.1, 0.05), (-0.06 + k * 0.016, -0.121, 0.045), 'Grille'))
     return model('projector', p)
 
+
+# ------------------------------------------------------------------ kardus & barang kecil meja
+def cardboard_box(name, W=0.45, D=0.38, H=0.32, open_=False):
+    """Kardus: badan bertepi lembut, lakban di tengah tutup & sisi, garis lipatan tutup (atau tutup terbuka)."""
+    p = [box((W, D, H), (0, 0, H / 2), 'Cardboard', 0.004)]
+    if open_:
+        for sy in (-1, 1):
+            p.append(box((W - 0.01, D / 2, 0.004), (0, sy * (D / 2 + D / 4 * 0.9), H + 0.05), 'Cardboard', 0.001, rot=(sy * 0.9, 0, 0)))
+    else:
+        p.append(box((0.05, D + 0.004, 0.002), (0, 0, H + 0.001), 'Tape'))
+        for sy in (-1, 1):
+            p.append(box((0.05, 0.002, 0.08), (0, sy * (D / 2 + 0.001), H - 0.04), 'Tape'))
+        p.append(box((W - 0.02, 0.002, 0.001), (0, 0, H + 0.0015), 'Metal'))
+    return model(name, p)
+
+
+def stapler():
+    p = [box((0.04, 0.16, 0.02), (0, 0, 0.01), 'Plastic', 0.006, 2)]
+    p.append(box((0.036, 0.15, 0.028), (0, -0.004, 0.034), 'Can1', 0.01, 3, rot=(0.06, 0, 0)))
+    return model('stapler', p)
+
+
+def calculator():
+    p = [box((0.09, 0.15, 0.015), (0, 0, 0.0075), 'Plastic', 0.004, rot=(0.05, 0, 0))]
+    p.append(box((0.07, 0.035, 0.002), (0, 0.045, 0.017), 'Screen'))
+    for r_ in range(4):
+        for c_ in range(4):
+            p.append(box((0.014, 0.012, 0.004), (-0.025 + c_ * 0.017, -0.05 + r_ * 0.019, 0.016), 'Keys'))
+    return model('calculator', p)
+
+
+def router():
+    p = [box((0.2, 0.14, 0.035), (0, 0, 0.0175), 'Plastic', 0.012, 3)]
+    for sx in (-1, 1):
+        p.append(cyl(0.005, 0.16, (sx * 0.08, 0.06, 0.11), 'Plastic', 8, rot=(sx * 0.2, 0, 0)))
+    for k in range(4):
+        p.append(cyl(0.003, 0.002, (-0.04 + k * 0.025, -0.071, 0.02), 'GlowGreen' if k else 'GlowBlue', 8, rot=(math.pi / 2, 0, 0)))
+    return model('router', p)
+
+
+def speaker():
+    p = [box((0.11, 0.13, 0.2), (0, 0, 0.1), 'Plastic', 0.012, 3)]
+    p.append(cyl(0.04, 0.006, (0, -0.066, 0.075), 'Grille', 20, rot=(math.pi / 2, 0, 0)))
+    p.append(cyl(0.018, 0.006, (0, -0.066, 0.155), 'Grille', 16, rot=(math.pi / 2, 0, 0)))
+    return model('speaker', p)
+
+
+def pen_cup():
+    R = rng(51)
+    p = [cyl(0.04, 0.1, (0, 0, 0.05), 'Metal', 20, bevel=0.003)]
+    for k in range(6):
+        a = k * 1.05
+        p.append(rod((math.cos(a) * 0.015, math.sin(a) * 0.015, 0.02), (math.cos(a) * 0.035, math.sin(a) * 0.035, 0.17 + R.uniform(-0.02, 0.02)), 0.004, R.choice(('Can1', 'Can2', 'Plastic', 'Can3')), 6))
+    return model('pen_cup', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -981,3 +1036,10 @@ def build():
     security_camera()
     smoke_detector()
     projector()
+    cardboard_box('cardboard_box')
+    cardboard_box('cardboard_open', open_=True)
+    stapler()
+    calculator()
+    router()
+    speaker()
+    pen_cup()
