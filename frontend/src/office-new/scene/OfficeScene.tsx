@@ -31,6 +31,8 @@ const ROOM_LIGHTS: [number, number, number, number][] = [
   [-15, 1.2, 15, 11], [-15, 10, 20, 11], [-4, 5, 28, 15],
   [7.5, 6, 26, 14], [15, 6, 26, 14], [0, 12.5, 9, 6],
   [7.5, -11, 9, 7], // ruang server (dulu gelap total)
+  [25, -10, 22, 12], // Cyber Security (dulu tanpa lampu ruang → gelap)
+  [-8, -3.75, 12, 9], [12, -3.75, 12, 9], // koridor
 ];
 
 /** The sun/moon shadows only change when the building (or the time of day) does: draw them a few times, not every frame. */

@@ -629,3 +629,17 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
   `Printer_Mini*`), `printer_3d`, `laptop_stand`, `desk_treadmill` (alas treadmill + meja berdiri 1,03 m — laptop di
   atasnya tidak lagi melayang), `fan_desk`, `briefcase`.
 - Dapur: `knife_block` (`Knife_Holder*`), `pan` (`Pan_0*`), `chopping_board`, `milk_carton` (`Milk*`).
+
+## 39. Survei semua ruangan: rak buku, lampu ruang, meja staf rapi (2026-11-29)
+
+- Rak buku `Shelf_01..07` → `bookcase(n)` di `props.py` (`shelf_N`, ukuran & tinggi level = `SHELF_SPEC` lama sehingga
+  isi rak di `Furniture.tsx` tetap duduk di papan): samping, papan, panel belakang masuk, papan atas; rak berlevel
+  pertama > 0,1 m dapat lemari pintu + gagang, `Shelf_07` dapat sekat bilik. Ganjil = putih, genap = kayu.
+- `drafting_table` (`Table_Drafting*`), `coat_rack` (`CoatRack*`), `mic_stand` (`Microphone_01/02`), `mic_desk`
+  (`Microphone_03`; dulu tiang 1,4 m berdiri di atas meja).
+- `OfficeScene.tsx` `ROOM_LIGHTS`: + Cyber Security `[25,-10]` (dulu tanpa lampu ruang → gelap) dan 2 titik koridor.
+- `Furniture.tsx` `StaffDesk`: barang meja 8 → 2, hanya barang model Blender (kalkulator, baki, gelas, headphone,
+  wadah pena, botol, stapler, kipas, kaleng, speaker); figurin, camilan, kabel/stopkontak/footrest kolong meja, kalender
+  melayang di sekat dihapus; tas laptop di kolong 1 dari 3 meja.
+- Dihapus: kertas berserakan di lantai workspace (`Office.tsx`); `REMOVED` (`assets.tsx`) + `Rubbish_`, `Paper_Plane`,
+  `Snack_`, `Donut`, `Sandwich`, `Pills_`, `Inhaler`, `Mints_`, `Lunchbox`.

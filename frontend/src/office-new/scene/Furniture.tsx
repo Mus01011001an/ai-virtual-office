@@ -119,30 +119,19 @@ export function Workstation({ id, x, z, rot = 0 }: { id: AgentId; x: number; z: 
   );
 }
 
-/** Small things that end up on office desks; each staff desk takes a few, so the whole set shows up somewhere. */
+/** Barang meja staf (2026-11-29): hanya barang model Blender yang nyata; 2 per meja (dulu 8 kotak mini, terlalu berantakan). */
 const CLUTTER = [
-  'Calculator_02', 'Cellotape_01', 'Eraser_02', 'Flash_Drive_01', 'FloppyDisk_01', 'FolderTray_03', 'Folder_Holder_03', 'Folder_Manila_03',
-  'GraphicsTablet_02', 'HDD_USB_02', 'HolePunch_01', 'ID_Card_01', 'NotePad_02', 'Paper_05', 'Pencil_Sharpener_02', 'Ruler_01',
-  'Scissors_01', 'SD_Card_01', 'Webcam_02', 'DeskToy_Orbiter_01', 'Cup_Coffee_Disposable_Open_Full_01', 'Can_Soda_01', 'EnergyDrink_01',
-  'Bottle_01', 'Sandwich_01', 'Pills_02', 'Inhaler_01', 'Snack_07', 'Snack_09', 'Snack_10', 'Snack_11', 'Snack_12', 'Snack_13', 'Snack_15',
-  'Snack_16', 'Snack_17', 'Snack_18', 'Donut_01', 'Donut_Pink_02', 'Eraser_01', 'Eraser_03', 'Flash_Drive_02', 'FolderTray_04',
-  'Folder_Holder_04', 'Folder_Manila_04', 'HDD_01', 'HDD_USB_03', 'Pencil_Sharpener_01', 'Scissors_02', 'Cup_Coffee_Disposable_Open_01',
-  'Cup_Coffee_Disposable_Open_Mellow_01', 'Book_Phone_Open_01', 'Paper_06', 'Mints_01', 'Calculator_01', 'Stapler_01', 'Cellphone_01',
-  'Cellphone_02', 'Headset_01', 'Headset_02', 'Headphones_02', 'Webcam_01', 'Cup_Pens_01', 'Cup_02', 'Folder_Holder_01', 'Folder_Holder_02',
-  'FolderTray_02', 'Folder_Manila_01', 'Folder_PVC_01', 'HDD_USB_01', 'Speaker_Bluetooth_01', 'Radio_01', 'Fan_Desk_01', 'Papers_01',
-  'Paper_03', 'Snack_01', 'Snack_03', 'Snack_05', 'Pencil_01', 'Photo_02', 'Photo_04', 'Photo_06', 'Pills_01', 'Computer_Mousepad_03',
-  'Snack_02', 'Donut_Pink_01',
+  'Calculator_02', 'FolderTray_03', 'Cup_Coffee_Disposable_Open_Full_01', 'Headphones_02', 'Cup_Pens_01', 'Bottle_01',
+  'Folder_Holder_03', 'Stapler_01', 'Cup_02', 'Fan_Desk_01', 'Can_Soda_01', 'Speaker_Bluetooth_01', 'FolderTray_02', 'Calculator_01',
 ];
 /** Free spots on a staff desk for clutter: [x, z]. */
-const CLUTTER_SPOTS: [number, number][] = [[0.86, 0.3], [-0.86, 0.32], [-0.2, 0.36], [0.42, -0.36], [-0.7, -0.12], [0.92, 0.08], [0.28, 0.38], [-0.38, 0.05]];
-const UNDER_DESK = ['FootRest_01', 'Cord_Board_01', 'Cord_Desk_02', 'Socket_Floor_01', 'Briefcase_Laptop_01', 'Cord_Desk_01', 'Bucket_01'];
-const ON_PARTITION = ['Child_Art_01', 'Calender_01', 'Child_Art_01', 'Calender_01'];
+const CLUTTER_SPOTS: [number, number][] = [[0.88, 0.3], [0.42, -0.36]];
 
 /** A staff cubicle (not an agent): a real-looking desk for the people who work around the agents. */
 export function StaffDesk({ x, z, seed, empty }: { x: number; z: number; seed: number; empty?: boolean }) {
   const monitors = ['Computer_Monitor_Double_01', 'Computer_Monitor_Curved_01', 'Computer_Monitor_03', 'Computer_Monitor_04', 'Computer_Monitor_05', 'Computer_Monitor_Triple_01', 'Computer_Setup_01'];
   const screens = ['Sceen_02', 'Sceen_03', 'Sceen_04', 'Sceen_05', 'Sceen_01'] as const;
-  // 8 clutter items per desk, walking through the list so every item lands on some desk.
+  // 2 barang per meja, bergiliran di daftar agar tiap barang muncul di suatu meja.
   const clutter = CLUTTER_SPOTS.map((spot, i) => ({ name: CLUTTER[((seed - 2) * CLUTTER_SPOTS.length + i) % CLUTTER.length], spot, r: rnd(seed * 23 + i) * 6.28 }));
   return (
     <group position={[x, 0, z]}>
@@ -153,16 +142,13 @@ export function StaffDesk({ x, z, seed, empty }: { x: number; z: number; seed: n
       <Prop name={['Computer_Mousepad_01', 'Computer_Mousepad_02'][seed % 2]} position={[0.6, DESK_TOP, 0.18]} />
       <Prop name={['Computer_Mouse_01', 'Computer_Mouse_02', 'Computer_Mouse_03'][seed % 3]} position={[0.6, DESK_TOP + 0.01, 0.18]} />
       {clutter.map((c, i) => <Prop key={i} name={c.name} position={[c.spot[0], DESK_TOP, c.spot[1]]} rot={c.r} />)}
-      <Prop name={UNDER_DESK[seed % UNDER_DESK.length]} position={[-0.3, 0, -0.1]} rot={seed} />
-      <Prop name={ON_PARTITION[seed % ON_PARTITION.length]} position={[0.6, 1.15, -0.46]} />
+      {seed % 3 === 0 && <Prop name="Briefcase_Laptop_01" position={[-0.3, 0, -0.1]} rot={seed} />}
       <Prop name={seed % 2 ? 'Cup_Coffee_Disposable_Closed_01' : 'Cup_Boss_01'} position={[-0.6, DESK_TOP, 0.1]} />
       <Prop name={seed % 3 ? 'Paper_Pile_02' : 'Book_Group_02'} position={[0.72, DESK_TOP, -0.2]} rot={seed} scale={seed % 3 ? 1 : 0.5} />
-      <Prop name={['Figure_Goblin_01', 'Figure_Viking_01', 'Figure_Cowgirl_01', 'PuzzleCube_01'][seed % 4]} position={[-0.45, DESK_TOP, -0.3]} />
       <Prop name={['Computer_Tower_Modern_01', 'Computer_Tower_01', 'Computer_Tower_02', 'Computer_Tower_Flat_01'][seed % 4]} position={[0.72, 0, -0.12]} />
       <Prop name={['DeskLamp_06', 'DeskLamp_07', 'DeskLamp_08', 'Desklamp_04', 'DeskLamp_05', 'Desklamp_02', 'Desklamp_03', 'Plant_11'][seed % 8]} position={[-0.82, DESK_TOP, -0.3]} rot={0.5} />
       {seed % 3 !== 1 && <Prop name="NotePad_01" position={[-0.5, DESK_TOP, 0.3]} rot={seed * 0.7} />}
       {seed % 3 === 0 && <Prop name="Pen_01" position={[-0.38, DESK_TOP + 0.01, 0.3]} rot={seed} />}
-      {seed % 4 === 1 && <Prop name={['Snack_02', 'Snack_04', 'Snack_06', 'Donut_Pink_01'][Math.floor(seed / 4) % 4]} position={[0.42, DESK_TOP, 0.32]} rot={seed} />}
       <Prop name={seed % 2 ? 'Bin_01' : 'Bin_Rubbish_01'} position={[-0.75, 0, 0.25]} scale={0.7} />
       {empty ? (
         <>

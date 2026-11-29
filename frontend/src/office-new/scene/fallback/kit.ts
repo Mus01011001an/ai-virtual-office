@@ -850,6 +850,11 @@ function furniture(n: string): THREE.Object3D | null {
   const fhooks: [RegExp, () => THREE.Object3D | null][] = [
     [/^Bathroom_Mirror/, () => kit('bathroom_mirror')],
     [/^Shelf_Wall/, () => kit(num === 1 ? 'shelf_wall_c' : num === 2 ? 'shelf_wall_3' : 'shelf_wall_1', { Wood: woodPbr('#8a6a4a') })],
+    [/^Shelf_0[1-7]/, () => kit(`shelf_${num}`, num % 2 ? { Wood: mat('#e6e1d8', { rough: 0.55, smooth: true }), WoodDark: mat('#d6d0c4', { rough: 0.6, smooth: true }) } : { Wood: woodPbr('#8a6a4a'), WoodDark: woodPbr('#5e4632') })],
+    [/^Table_Drafting/, () => kit('drafting_table', { Laminate: mat('#ecebe6', { rough: 0.45, smooth: true }), ...dark })],
+    [/^CoatRack/, () => kit('coat_rack', { WoodDark: woodPbr('#4a3426') })],
+    [/^Microphone_0[12]/, () => kit('mic_stand', dark)],
+    [/^Microphone/, () => kit('mic_desk', dark)],
     [/^Server_Node/, () => kit('server_node', dark)],
     [/^MiniFridge/, () => kit('mini_fridge', dark)],
     [/^Monitor_Crt/, () => kit('crt_monitor', { Shell: mat('#d8d2c4', { rough: 0.5, smooth: true }), Screen: SKIN_SCREEN(2) })],

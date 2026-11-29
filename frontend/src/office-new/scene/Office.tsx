@@ -710,7 +710,6 @@ function Workspace() {
       <Prop name="CardboardBox_01" position={[17.6, 0, 3.5]} rot={0.6} />
       <Prop name="CardboardBox_03" position={[17.9, 0, 3.9]} rot={-0.2} />
       <Prop name="Briefcase_02" position={[5.0, 0, 4.0]} rot={1.2} />
-      {[[7.4, 3.9, 0.4], [12.0, 8.6, 1.2], [15.6, 4.1, 2.0], [4.4, 9.0, 0.7]].map(([x, z, r], i) => <Prop key={i} name={i % 2 ? 'Paper_02' : 'Paper_01'} position={[x, 0.005, z]} rot={r} />)}
     </group>
   );
 }

@@ -1427,6 +1427,92 @@ def ups_cabinet():
     return model('ups_cabinet', p)
 
 
+# ---- batch 3 2026-11-29: rak buku sesuai SHELF_SPEC, meja gambar, gantungan jas, mic
+SHELF_SPEC = {1: (1.05, [0.04, 0.45, 0.9, 1.36], 1.81), 2: (2.05, [0.36, 0.78, 1.19], 1.6), 3: (1.2, [0.03, 0.43, 0.93, 1.43], 1.93),
+              4: (0.95, [0.27, 0.68], 1.09), 5: (1.2, [0.63, 0.93, 1.23], 1.52), 6: (1.25, [0.06, 0.34, 0.62], 0.89),
+              7: (2.95, [0.04, 0.44, 0.85, 1.25], 1.67)}
+
+
+def bookcase(n):
+    w, levels, h = SHELF_SPEC[n]
+    d = 0.38
+    p = []
+    for sx in (-1, 1):
+        p.append(box((0.028, d, h), (sx * (w / 2 - 0.014), 0, h / 2), 'Wood', 0.003))
+    p.append(box((w - 0.05, 0.012, h - 0.03), (0, d / 2 - 0.014, h / 2), 'WoodDark'))
+    p.append(box((w, d, 0.03), (0, 0, h - 0.015), 'Wood', 0.004))
+    for y in levels:
+        if y > 0.1:
+            p.append(box((w - 0.05, d - 0.03, 0.025), (0, -0.01, y - 0.0125), 'Wood', 0.002))
+    base = levels[0]
+    if base > 0.1:
+        nd = 2 if w < 1.5 else 4
+        dw = (w - 0.06) / nd
+        for k in range(nd):
+            x = -w / 2 + 0.03 + dw * (k + 0.5)
+            p.append(box((dw - 0.006, 0.018, base - 0.08), (x, -d / 2 + 0.012, 0.06 + (base - 0.08) / 2), 'Wood', 0.003))
+            hx = x + (dw / 2 - 0.04) * (1 if k % 2 == 0 else -1)
+            p.append(box((0.012, 0.02, 0.1), (hx, -d / 2 - 0.005, base - 0.09), 'Chrome', 0.003))
+    else:
+        p.append(box((w - 0.05, d - 0.03, base), (0, -0.01, base / 2), 'Wood', 0.002))
+    if base > 0.1:
+        p.append(box((w - 0.05, d - 0.06, 0.05), (0, 0.005, 0.025), 'WoodDark'))
+    if n == 7:
+        for i in range(1, 6):
+            p.append(box((0.022, d - 0.03, h - 0.08), (-w / 2 + i * w / 6, -0.01, h / 2), 'Wood', 0.002))
+    return model(f'shelf_{n}', p)
+
+
+def drafting_table():
+    p = []
+    top = box((1.2, 0.8, 0.025), (0, 0, 0), 'Laminate', 0.004)
+    top.rotation_euler = (-0.3, 0, 0)
+    top.location = (0, 0, 0.92)
+    p.append(top)
+    lip = box((1.1, 0.03, 0.03), (0, -0.39 * math.cos(0.3) - 0.005, 0.92 - 0.39 * math.sin(0.3) + 0.02), 'Metal', 0.004)
+    p.append(lip)
+    for sx in (-1, 1):
+        p.append(rod((sx * 0.5, -0.3, 0.0), (sx * 0.45, 0.0, 0.85), 0.018, 'Metal', 10))
+        p.append(rod((sx * 0.5, 0.3, 0.0), (sx * 0.45, 0.0, 0.85), 0.018, 'Metal', 10))
+        p.append(box((0.05, 0.7, 0.03), (sx * 0.5, 0, 0.015), 'Metal', 0.006))
+    p.append(rod((-0.47, 0, 0.45), (0.47, 0, 0.45), 0.012, 'Metal', 8))
+    p.append(box((0.42, 0.3, 0.002), (0.1, 0.0, 0.935), 'Paper', rot=(-0.3, 0, 0.1)))
+    return model('drafting_table', p)
+
+
+def coat_rack():
+    p = [cyl(0.022, 1.75, (0, 0, 0.875), 'WoodDark', 12, bevel=0.004)]
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        p.append(rod((0, 0, 0.3), (math.cos(a) * 0.28, math.sin(a) * 0.28, 0.0), 0.016, 'WoodDark', 8))
+        p.append(rod((0, 0, 1.6), (math.cos(a) * 0.17, math.sin(a) * 0.17, 1.72), 0.01, 'WoodDark', 8))
+        p.append(sphere(0.018, (math.cos(a) * 0.17, math.sin(a) * 0.17, 1.72), 'WoodDark', segs=8, rings=6))
+    p.append(sphere(0.035, (0, 0, 1.77), 'WoodDark', segs=12, rings=8))
+    return model('coat_rack', p)
+
+
+def mic_stand():
+    p = []
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        p.append(rod((0, 0, 0.12), (math.cos(a) * 0.28, math.sin(a) * 0.28, 0.0), 0.009, 'Metal', 8))
+    p.append(cyl(0.012, 1.3, (0, 0, 0.72), 'Metal', 10))
+    p.append(cyl(0.02, 0.05, (0, 0, 1.36), 'Metal', 10))
+    p.append(rod((0, 0, 1.38), (0, -0.25, 1.45), 0.008, 'Metal', 8))
+    p.append(cyl(0.022, 0.1, (0, -0.31, 1.47), 'Grille', 14, rot=(math.pi / 2 - 0.3, 0, 0)))
+    p.append(sphere(0.03, (0, -0.37, 1.49), 'Grille', segs=12, rings=8))
+    return model('mic_stand', p)
+
+
+def mic_desk():
+    p = [cyl(0.07, 0.015, (0, 0, 0.0075), 'Metal', 20, bevel=0.003)]
+    p.append(rod((0, 0, 0.01), (0, 0.04, 0.2), 0.007, 'Metal', 8))
+    p.append(rod((0, 0.04, 0.2), (0, -0.14, 0.28), 0.007, 'Metal', 8))
+    p.append(cyl(0.028, 0.13, (0, -0.18, 0.28), 'Grille', 16, rot=(0, 0, 0)))
+    p.append(cyl(0.05, 0.004, (0, -0.24, 0.3), 'Grille', 18, rot=(math.pi / 2, 0, 0)))
+    return model('mic_desk', p)
+
+
 def build():
     reception_desk()
     sofa_3()
@@ -1559,3 +1645,9 @@ def build():
     fan_desk()
     briefcase()
     ups_cabinet()
+    for n in range(1, 8):
+        bookcase(n)
+    drafting_table()
+    coat_rack()
+    mic_stand()
+    mic_desk()
