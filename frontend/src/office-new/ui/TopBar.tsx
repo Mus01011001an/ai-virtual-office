@@ -28,9 +28,9 @@ const chip = 'flex h-8 items-center gap-1.5 rounded-xl border border-line bg-[rg
 
 const GFX_OPTIONS: { id: GfxChoice; label: string; hint: string }[] = [
   { id: 'auto', label: 'Auto', hint: 'Picks for this device' },
-  { id: 'low', label: 'Low', hint: 'Smooth on iPad & phones: 1× resolution, 4 lights, flat colours, no glow or lens blur, fewer staff' },
-  { id: 'medium', label: 'Medium', hint: 'Balanced: 1.25× resolution, 6 lights, real textures, glow, lens blur, all staff' },
-  { id: 'high', label: 'High', hint: 'Best look: 1.5× resolution, all 10 lights, real textures, glow, lens blur, anti-aliasing, sharp shadows' },
+  { id: 'low', label: 'Low', hint: 'Smooth on iPad & phones: 1× resolution, flat colours, no glow or lens blur, fewer staff' },
+  { id: 'medium', label: 'Medium', hint: 'Balanced: 1.25× resolution, real textures, glow, lens blur, all staff' },
+  { id: 'high', label: 'High', hint: 'Best look: 1.5× resolution, real textures, glow, lens blur, anti-aliasing, sharp shadows' },
 ];
 
 /** Kualitas grafis: Auto (default) / Low / Medium / High. Menyimpan pilihan lalu memuat ulang office. */

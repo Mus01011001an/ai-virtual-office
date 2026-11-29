@@ -18,16 +18,14 @@ export const GFX: GfxLevel = GFX_CHOICE === 'auto' ? AUTO_LEVEL : GFX_CHOICE;
 
 /** Pengaturan per level. */
 export const Q = {
-  low: { dpr: [1, 1] as [number, number], msaa: 0, pbr: false, bloom: false, shadow: 2048, lights: 4, allStaff: false, doorsOverview: false },
-  medium: { dpr: [1, 1.25] as [number, number], msaa: 0, pbr: true, bloom: true, shadow: 2048, lights: 6, allStaff: true, doorsOverview: true },
-  high: { dpr: [1, 1.5] as [number, number], msaa: 2, pbr: true, bloom: true, shadow: 4096, lights: 16, allStaff: true, doorsOverview: true },
+  low: { dpr: [1, 1] as [number, number], msaa: 0, pbr: false, bloom: false, shadow: 2048, allStaff: false, doorsOverview: false },
+  medium: { dpr: [1, 1.25] as [number, number], msaa: 0, pbr: true, bloom: true, shadow: 2048, allStaff: true, doorsOverview: true },
+  high: { dpr: [1, 1.5] as [number, number], msaa: 2, pbr: true, bloom: true, shadow: 4096, allStaff: true, doorsOverview: true },
 }[GFX];
 
 /** Mode ringan (dipakai NPC & pintu). */
 export const LITE = GFX === 'low';
-/** Jumlah lampu ruangan yang dihitung per piksel. High: semua lampu ruangan (≥ ROOM_LIGHTS) selalu menyala. Low/Medium:
- * lampu terdekat kamera (jumlah tetap → tanpa kompilasi ulang); ruangan lain tetap tampak menyala lewat `FarGlow`. */
-export const LIGHT_POOL = Q.lights;
+// Lampu ruangan: semuanya selalu menyala di setiap level (OfficeScene ROOM_LIGHTS); tidak ada lagi kolam lampu terdekat.
 
 /** Simpan pilihan lalu muat ulang (resolusi, bayangan & daftar NPC dibangun saat mulai). */
 export function setGfx(choice: GfxChoice) {

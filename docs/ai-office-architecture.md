@@ -703,7 +703,7 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
 
 ## 44. Lampu ruangan selalu menyala; workspace dirapikan (2026-11-29)
 
-- Bug "dari jauh lampu mati, saat didekati baru hidup":
+- (Diganti §46: semua lampu kini selalu menyala sungguhan, `FarGlow` dihapus.) Bug "dari jauh lampu mati, saat didekati baru hidup":
   - Penyebab: `ROOM_LIGHTS` bertambah menjadi 14 (server, Cyber Security, koridor ×2, §39), padahal kolam lampu High hanya 11. Akibatnya semua level memakai `NearestLights`, dan lampu ruangan yang jauh dipadamkan.
   - High: `Q.lights` 16 (`scene/quality.ts`), jadi semua lampu ruangan asli selalu menyala.
   - Low/Medium: kolam lampu terdekat tetap dipakai (hemat GPU). Ruangan yang lampu aslinya sedang padam diberi `FarGlow` (`OfficeScene.tsx`): genangan cahaya hangat di lantai berupa tekstur radial dengan blending aditif, dipotong ke batas ruangannya.
@@ -729,3 +729,13 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
   - `CameraPreset` (`store/useOffice.ts`) ditambah `studio`, `server`, `game`, `reception`, `restroom`, `corridor`, dengan kamera di `PRESETS` (`CameraDirector.tsx`).
   - Kamera Reception dibuat curam agar kanopi pintu masuk tidak menutupi.
   - `ROOM_PRESET` (`RoomHover.tsx`) memetakan setiap `ROOMS.id`. Dalam mode dev, ada peringatan console bila ruangan baru belum punya preset.
+
+## 46. Semua lampu ruangan selalu menyala di semua level grafis (2026-11-29)
+
+- Keluhan: lampu masih "baru hidup" saat didatangi. Di Low/Medium (Auto bisa memilihnya), hanya 4–6 lampu terdekat kamera yang menyala sungguhan; ruangan lain hanya mendapat `FarGlow` (§44), yaitu pancaran palsu di lantai.
+- Keputusan pemilik: lampu harus sudah hidup walau tidak dilihat.
+  - `NearestLights`, `FarGlow`, `LIGHT_POOL` dan `Q.lights` dihapus. `OfficeScene` selalu menggambar semua `ROOM_LIGHTS` (14) sebagai point light; ditambah lampu teras resepsionis dan lampu SOC, totalnya 16.
+  - Jumlahnya tetap, jadi shader tidak dikompilasi ulang.
+  - Jangan kembalikan pemilihan lampu berdasarkan jarak atau arah kamera.
+- Petunjuk Graphics di menu (`TopBar.tsx`) tidak lagi menyebut jumlah lampu.
+- Dicek di level Low: 16/16 lampu menyala dengan intensitas > 0 saat pemain berada di ujung barat koridor.
