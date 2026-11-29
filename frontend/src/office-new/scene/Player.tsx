@@ -204,7 +204,6 @@ export function Player() {
     if (obj.kind === 'whiteboard') s.openModal('whiteboard');
     if (obj.kind === 'meeting') s.openModal('meeting');
     if (obj.kind === 'meetingBoard') s.openModal('meetingBoard');
-    if (obj.kind === 'meetingNotes') s.openModal('meetingNotes');
     if (obj.kind === 'manager') s.openModal('manager');
     if (obj.kind === 'reception') s.openModal('reception');
     if (obj.kind === 'seat' && obj.seat) {

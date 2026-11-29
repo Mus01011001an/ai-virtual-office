@@ -25,11 +25,12 @@ import { Rain } from './Rain';
 import { sfx } from './sfx';
 import { RoomHover } from './RoomHover';
 import { MeetingBoards } from './MeetingBoards';
+import { MirrorGlassController } from './mirrorGlass';
 
 /** Warm room lights, like ceiling lamps: [x, z, intensity, distance]. */
 // Few, wide lights: every point light costs something on every pixel.
-const ROOM_LIGHTS: [number, number, number, number][] = [
-  [-15.5, -10, 20, 11], [-7.5, -10, 20, 11], // ruang meeting besar
+const ROOM_LIGHTS: [number, number, number, number, string?][] = [
+  [-15.5, -10, 18, 11, '#eef2ff'], [-7.5, -10, 18, 11, '#eef2ff'], // ruang meeting modern: putih netral
   [1.25, -10, 20, 11], // kantor manajer (bekas studio)
   [8.5, -10, 18, 10], [15.5, -10, 20, 11], // pantry: sisi dapur & sisi santai
   [-15, 1.2, 15, 11], [-15, 10, 20, 11], [-4, 5, 28, 15], // lobi belakang, lobi, lounge
@@ -122,6 +123,8 @@ export function OfficeScene() {
   const select = useOffice((s) => s.select);
   const mode = useOffice((s) => s.mode);
   const inside = useOffice((s) => insideLight(s.mode, s.shot));
+  // editor whiteboard (Excalidraw) layar penuh: 3D berhenti dirender → editor lancar, tidak berebut GPU/CPU
+  const paused = useOffice((s) => s.modal === 'meetingBoard');
   const perfOn = usePerf().on;
   const weather = useOffice((s) => s.weather);
   const sky = useMemo(() => skyFor(weather), [weather]);
@@ -130,7 +133,7 @@ export function OfficeScene() {
     <Canvas
       shadows={{ type: THREE.PCFSoftShadowMap }}
       dpr={RENDER ? RENDER.dpr : Q.dpr}
-      frameloop={RENDER || mode === 'hq' ? 'never' : 'always'}
+      frameloop={RENDER || mode === 'hq' || paused ? 'never' : 'always'}
       style={RENDER ? { position: 'fixed', left: 0, top: 0, width: RENDER.w, height: RENDER.h } : undefined}
       camera={{ position: PRESETS.overview.pos.toArray(), fov: 45, near: 0.1, far: 220 }}
       gl={{ antialias: false, toneMapping: THREE.NoToneMapping, stencil: false, preserveDrawingBuffer: !!RENDER }}
@@ -166,15 +169,18 @@ export function OfficeScene() {
       <CharacterShadows />
       <Occlusion />
       {/* inside, the lamps reach the corners too (see inside.ts) */}
-      {ROOM_LIGHTS.map(([x, z, i, d], k) => (
-        <pointLight key={k} position={[x, 2.7, z]} intensity={inside ? insideIntensity(i, 2.7) : i} distance={inside ? d * INSIDE.reach : d} decay={inside ? INSIDE.decay : 2} color="#ffcf98" />
+      {ROOM_LIGHTS.map(([x, z, i, d, c], k) => (
+        <pointLight key={k} position={[x, 2.7, z]} intensity={inside ? insideIntensity(i, 2.7) : i} distance={inside ? d * INSIDE.reach : d} decay={inside ? INSIDE.decay : 2} color={c ?? '#ffcf98'} />
       ))}
+      {/* ruang meeting: cahaya aksen biru (selalu menyala, seperti lampu lain) */}
+      <pointLight position={[-11.25, 2.6, -10]} intensity={inside ? insideIntensity(9, 2.6) : 9} distance={inside ? 13 * INSIDE.reach : 13} decay={inside ? INSIDE.decay : 2} color="#4a7dff" />
 
       {/* cahaya pantul asli: HDRI interior Poly Haven "lebombo" (CC0) — pantulan & isian lembut di semua bahan */}
       <Suspense fallback={null}><Environment files="/assets/hdri/lebombo_1k.hdr" environmentIntensity={inside ? (day ? 0.38 : 0.28) : sky.env} /></Suspense>
 
       <Office />
       <MeetingBoards />
+      <MirrorGlassController />
       <Suspense fallback={null}>
         <Agents />
         <Npcs />

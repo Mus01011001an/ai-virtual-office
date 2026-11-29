@@ -26,7 +26,7 @@ export type SourceKind = 'avo' | 'demo' | 'claude-code';
 export type CameraPreset = 'overview' | 'workspace' | 'meeting' | 'manager' | 'pantry' | 'security' | 'reception' | 'lounge' | 'restroom' | 'corridor';
 /** Panel yang bisa dibuka dari dock kiri. */
 export type DockPanel = 'task' | 'team' | 'tasks' | 'comms' | 'log';
-export type Modal = null | 'whiteboard' | 'manager' | 'assign' | 'meeting' | 'hire' | 'reception' | 'meetingBoard' | 'meetingNotes';
+export type Modal = null | 'whiteboard' | 'manager' | 'assign' | 'meeting' | 'hire' | 'reception' | 'meetingBoard';
 
 interface OfficeState extends OfficeSnapshot {
   adapter: AgentDataAdapter;

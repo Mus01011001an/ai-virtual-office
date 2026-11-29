@@ -761,7 +761,7 @@ permanen), tombol panggil AI khusus di ruang meeting.
 - **Reception** `z −2,5..15`: dapur lama jadi lobi belakang dengan ruang tunggu (sofa, 2 kursi kulit, meja, tanaman). Dinding logo `z = 5` tetap ada; ujung timurnya kini terbuka.
 - Ikut diperbarui: `ROOM_LIGHTS`, `CameraPreset`/`PRESETS`, tombol top bar, `ROOM_PRESET` (hover-klik), dan shot kamera (`pantry` menggantikan kitchen/game/server/studio).
 
-### Whiteboard & TV (permanen per office)
+### Whiteboard & TV (permanen per office) — diganti §48: TV dihapus, whiteboard pindah ke dinding timur
 - **Whiteboard:** dinding utara meeting (`MEETING_BOARD`).
   - Klik di overview atau E di walk-in membuka `ui/meeting/BoardEditor.tsx`: **Excalidraw** 0.18 (MIT), dimuat lazy sebagai chunk terpisah. Font Excalidraw diambil dari CDN bawaannya.
   - Simpan berisi elemen dan pratinjau WebP 1024 × 455, yang tampil di papan 3D (`scene/MeetingBoards.tsx`).
@@ -782,3 +782,29 @@ permanen), tombol panggil AI khusus di ruang meeting.
   - Bila kursi habis, agen berdiri di `MEETING_STAND` menghadap pemain.
   - `Agents.tsx` memakai tempat ini di atas tempat dari sumber data. Bubarkan = kembali ke tempat semula.
   - Hanya tampilan di kantor; pekerjaan agen di backend tetap jalan.
+
+## 48. Ruang meeting modern: smart whiteboard tanpa lag, kaca cermin satu arah, aksen biru (2026-11-29)
+
+- **Lag whiteboard:**
+  - Penyebab: saat editor Excalidraw layar penuh terbuka, scene 3D (lampu, bloom, bayangan) tetap dirender di belakangnya.
+  - Kini `OfficeScene` memakai `frameloop='never'` selama `modal === 'meetingBoard'`. Terukur 0 render selama editor terbuka; render jalan lagi saat editor ditutup.
+  - Editor tidak lagi memakai state React per perubahan. Penanda "belum disimpan" dihitung dari `getSceneVersion` pada ref.
+- **TV dihapus** (`NotesEditor` dan modal `meetingNotes` ikut dihapus).
+  - **Smart whiteboard** kini ada di posisi bekas TV: dinding timur, ujung meja (`MEETING_BOARD`: x −2,66, z −10, 4,0 × 2,0 m).
+  - Layar tipis berbingkai hitam, pendar LED biru di dinding belakangnya, lampu status. Saat kosong tampil grid + "SMART WHITEBOARD".
+  - Pratinjau 1280 × 640.
+  - Store `meetingBoard.ts` hanya menyimpan `whiteboard`. Key `notes` di backend tetap ada tapi tidak dipakai.
+- **Kaca depan meeting = cermin satu arah** (`scene/mirrorGlass.tsx`):
+  - Semua panel kaca dan pintu kaca (tanpa tirai) memakai satu material bersama `MIRROR_GLASS`, lewat prop `glass` pada `Prop` yang mengganti material bernama `Glass`.
+  - `MirrorGlassController` menukar sifat material saat kamera masuk/keluar ruang meeting:
+    - di luar: logam mengilap, memantulkan HDRI, hampir opak;
+    - di dalam: kaca bening.
+  - Tanpa kompilasi ulang shader.
+  - Depan meeting kini: `glass ×3, glassdoor, glass ×3`.
+- **Modern, bukan kantor klasik:**
+  - Lantai batu gelap poles (`Floor_Stone` palet 04), dinding arang polos (`blank`/04), plafon `Ceiling_01`.
+  - Meja putih matte berkaki panel hitam.
+  - Lampu gantung **linear LED** (Blender `led_linear`, prop `Light_Linear_01`) ×2 di atas meja.
+  - Lampu ruang putih netral (`ROOM_LIGHTS` kini punya warna opsional) + satu cahaya aksen biru (selalu menyala).
+  - Garis **LED biru** di tepi plafon tiga dinding dan di bawah meja (memancar, ikut bloom).
+  - Dihapus: jam, karpet, rak sideboard, rak dinding.

@@ -1,6 +1,6 @@
-// Papan ruang meeting: whiteboard (Excalidraw) + catatan/agenda di TV.
-// Live (login + sumber backend): disimpan permanen per office di backend (GET/PUT /office/meeting-board/:key, SSE
-// `meeting-board.updated`). Demo / tanpa login: localStorage di perangkat ini.
+// Smart whiteboard ruang meeting (Excalidraw).
+// Live (login + sumber backend): disimpan permanen per office di backend (GET/PUT /office/meeting-board/whiteboard,
+// SSE `meeting-board.updated`). Demo / tanpa login: localStorage di perangkat ini.
 import { create } from 'zustand';
 import { getToken, one } from '../core/avo/api';
 import { useOffice } from './useOffice';
@@ -13,63 +13,47 @@ export interface WhiteboardData {
   /** Gambar pratinjau (data URL WebP) untuk papan 3D. */
   preview?: string;
 }
-export interface NotesData { text: string }
-type Key = 'whiteboard' | 'notes';
-interface Row<T> { key: Key; data: T; updatedAt: string | null }
+interface Row { key: string; data: WhiteboardData; updatedAt: string | null }
 
-const LS = (k: Key) => `avo-office-new-meeting-${k}`;
+const LS = 'avo-office-new-meeting-whiteboard';
 const live = () => !!getToken() && useOffice.getState().source !== 'demo';
+const EMPTY: WhiteboardData = { elements: [] };
 
 interface BoardState {
   whiteboard: WhiteboardData;
-  notes: NotesData;
   loaded: boolean;
   saving: boolean;
   error: string | null;
   load(): Promise<void>;
-  save(key: 'whiteboard', data: WhiteboardData): Promise<boolean>;
-  save(key: 'notes', data: NotesData): Promise<boolean>;
+  save(data: WhiteboardData): Promise<boolean>;
   /** Event SSE dari backend (anggota lain menyimpan). */
   apply(row: { key: string; data: unknown }): void;
 }
 
-const EMPTY_WB: WhiteboardData = { elements: [] };
-const EMPTY_NOTES: NotesData = { text: '' };
-
-function readLocal<T>(k: Key, fallback: T): T {
-  try { const v = localStorage.getItem(LS(k)); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
-}
-
 export const useMeetingBoard = create<BoardState>((set) => ({
-  whiteboard: EMPTY_WB,
-  notes: EMPTY_NOTES,
+  whiteboard: EMPTY,
   loaded: false,
   saving: false,
   error: null,
   async load() {
     if (!live()) {
-      set({ whiteboard: readLocal('whiteboard', EMPTY_WB), notes: readLocal('notes', EMPTY_NOTES), loaded: true });
+      let wb = EMPTY;
+      try { const v = localStorage.getItem(LS); if (v) wb = JSON.parse(v) as WhiteboardData; } catch { /* mode privat */ }
+      set({ whiteboard: wb, loaded: true });
       return;
     }
     try {
-      const [wb, notes] = await Promise.all([
-        one<Row<WhiteboardData>>('GET', '/office/meeting-board/whiteboard'),
-        one<Row<NotesData>>('GET', '/office/meeting-board/notes'),
-      ]);
-      set({
-        whiteboard: { ...EMPTY_WB, ...(wb?.data ?? {}) },
-        notes: { ...EMPTY_NOTES, ...(notes?.data ?? {}) },
-        loaded: true, error: null,
-      });
+      const row = await one<Row>('GET', '/office/meeting-board/whiteboard');
+      set({ whiteboard: { ...EMPTY, ...(row?.data ?? {}) }, loaded: true, error: null });
     } catch {
-      set({ loaded: true, error: 'Could not load the meeting board.' });
+      set({ loaded: true, error: 'Could not load the whiteboard.' });
     }
   },
-  async save(key: Key, data: WhiteboardData | NotesData) {
-    set({ saving: true, error: null, ...(key === 'whiteboard' ? { whiteboard: data as WhiteboardData } : { notes: data as NotesData }) });
+  async save(data) {
+    set({ saving: true, error: null, whiteboard: data });
     try {
-      if (live()) await one('PUT', `/office/meeting-board/${key}`, { data });
-      else localStorage.setItem(LS(key), JSON.stringify(data));
+      if (live()) await one('PUT', '/office/meeting-board/whiteboard', { data });
+      else localStorage.setItem(LS, JSON.stringify(data));
       set({ saving: false });
       return true;
     } catch {
@@ -78,10 +62,9 @@ export const useMeetingBoard = create<BoardState>((set) => ({
     }
   },
   apply(row) {
-    if (row.key === 'whiteboard') set({ whiteboard: { ...EMPTY_WB, ...(row.data as WhiteboardData) } });
-    if (row.key === 'notes') set({ notes: { ...EMPTY_NOTES, ...(row.data as NotesData) } });
+    if (row.key === 'whiteboard') set({ whiteboard: { ...EMPTY, ...(row.data as WhiteboardData) } });
   },
 }));
 
-/** Editor papan/catatan terbuka: semua pintasan global (H, V, E, WASD, Esc, dock) diam agar tombol milik editor. */
-export const boardEditing = () => { const m = useOffice.getState().modal; return m === 'meetingBoard' || m === 'meetingNotes'; };
+/** Editor whiteboard terbuka: semua pintasan global (H, V, E, WASD, Esc, dock) diam agar tombol milik editor. */
+export const boardEditing = () => useOffice.getState().modal === 'meetingBoard';

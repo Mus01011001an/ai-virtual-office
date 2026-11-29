@@ -53,9 +53,7 @@ const KITCHEN: Item[] = [
 ];
 
 // ruang meeting bersih (2026-11-29): tanpa OHP, proyektor, layar berkaki, stopkontak lantai, camilan
-const MEETING: Item[] = [
-  ['Shelf_Wall_01', -19.83, 1.6, -12.5, H], ['Plant_11', -19.75, 1.62, -12.8, H],
-];
+const MEETING: Item[] = [];
 
 const MANAGER: Item[] = ([
   ['Chair_02', -7.95, 0, -8.6, H], ['Chair_02', -7.95, 0, -6.6, H], ['Chair_02', -5.25, 0, -8.6, -H], ['Chair_02', -5.25, 0, -6.6, -H],
@@ -208,7 +206,7 @@ export function Fitout() {
 
 // ------------------------------------------------------------------ ceiling (only seen from inside)
 const CEILING_TILE: Record<string, string> = {
-  meeting: 'B:Ceiling_02', manager: 'B:Ceiling_02', pantry: 'B:Ceiling_01', reception: 'B:Ceiling_02', lounge: 'B:Ceiling_01',
+  meeting: 'B:Ceiling_01', manager: 'B:Ceiling_02', pantry: 'B:Ceiling_01', reception: 'B:Ceiling_02', lounge: 'B:Ceiling_01',
   'wc-women': 'B:Ceiling_Panel_02', 'wc-men': 'B:Ceiling_Panel_02',
 };
 const CEILING: Item[] = ROOMS.flatMap((room) => {
@@ -231,7 +229,7 @@ const CEILING: Item[] = ROOMS.flatMap((room) => {
 });
 const CEILING_EXTRAS: Item[] = [
   // pendants over tables
-  ['Light_04', t.x - 2.4, 3.0, t.z], ['Light_04', t.x, 3.0, t.z], ['Light_04', t.x + 2.4, 3.0, t.z], ['Light_05', -6.25 + MANAGER_DX, 3.0, -11.3],
+  ['Light_Linear_01', t.x - 1.7, 3.0, t.z], ['Light_Linear_01', t.x + 1.7, 3.0, t.z], // ruang meeting: linear LED ['Light_05', -6.25 + MANAGER_DX, 3.0, -11.3],
   ...[-0.7, 0, 0.7].map((dz): Item => { const p = toPantry(k.x + dz, k.z); return ['Light_02', p.x, 3.0, p.z]; }),
   // kubah di atas konter digantung lebih tinggi (kabel masuk plafon) agar tidak menutupi logo dari pintu masuk
   ['Light_03', r.x - 1.15, 3.35, r.z - 0.05], ['Light_03', r.x, 3.35, r.z - 0.05], ['Light_03', r.x + 1.15, 3.35, r.z - 0.05],

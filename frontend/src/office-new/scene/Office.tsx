@@ -23,6 +23,7 @@ import { asset } from './assetMode';
 import { fitDecorToKit } from './fallback/fitDecor';
 import { kitModel } from './fallback/kitModels';
 import { sfx } from './sfx';
+import { MIRROR_GLASS } from './mirrorGlass';
 import { useCanvasTexture, roundRect, fitText, FONT, MONO } from './canvasTexture';
 import { agentBodies, player, shotCamera, walkers } from '../world/runtime';
 
@@ -41,6 +42,8 @@ interface Leaf { model: string; x: number; z: number; swing: number; offset?: [n
 interface Piece {
   key: string; model: string; pos: [number, number, number]; rot: number; palette: Palette; low: boolean;
   blinds?: string; elevator?: boolean; pillar?: string; hide?: string[];
+  /** Kaca ruang meeting: cermin satu arah, tanpa tirai. */
+  mirror?: boolean;
   /** Door leaves, the middle and half width of the opening (piece frame x), and whether there are light switches beside it. */
   door?: { leaves: Leaf[]; mid: number; half: number; switches: boolean };
 }
@@ -68,6 +71,11 @@ function wallPieces(): Piece[] {
     const S = STYLE_PREFIX[front?.style ?? 'blank'];
     const glassy = kind.startsWith('glass') || kind.startsWith('low');
     const base = { key: `${r}-${i}`, pos: p.pos, rot: p.rot, palette: (glassy ? '01' : front?.walls ?? '01') as Palette, low: kind === 'low' || kind === 'lowgap' };
+    // ruang meeting modern: kaca cermin satu arah polos (tanpa tirai)
+    if (glassy && (front?.id === 'meeting' || back?.id === 'meeting')) {
+      if (kind === 'glass') return { ...base, model: 'B:Wall_Glass_01', mirror: true };
+      if (kind === 'glassdoor') return { ...base, model: 'B:Wall_Glass_Door_01', pillar: 'B:Wall_Glass_Pillar_01', hide: ['SM_Bld_Glass_Door_01'], door: glassDoor(front?.id === 'corridor'), mirror: true };
+    }
     switch (kind) {
       case 'solid': case 'whiteboard': return { ...base, model: `${S}_01` };
       case 'window': {
@@ -144,7 +152,7 @@ function Door({ p }: { p: Piece }) {
     <>
       {door.leaves.map((l, i) => (
         <group key={i} ref={(g) => { hinges.current[i] = g; }} position={[l.x, 0, l.z]} userData={{ noBatch: true }} visible={!hideLite}>
-          <Prop name={l.model} position={l.offset ? [l.offset[0], 0, l.offset[1]] : undefined} />
+          <Prop name={l.model} position={l.offset ? [l.offset[0], 0, l.offset[1]] : undefined} glass={p.mirror ? MIRROR_GLASS : undefined} />
         </group>
       ))}
       {door.switches && (
@@ -163,7 +171,7 @@ function Walls() {
     <>
       {pieces.map((p) => (
         <group key={p.key} position={p.pos} rotation-y={p.rot}>
-          <Prop name={p.model} scale={p.low ? [1, 0.36, 1] : 1} palette={p.palette} hide={p.hide} />
+          <Prop name={p.model} scale={p.low ? [1, 0.36, 1] : 1} palette={p.palette} hide={p.hide} glass={p.mirror ? MIRROR_GLASS : undefined} />
           {p.blinds && <Prop name={p.blinds} />}
           {p.pillar && <Prop name={p.pillar} />}
           {p.door && <Door p={p} />}
@@ -375,9 +383,21 @@ function WallSign({ position, light = false, width = 2.9, halo = false }: { posi
 }
 
 // ------------------------------------------------------------------ rooms
+/** Garis LED biru (aksen ruang meeting modern), memancar → ikut bloom. */
+function BlueLed({ from, to, y, z, alongZ = false, x = 0 }: { from: number; to: number; y: number; z?: number; x?: number; alongZ?: boolean }) {
+  const len = to - from, mid = (from + to) / 2;
+  return (
+    <mesh position={alongZ ? [x, y, mid] : [mid, y, z ?? 0]}>
+      <boxGeometry args={alongZ ? [0.02, 0.02, len] : [len, 0.02, 0.02]} />
+      <meshBasicMaterial color="#3d7bff" toneMapped={false} />
+    </mesh>
+  );
+}
+
 /**
- * Ruang meeting besar & bersih (2026-11-29): meja panjang berkaki panel (tanpa tiang/stand di lantai), 12 kursi.
- * Whiteboard (Excalidraw) & TV (agenda/catatan) ada di MeetingBoards (interaktif, di luar StaticBatch).
+ * Ruang meeting modern (2026-11-29): lantai batu gelap poles, dinding arang polos, meja putih berkaki panel hitam,
+ * lampu linear LED, aksen LED biru di tepi plafon & bawah meja, kaca depan cermin satu arah. Tanpa barang klasik
+ * (jam, karpet, rak, papan berkaki). Smart whiteboard (Excalidraw) di MeetingBoards.
  */
 function MeetingRoom() {
   const openModal = useOffice((s) => s.openModal);
@@ -393,9 +413,12 @@ function MeetingRoom() {
       <Prop name="Laptop_02" position={[t.x + 1.5, 0.755, t.z + 0.4]} rot={Math.PI} />
       <Prop name="Bottle_01" position={[t.x - 1.5, 0.755, t.z - 0.45]} />
       <Prop name="Bottle_01" position={[t.x + 3.0, 0.755, t.z + 0.45]} />
-      <Prop name="NotePad_01" position={[t.x - 0.2, 0.755, t.z + 0.45]} rot={2.9} />
-      <Prop name="Clock_02" position={[-19.83, 2.4, -10]} rot={Math.PI / 2} />
-      <Prop name="Rug_04" position={[t.x, 0.005, t.z]} scale={[2.9, 1, 2.3]} palette="02" />
+      {/* aksen LED biru: tepi plafon tiga dinding + garis bawah meja */}
+      <BlueLed from={-19.84} to={-2.66} y={2.95} z={-14.83} />
+      <BlueLed from={-14.83} to={-5.17} y={2.95} x={-2.68} alongZ />
+      <BlueLed from={-14.83} to={-5.17} y={2.95} x={-19.82} alongZ />
+      <BlueLed from={t.x - t.w / 2 + 0.3} to={t.x + t.w / 2 - 0.3} y={0.69} z={t.z - t.d / 2 + 0.12} />
+      <BlueLed from={t.x - t.w / 2 + 0.3} to={t.x + t.w / 2 - 0.3} y={0.69} z={t.z + t.d / 2 - 0.12} />
     </group>
   );
 }

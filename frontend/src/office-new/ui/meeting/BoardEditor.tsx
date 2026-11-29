@@ -1,15 +1,15 @@
 // Editor whiteboard ruang meeting: Excalidraw layar penuh (pena, bentuk, teks, panah, hapus). Simpan = elemen +
 // pratinjau gambar (untuk papan 3D) → backend per office (live) atau localStorage (demo). Dimuat lazy (paket besar).
-import { useRef, useState } from 'react';
-import { Excalidraw, exportToCanvas } from '@excalidraw/excalidraw';
+import { useRef } from 'react';
+import { Excalidraw, exportToCanvas, getSceneVersion } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
 import { useOffice } from '../../store/useOffice';
 import { useMeetingBoard } from '../../store/meetingBoard';
 
 type Api = Parameters<NonNullable<React.ComponentProps<typeof Excalidraw>['excalidrawAPI']>>[0];
 
-/** Ukuran pratinjau = rasio papan 3D (3,6 × 1,6 m). */
-const PW = 1024, PH = 455;
+/** Ukuran pratinjau = rasio papan 3D (4,0 × 2,0 m). */
+const PW = 1280, PH = 640;
 
 async function preview(api: Api): Promise<string | undefined> {
   const elements = api.getSceneElements();
@@ -34,18 +34,19 @@ export default function BoardEditor() {
   const saving = useMeetingBoard((s) => s.saving);
   const error = useMeetingBoard((s) => s.error);
   const api = useRef<Api | null>(null);
-  const [dirty, setDirty] = useState(false);
-  const first = useRef(true);
+  // versi isi papan saat dibuka; onChange juga terpanggil untuk gerak kursor/zoom → pakai ref (tanpa render ulang)
+  const base = useRef<number | null>(null);
+  const changed = () => !!api.current && base.current !== null && getSceneVersion(api.current.getSceneElements()) !== base.current;
   const close = () => useOffice.getState().openModal(null);
 
   const onSave = async () => {
     if (!api.current) return;
     const elements = api.current.getSceneElements().map((e) => ({ ...e }));
-    const ok = await save('whiteboard', { elements, background: '#ffffff', preview: await preview(api.current) });
-    if (ok) { setDirty(false); close(); }
+    const ok = await save({ elements, background: '#ffffff', preview: await preview(api.current) });
+    if (ok) close();
   };
   const onClose = () => {
-    if (dirty && !confirm('Discard the unsaved drawing?')) return;
+    if (changed() && !confirm('Discard the unsaved drawing?')) return;
     close();
   };
 
@@ -65,7 +66,7 @@ export default function BoardEditor() {
         <Excalidraw
           excalidrawAPI={(a) => { api.current = a; }}
           initialData={{ elements: initial.elements as never, appState: { viewBackgroundColor: initial.background ?? '#ffffff' }, scrollToContent: true }}
-          onChange={() => { if (first.current) { first.current = false; return; } setDirty(true); }}
+          onChange={(els) => { if (base.current === null) base.current = getSceneVersion(els); }}
           UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false } }}
         />
       </div>

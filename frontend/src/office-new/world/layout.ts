@@ -42,7 +42,7 @@ export const ROOMS: Room[] = [
   // Tata ruang ramping (2026-11-29, disetujui pemilik): studio, server & game room dihapus; meeting = gabungan meeting +
   // kantor manajer lama (17,5 × 10 m); manajer pindah ke bekas studio; dapur pindah ke pantry (bekas server + game room);
   // dapur lama jadi bagian lobi.
-  { id: 'meeting', name: 'Meeting room', minX: -20, maxX: -2.5, minZ: -15, maxZ: -5, floor: 'B:Floor_Wood_01', palette: '03', walls: '01', style: 'trim' },
+  { id: 'meeting', name: 'Meeting room', minX: -20, maxX: -2.5, minZ: -15, maxZ: -5, floor: 'B:Floor_Stone_01', palette: '04', walls: '04', style: 'blank' },
   { id: 'manager', name: 'Manager office', minX: -2.5, maxX: 5, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '02', walls: '03', style: 'trim' },
   { id: 'pantry', name: 'Pantry', minX: 5, maxX: 20, minZ: -15, maxZ: -5, floor: 'B:Floor_Wood_01', palette: '01', walls: '01', style: 'brick' },
   { id: 'security', name: 'Cyber Security', minX: 20, maxX: 30, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '04', walls: '04', style: 'blank' },
@@ -76,7 +76,8 @@ export const WALL_RUNS: WallRun[] = [
   { a: [-20, 15], b: [20, 15], face: '-z', pieces: ['window', 'glassLargeDoor', 'covered', 'window', 'window', 'window', 'window', 'solid', 'solid', 'window2x', 'covered', 'window', 'window2x', 'covered', 'window', 'window'] },
   // back rooms ↔ corridor (z = -5)
   // ruang meeting: depan kaca, pintu ganda di tengah
-  { a: [-20, -5], b: [-2.5, -5], face: '-z', pieces: ['glass', 'glassLarge', 'covered', 'glassLargeDoor', 'covered', 'glass', 'glass'] },
+  // ruang meeting: depan kaca cermin satu arah (dari koridor memantul, dari dalam tembus), pintu kaca
+  { a: [-20, -5], b: [-2.5, -5], face: '-z', pieces: ['glass', 'glass', 'glass', 'glassdoor', 'glass', 'glass', 'glass'] },
   // manajer: depan kaca, pintu di ujung barat
   { a: [-2.5, -5], b: [5, -5], face: '+z', pieces: ['glassdoor', 'glass', 'glass'] },
   // pantry: pintu di sisi dapur + pintu ganda di sisi ruang santai
@@ -203,11 +204,8 @@ export const MEETING_STAND: Spot[] = [
   { x: -15.6, z: -12.4, rot: 0.8 }, { x: -6.9, z: -12.4, rot: -0.8 }, { x: -15.6, z: -7.6, rot: 2.4 }, { x: -6.9, z: -7.6, rot: -2.4 },
   { x: -11.25, z: -12.7, rot: 0 }, { x: -11.25, z: -7.3, rot: Math.PI },
 ];
-/** Whiteboard dinding utara (bisa dicoret, Excalidraw) dan TV dinding timur (agenda & catatan). Posisi = muka dinding. */
-export const MEETING_BOARD = { x: -15, y: 1.55, z: -14.84, w: 3.6, h: 1.6 };
-export const MEETING_TV = { x: -2.66, y: 1.65, z: -10, w: 2.6, h: 1.46 };
-/** Layar lama (kickoff) kini TV dinding timur. */
-export const MEETING_SCREEN = { x: MEETING_TV.x, y: MEETING_TV.y, z: MEETING_TV.z };
+/** Smart whiteboard (Excalidraw) di dinding timur (x = −2,5), menghadap −x, di ujung meja. Posisi = muka dinding. */
+export const MEETING_BOARD = { x: -2.66, y: 1.6, z: -10, w: 4.0, h: 2.0 };
 
 // ------------------------------------------------------------------ whiteboard (corridor wall, facing the workspace)
 export const WHITEBOARD = { x: 12.5, z: -2.38, w: 3.6, h: 2.0 };
@@ -275,7 +273,6 @@ export const PLANTS: [number, number, string][] = [
  * Shelf_* models get filled with books and plants.
  */
 export const FLOOR_DECOR: [string, number, number, number, number, number][] = [
-  ['Shelf_06', -19.62, -8.0, Math.PI / 2, 0.45, 1.45], // meeting room sideboard under the windows
   ['Plant_02', -19.3, -5.7, 0.4, 0.6, 0.6],
   ['Shelf_07', 1.25, -14.6, 0, 3.1, 0.5], // manager's bookcase
   ['Plant_01', -1.95, -14.4, 0.8, 0.7, 0.7],
@@ -398,7 +395,7 @@ export function visitSpot(of: AgentId): Spot {
 /** Extra places the player can sit. */
 export const SOFA_SEATS: Spot[] = [{ x: -5.6, z: 13.25, rot: Math.PI }];
 
-export type InteractableKind = 'computer' | 'whiteboard' | 'meeting' | 'manager' | 'desk' | 'seat' | 'reception' | 'meetingBoard' | 'meetingNotes';
+export type InteractableKind = 'computer' | 'whiteboard' | 'meeting' | 'manager' | 'desk' | 'seat' | 'reception' | 'meetingBoard';
 export interface Interactable { id: string; kind: InteractableKind; x: number; z: number; label: string; agent?: AgentId; seat?: Spot; }
 
 export const INTERACTABLES: Interactable[] = [
@@ -409,8 +406,7 @@ export const INTERACTABLES: Interactable[] = [
   { id: 'manager-office', kind: 'manager', x: DESKS.manager.x + 2.2, z: DESKS.manager.z + 1.0, label: 'Open task management' },
   // kursi 5–11 meja meeting bebas untuk pemain (0–4 kursi agen)
   ...MEETING_SEATS.slice(5).map((s, i) => ({ id: `guest-seat-${i}`, kind: 'seat' as const, x: s.x, z: s.z, label: 'Sit at the meeting table', seat: s })),
-  { id: 'meeting-board', kind: 'meetingBoard', x: MEETING_BOARD.x, z: MEETING_BOARD.z + 1.1, label: 'Draw on the whiteboard' },
-  { id: 'meeting-tv', kind: 'meetingNotes', x: MEETING_TV.x - 1.1, z: MEETING_TV.z, label: 'Edit the meeting notes' },
+  { id: 'meeting-board', kind: 'meetingBoard', x: MEETING_BOARD.x - 1.3, z: MEETING_BOARD.z, label: 'Draw on the whiteboard' },
   ...SOFA_SEATS.map((s, i) => ({ id: `sofa-${i}`, kind: 'seat' as const, x: s.x, z: s.z - 0.6, label: 'Sit on the sofa', seat: s })),
   { id: 'soc-seat', kind: 'seat', x: SOC_FREE_SEAT.x, z: SOC_FREE_SEAT.z + 0.6, label: 'Sit at the free security console', seat: SOC_FREE_SEAT },
 ];

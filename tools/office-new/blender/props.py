@@ -2159,8 +2159,20 @@ def meeting_table_long(W=7.2, D=1.7):
     return model('meeting_table_long', p)
 
 
+def led_linear(L=3.0):
+    """Lampu gantung linear LED modern: bilah aluminium hitam tipis, strip cahaya di bawah, 2 kabel ke plafon.
+    Titik asal di plafon (z=0), menggantung ke bawah."""
+    p = [box((L, 0.07, 0.05), (0, 0, -0.85), 'Metal', 0.006)]
+    p.append(box((L - 0.04, 0.05, 0.006), (0, 0, -0.877), 'Glow'))
+    for sx in (-1, 1):
+        p.append(rod((sx * (L / 2 - 0.25), 0, 0), (sx * (L / 2 - 0.25), 0, -0.82), 0.0025, 'Metal', 6))
+        p.append(cyl(0.03, 0.012, (sx * (L / 2 - 0.25), 0, -0.006), 'Metal', 14))
+    return model('led_linear', p)
+
+
 def build_batch5():
     meeting_table_long()
+    led_linear()
     pallet()
     for n, (w, d) in enumerate([(3, 2), (2.4, 1.6), (2, 1.4), (3.2, 2.2), (2.6, 1.8)], 1):
         rug(f'rug_{n}', w, d, 0.12 if n != 3 else 0.06, fringe=n in (2, 4))

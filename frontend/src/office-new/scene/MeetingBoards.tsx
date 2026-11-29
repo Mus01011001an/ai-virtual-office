@@ -1,36 +1,58 @@
-// Ruang meeting: whiteboard dinding utara (isi = gambar Excalidraw yang disimpan) dan TV dinding timur (agenda &
-// catatan + status proyek). Klik (overview) atau E (walk-in) membuka editornya. Di luar StaticBatch (isi berubah).
-import { useEffect, useMemo, useState } from 'react';
+// Smart whiteboard ruang meeting (dinding timur, ujung meja): layar tipis berbingkai hitam dengan pendar LED biru di
+// belakangnya; isinya gambar Excalidraw yang disimpan. Klik (overview) atau E (walk-in) membuka editor.
+// Di luar StaticBatch (isi berubah). TV catatan dihapus 2026-11-29 (whiteboard menggantikan posisinya).
+import { useEffect, useState } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useOffice, selectProject } from '../store/useOffice';
+import { useOffice } from '../store/useOffice';
 import { useMeetingBoard } from '../store/meetingBoard';
-import { useSummon } from '../store/summon';
-import { AGENT_IDS } from '../core/types';
-import { MEETING_BOARD, MEETING_TV } from '../world/layout';
-import { useCanvasTexture, fitText, FONT, MONO } from './canvasTexture';
+import { MEETING_BOARD } from '../world/layout';
+import { useCanvasTexture, FONT, MONO } from './canvasTexture';
 
 const pointer = (on: boolean) => () => { document.body.style.cursor = on ? 'pointer' : ''; };
-const open = (m: 'meetingBoard' | 'meetingNotes') => (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); useOffice.getState().openModal(m); };
+const openEditor = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); useOffice.getState().openModal('meetingBoard'); };
 
-const FRAME = new THREE.MeshStandardMaterial({ color: '#c9ccd1', metalness: 0.7, roughness: 0.35 });
-const BEZEL = new THREE.MeshStandardMaterial({ color: '#101114', metalness: 0.3, roughness: 0.4 });
+const BEZEL = new THREE.MeshStandardMaterial({ color: '#0c0d10', metalness: 0.4, roughness: 0.35 });
 
-/** Papan kosong: permukaan putih + ajakan menulis tipis. */
-function useEmptyBoard() {
-  return useCanvasTexture(1024, 455, (ctx, w, h) => {
-    ctx.fillStyle = '#f8f9fb';
+/** Pendar biru lembut di dinding sekeliling layar (aditif, tanpa lampu tambahan). */
+function useHalo() {
+  return useCanvasTexture(256, 128, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
+    g.addColorStop(0, 'rgba(70,130,255,0.9)');
+    g.addColorStop(0.55, 'rgba(50,100,255,0.35)');
+    g.addColorStop(1, 'rgba(40,80,255,0)');
+    ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#b3b9c6';
-    ctx.font = `600 34px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.fillText('Whiteboard — click or press E to draw', w / 2, h / 2 + 12);
   }, []);
 }
 
-function Board() {
+/** Layar kosong: kanvas putih + ajakan menulis. */
+function useEmpty() {
+  return useCanvasTexture(1280, 640, (ctx, w, h) => {
+    ctx.fillStyle = '#fbfcfe';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#e6eaf2';
+    ctx.lineWidth = 1;
+    for (let x = 40; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 40; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#3b6cff';
+    ctx.font = `700 26px ${MONO}`;
+    ctx.fillText('SMART WHITEBOARD', w / 2, h / 2 - 20);
+    ctx.fillStyle = '#8b93a7';
+    ctx.font = `500 30px ${FONT}`;
+    ctx.fillText('Click or press E to draw', w / 2, h / 2 + 28);
+  }, []);
+}
+
+export function MeetingBoards() {
+  const source = useOffice((s) => s.source);
+  const load = useMeetingBoard((s) => s.load);
   const preview = useMeetingBoard((s) => s.whiteboard.preview);
-  const empty = useEmptyBoard();
+  useEffect(() => { void load(); }, [load, source]);
+  const empty = useEmpty();
+  const halo = useHalo();
   const [tex, setTex] = useState<THREE.Texture | null>(null);
   useEffect(() => {
     if (!preview) { setTex(null); return; }
@@ -38,83 +60,29 @@ function Board() {
     new THREE.TextureLoader().load(preview, (t) => {
       if (!alive) { t.dispose(); return; }
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
+      t.anisotropy = 8;
       setTex((old) => { old?.dispose(); return t; });
     });
     return () => { alive = false; };
   }, [preview]);
   const b = MEETING_BOARD;
+  // dinding timur (x = −2,5), layar menghadap −x
   return (
-    <group position={[b.x, b.y, b.z]}>
-      <mesh position={[0, 0, 0.02]} material={FRAME}><boxGeometry args={[b.w + 0.08, b.h + 0.08, 0.04]} /></mesh>
-      <mesh position={[0, 0, 0.041]} onClick={open('meetingBoard')} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
+    <group position={[b.x, b.y, b.z]} rotation-y={-Math.PI / 2}>
+      <mesh position={[0, 0, -0.01]} scale={[b.w * 1.45, b.h * 1.7, 1]}>
+        <planeGeometry />
+        <meshBasicMaterial map={halo} transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0, 0.02]} material={BEZEL}><boxGeometry args={[b.w + 0.06, b.h + 0.06, 0.035]} /></mesh>
+      <mesh position={[0, 0, 0.0385]} onClick={openEditor} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
         <planeGeometry args={[b.w, b.h]} />
         <meshBasicMaterial map={tex ?? empty} toneMapped={false} />
       </mesh>
-      {/* baki spidol */}
-      <mesh position={[0, -b.h / 2 - 0.06, 0.06]} material={FRAME}><boxGeometry args={[b.w * 0.6, 0.03, 0.08]} /></mesh>
-    </group>
-  );
-}
-
-function Tv() {
-  const project = useOffice(selectProject);
-  const notes = useMeetingBoard((s) => s.notes.text);
-  const here = useSummon((s) => Object.keys(s.spots).length);
-  const scheduled = useOffice((s) => AGENT_IDS.filter((id) => s.agents[id].place === 'meeting' && s.agents[id].arrived).length);
-  const lines = useMemo(() => notes.split('\n').map((l) => l.trimEnd()).filter((l, i, a) => l || (i > 0 && a[i - 1])), [notes]);
-  const tex = useCanvasTexture(1024, 576, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#0b1222');
-    g.addColorStop(1, '#16213d');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#7c9cff';
-    ctx.font = `700 26px ${MONO}`;
-    const people = here + scheduled;
-    ctx.fillText(people ? `● MEETING · ${people} in the room` : 'MEETING ROOM', 44, 58);
-    ctx.fillStyle = '#e9edf5';
-    ctx.font = `800 44px ${FONT}`;
-    ctx.fillText(fitText(ctx, project ? project.title : 'Agenda & notes', w - 88), 44, 124);
-    ctx.font = `500 30px ${FONT}`;
-    if (!lines.length) {
-      ctx.fillStyle = '#7f8aa3';
-      ctx.fillText('No notes yet — click or press E to write the agenda.', 44, 200);
-      return;
-    }
-    let y = 192;
-    for (const raw of lines) {
-      const bullet = /^\s*[-*•]\s+/.test(raw);
-      const text = raw.replace(/^\s*[-*•]\s+/, '');
-      ctx.fillStyle = bullet ? '#c9d1e3' : '#e9edf5';
-      ctx.font = `${bullet ? 500 : 700} 30px ${FONT}`;
-      if (bullet) { ctx.fillStyle = '#7c9cff'; ctx.fillText('•', 44, y); ctx.fillStyle = '#c9d1e3'; }
-      ctx.fillText(fitText(ctx, text, w - 120), bullet ? 72 : 44, y);
-      y += 42;
-      if (y > h - 24) break;
-    }
-  }, [project?.title, lines.join('\n'), here, scheduled]);
-  const t = MEETING_TV;
-  // TV di dinding timur (x = −2,5), layar menghadap −x
-  return (
-    <group position={[t.x, t.y, t.z]} rotation-y={-Math.PI / 2}>
-      <mesh position={[0, 0, -0.03]} material={BEZEL}><boxGeometry args={[t.w + 0.08, t.h + 0.08, 0.05]} /></mesh>
-      <mesh position={[0, 0, 0.0]} onClick={open('meetingNotes')} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
-        <planeGeometry args={[t.w, t.h]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
+      {/* lampu status kecil di bingkai bawah */}
+      <mesh position={[b.w / 2 - 0.08, -b.h / 2 - 0.015, 0.039]}>
+        <circleGeometry args={[0.008, 12]} />
+        <meshBasicMaterial color="#4f8bff" toneMapped={false} />
       </mesh>
     </group>
-  );
-}
-
-export function MeetingBoards() {
-  const source = useOffice((s) => s.source);
-  const load = useMeetingBoard((s) => s.load);
-  useEffect(() => { void load(); }, [load, source]);
-  return (
-    <>
-      <Board />
-      <Tv />
-    </>
   );
 }

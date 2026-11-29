@@ -71,7 +71,7 @@ export function SummonPanel() {
           </div>
         ))}
       </div>
-      <p className="mt-2 px-0.5 text-[11px] leading-snug text-muted">Esc frees the cursor. Whiteboard &amp; TV: walk up and press E.</p>
+      <p className="mt-2 px-0.5 text-[11px] leading-snug text-muted">Esc frees the cursor. Whiteboard: walk up and press E.</p>
     </div>
   );
 }

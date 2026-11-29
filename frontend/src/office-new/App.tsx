@@ -15,7 +15,6 @@ import { HqScene } from './hq/HqScene';
 import { HqHud } from './hq/HqHud';
 import { HireModal } from './ui/HireModal';
 import { ReceptionModal } from './ui/ReceptionModal';
-import { NotesEditor } from './ui/meeting/NotesEditor';
 import { SummonPanel } from './ui/meeting/SummonPanel';
 
 /** Excalidraw besar → dimuat hanya saat whiteboard dibuka. */
@@ -144,7 +143,6 @@ export default function App() {
         {modal === 'manager' && <ManagerModal key="mg" />}
         {modal === 'hire' && <HireModal key="hire" />}
         {modal === 'reception' && <ReceptionModal key="reception" />}
-        {modal === 'meetingNotes' && <NotesEditor key="notes" />}
       </AnimatePresence>
       {modal === 'meetingBoard' && <Suspense fallback={null}><BoardEditor /></Suspense>}
       </>}

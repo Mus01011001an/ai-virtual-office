@@ -911,7 +911,9 @@ function furniture(n: string): THREE.Object3D | null {
     [/^Fan_USB/, () => { const f = kit('fan_desk', { Laminate: mat('#e9e7e1', { rough: 0.5, smooth: true }) }); if (!f) return null; f.scale.setScalar(0.55); const w = new THREE.Group(); w.add(f); return w; }],
     // biliar (2026-11-29): model Blender sendiri; prop lama PoolTable_* tetap di REMOVED
     [/^Table_Communal/, () => kit('communal_table', { Wood: woodPbr('#9a7450'), ...dark })],
-    [/^Table_Meeting_Long/, () => kit('meeting_table_long', { Wood: woodPbr('#6b4a32'), Metal: mat('#24262b', { rough: 0.4, metal: 0.5, smooth: true }) })],
+    // ruang meeting modern: daun putih matte, kaki panel hitam
+    [/^Table_Meeting_Long/, () => kit('meeting_table_long', { Wood: mat('#eef0f3', { rough: 0.35, smooth: true }), Metal: mat('#16171a', { rough: 0.35, metal: 0.6, smooth: true }), Grille: mat('#2a2c31', { rough: 0.5, smooth: true }) })],
+    [/^Light_Linear/, () => kit('led_linear', { Metal: mat('#121316', { rough: 0.35, metal: 0.7, smooth: true }), Glow: mat('#f2f6ff', { emissive: '#e8f0ff', ei: 2.2 }) })],
     [/^Billiard_Table/, () => kit('pool_table', { WoodDark: woodPbr('#4a2c1c') })],
     [/^Billiard_CueRack/, () => kit('cue_rack', { WoodDark: woodPbr('#4a2c1c') })],
     [/^Billiard_Lamp/, () => kit('pool_lamp', { WoodDark: woodPbr('#4a2c1c'), Glow: mat('#fff2d8', { emissive: '#ffd8a0', ei: 1.6 }) })],

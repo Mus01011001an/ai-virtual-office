@@ -106,6 +106,8 @@ export interface PropProps {
   screen?: ScreenImage;
   /** Child objects to leave out, e.g. the built-in door of a glass wall piece. */
   hide?: string[];
+  /** Ganti kaca prop (material bernama 'Glass') dengan material ini, mis. kaca cermin satu arah ruang meeting. */
+  glass?: THREE.Material;
   onClick?: (e: import('@react-three/fiber').ThreeEvent<MouseEvent>) => void;
   onPointerOver?: () => void;
   onPointerOut?: () => void;
@@ -115,13 +117,14 @@ export interface PropProps {
 export const fullPropName = (name: string) => (name.startsWith('SM_') ? name : name.startsWith('B:') ? `SM_Bld_${name.slice(2)}` : `SM_Prop_${name}`);
 
 /** Prop dari kit CC0 prosedural (tanpa pack Synty). */
-function FallbackProp({ name, position = [0, 0, 0], rot = 0, rotation, scale = 1, palette = '01', hide: _hide, screen: _screen, ...events }: PropProps) {
+function FallbackProp({ name, position = [0, 0, 0], rot = 0, rotation, scale = 1, palette = '01', hide: _hide, screen: _screen, glass, ...events }: PropProps) {
   const full = fullPropName(name);
   const obj = useMemo(() => {
     const c = fallbackProp(full, palette).clone(true);
     c.userData.prop = true;
+    if (glass) c.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).name === 'Glass') m.material = glass; });
     return c;
-  }, [full, palette]);
+  }, [full, palette, glass]);
   const group = useRef<THREE.Group>(null);
   // berdiri di lantai & termasuk SOLID → penghalang (tidak bisa ditembus pemain / NPC)
   useLayoutEffect(() => {
@@ -167,7 +170,7 @@ export function Prop(props: PropProps) {
   return asset.premium ? <SyntyProp {...props} /> : <FallbackProp {...props} />;
 }
 
-function SyntyProp({ name, position = [0, 0, 0], rot = 0, rotation, scale = 1, palette = '01', screen, hide, ...events }: PropProps) {
+function SyntyProp({ name, position = [0, 0, 0], rot = 0, rotation, scale = 1, palette = '01', screen, hide, glass: _glass, ...events }: PropProps) {
   const { scene } = useGLTF(PROPS_URL);
   prepare(scene);
   const full = fullPropName(name);
