@@ -384,12 +384,14 @@ function WallSign({ position, light = false, width = 2.9, halo = false }: { posi
 
 // ------------------------------------------------------------------ rooms
 /** Garis LED biru (aksen ruang meeting modern), memancar → ikut bloom. */
-function BlueLed({ from, to, y, z, alongZ = false, x = 0 }: { from: number; to: number; y: number; z?: number; x?: number; alongZ?: boolean }) {
+function BlueLed({ from, to, y, z, alongZ = false, vertical = false, x = 0 }: { from: number; to: number; y: number; z?: number; x?: number; alongZ?: boolean; vertical?: boolean }) {
   const len = to - from, mid = (from + to) / 2;
+  const pos: [number, number, number] = vertical ? [x, mid, z ?? 0] : alongZ ? [x, y, mid] : [mid, y, z ?? 0];
+  const size: [number, number, number] = vertical ? [0.03, len, 0.03] : alongZ ? [0.03, 0.03, len] : [len, 0.03, 0.03];
   return (
-    <mesh position={alongZ ? [x, y, mid] : [mid, y, z ?? 0]}>
-      <boxGeometry args={alongZ ? [0.02, 0.02, len] : [len, 0.02, 0.02]} />
-      <meshBasicMaterial color="#3d7bff" toneMapped={false} />
+    <mesh position={pos}>
+      <boxGeometry args={size} />
+      <meshBasicMaterial color="#2f6bff" toneMapped={false} />
     </mesh>
   );
 }
@@ -413,10 +415,19 @@ function MeetingRoom() {
       <Prop name="Laptop_02" position={[t.x + 1.5, 0.755, t.z + 0.4]} rot={Math.PI} />
       <Prop name="Bottle_01" position={[t.x - 1.5, 0.755, t.z - 0.45]} />
       <Prop name="Bottle_01" position={[t.x + 3.0, 0.755, t.z + 0.45]} />
-      {/* aksen LED biru: tepi plafon tiga dinding + garis bawah meja */}
+      {/* neon biru (2026-11-29: lebih banyak, ruang lebih gelap): tepi plafon 4 sisi, list lantai 3 dinding, dua garis
+          plafon sejajar meja, garis tegak di sisi jendela & mengapit whiteboard, garis bawah meja */}
       <BlueLed from={-19.84} to={-2.66} y={2.95} z={-14.83} />
+      <BlueLed from={-19.84} to={-2.66} y={2.95} z={-5.2} />
       <BlueLed from={-14.83} to={-5.17} y={2.95} x={-2.68} alongZ />
       <BlueLed from={-14.83} to={-5.17} y={2.95} x={-19.82} alongZ />
+      <BlueLed from={-19.84} to={-2.66} y={0.04} z={-14.83} />
+      <BlueLed from={-14.83} to={-5.17} y={0.04} x={-2.68} alongZ />
+      <BlueLed from={-14.83} to={-5.17} y={0.04} x={-19.82} alongZ />
+      <BlueLed from={-18.4} to={-4.1} y={2.97} z={-12.3} />
+      <BlueLed from={-18.4} to={-4.1} y={2.97} z={-7.7} />
+      {[-17.45, -12.55, -10.05, -5.0].map((x) => <BlueLed key={x} from={0.04} to={2.95} y={0} x={x} z={-14.83} vertical />)}
+      {[-12.3, -7.7].map((z) => <BlueLed key={z} from={0.04} to={2.95} y={0} x={-2.68} z={z} vertical />)}
       <BlueLed from={t.x - t.w / 2 + 0.3} to={t.x + t.w / 2 - 0.3} y={0.69} z={t.z - t.d / 2 + 0.12} />
       <BlueLed from={t.x - t.w / 2 + 0.3} to={t.x + t.w / 2 - 0.3} y={0.69} z={t.z + t.d / 2 - 0.12} />
     </group>

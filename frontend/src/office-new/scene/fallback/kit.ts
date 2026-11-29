@@ -399,7 +399,7 @@ function building(short: string, pal: string): THREE.Object3D | null {
   }
   if (/^Ceiling_(0\d)$/.test(n) || /^Ceiling_Panel_0\d$/.test(n)) {
     const g = new THREE.Group();
-    const m = /Panel/.test(n) ? pbr('ceiling', '#ffffff', tiles('#6f675c', 4)) : pbr('ceiling', n.endsWith('02') ? '#4a3022' : '#5f5446');
+    const m = /Panel/.test(n) ? pbr('ceiling', '#ffffff', tiles('#6f675c', 4)) : pbr('ceiling', n.endsWith('02') ? '#4a3022' : n.endsWith('03') ? '#15161a' : '#5f5446');
     r(g, m, [0, 2.5], [0, 0.03], [0, 2.5]);
     return g;
   }
@@ -913,7 +913,7 @@ function furniture(n: string): THREE.Object3D | null {
     [/^Table_Communal/, () => kit('communal_table', { Wood: woodPbr('#9a7450'), ...dark })],
     // ruang meeting modern: daun putih matte, kaki panel hitam
     [/^Table_Meeting_Long/, () => kit('meeting_table_long', { Wood: mat('#eef0f3', { rough: 0.35, smooth: true }), Metal: mat('#16171a', { rough: 0.35, metal: 0.6, smooth: true }), Grille: mat('#2a2c31', { rough: 0.5, smooth: true }) })],
-    [/^Light_Linear/, () => kit('led_linear', { Metal: mat('#121316', { rough: 0.35, metal: 0.7, smooth: true }), Glow: mat('#f2f6ff', { emissive: '#e8f0ff', ei: 2.2 }) })],
+    [/^Light_Linear/, () => kit('led_linear', { Metal: mat('#121316', { rough: 0.35, metal: 0.7, smooth: true }), Glow: mat('#f2f6ff', { emissive: '#eef3ff', ei: 3.2 }) })],
     [/^Billiard_Table/, () => kit('pool_table', { WoodDark: woodPbr('#4a2c1c') })],
     [/^Billiard_CueRack/, () => kit('cue_rack', { WoodDark: woodPbr('#4a2c1c') })],
     [/^Billiard_Lamp/, () => kit('pool_lamp', { WoodDark: woodPbr('#4a2c1c'), Glow: mat('#fff2d8', { emissive: '#ffd8a0', ei: 1.6 }) })],

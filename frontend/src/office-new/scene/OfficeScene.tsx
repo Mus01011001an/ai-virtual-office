@@ -30,7 +30,7 @@ import { MirrorGlassController } from './mirrorGlass';
 /** Warm room lights, like ceiling lamps: [x, z, intensity, distance]. */
 // Few, wide lights: every point light costs something on every pixel.
 const ROOM_LIGHTS: [number, number, number, number, string?][] = [
-  [-15.5, -10, 18, 11, '#eef2ff'], [-7.5, -10, 18, 11, '#eef2ff'], // ruang meeting modern: putih netral
+  [-15.5, -10, 7, 10, '#f2f5ff'], [-7.5, -10, 7, 10, '#f2f5ff'], // ruang meeting modern: gelap, putih netral redup
   [1.25, -10, 20, 11], // kantor manajer (bekas studio)
   [8.5, -10, 18, 10], [15.5, -10, 20, 11], // pantry: sisi dapur & sisi santai
   [-15, 1.2, 15, 11], [-15, 10, 20, 11], [-4, 5, 28, 15], // lobi belakang, lobi, lounge
@@ -172,8 +172,8 @@ export function OfficeScene() {
       {ROOM_LIGHTS.map(([x, z, i, d, c], k) => (
         <pointLight key={k} position={[x, 2.7, z]} intensity={inside ? insideIntensity(i, 2.7) : i} distance={inside ? d * INSIDE.reach : d} decay={inside ? INSIDE.decay : 2} color={c ?? '#ffcf98'} />
       ))}
-      {/* ruang meeting: cahaya aksen biru (selalu menyala, seperti lampu lain) */}
-      <pointLight position={[-11.25, 2.6, -10]} intensity={inside ? insideIntensity(9, 2.6) : 9} distance={inside ? 13 * INSIDE.reach : 13} decay={inside ? INSIDE.decay : 2} color="#4a7dff" />
+      {/* ruang meeting: cahaya neon biru (selalu menyala, seperti lampu lain) */}
+      {[-15.5, -7].map((x) => <pointLight key={x} position={[x, 2.6, -10]} intensity={inside ? insideIntensity(16, 2.6) : 16} distance={inside ? 11 * INSIDE.reach : 11} decay={inside ? INSIDE.decay : 2} color="#2f66ff" />)}
 
       {/* cahaya pantul asli: HDRI interior Poly Haven "lebombo" (CC0) — pantulan & isian lembut di semua bahan */}
       <Suspense fallback={null}><Environment files="/assets/hdri/lebombo_1k.hdr" environmentIntensity={inside ? (day ? 0.38 : 0.28) : sky.env} /></Suspense>

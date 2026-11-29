@@ -808,3 +808,20 @@ permanen), tombol panggil AI khusus di ruang meeting.
   - Lampu ruang putih netral (`ROOM_LIGHTS` kini punya warna opsional) + satu cahaya aksen biru (selalu menyala).
   - Garis **LED biru** di tepi plafon tiga dinding dan di bawah meja (memancar, ikut bloom).
   - Dihapus: jam, karpet, rak sideboard, rak dinding.
+
+## 49. Kaca meeting opak tanpa pantulan; ruang lebih gelap, neon biru lebih banyak (2026-11-29)
+
+- **Kaca dari luar** (`mirrorGlass.tsx`):
+  - Dulu: memantulkan HDRI, sehingga tampak "gedung lain" yang aneh, dan isi ruangan masih terlihat.
+  - Kini: kaca gelap berkilap yang **opak** (opacity 1, `envMapIntensity 0`, warna `#10141b`). Kilapnya hanya dari lampu sekitar, isi ruangan tidak terlihat, dan tidak ada pantulan lingkungan.
+  - Dari dalam ruangan tetap bening.
+- **Ruang meeting lebih gelap:**
+  - Lampu ruang putih netral diredupkan (2 × 7), plafon gelap `Ceiling_03` (`#15161a`).
+  - Lampu linear LED putih lebih terang (ei 3,2).
+  - Dua cahaya neon biru `#2f66ff` (16) menggantikan satu cahaya biru.
+- **Neon biru** (`BlueLed`, 3 cm, memancar → bloom):
+  - tepi plafon 4 sisi;
+  - list lantai 3 dinding;
+  - 2 garis plafon sejajar meja;
+  - garis tegak di sisi jendela dinding utara dan mengapit whiteboard;
+  - 2 garis bawah meja.

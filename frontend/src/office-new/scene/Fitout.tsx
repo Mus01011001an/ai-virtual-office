@@ -206,7 +206,7 @@ export function Fitout() {
 
 // ------------------------------------------------------------------ ceiling (only seen from inside)
 const CEILING_TILE: Record<string, string> = {
-  meeting: 'B:Ceiling_01', manager: 'B:Ceiling_02', pantry: 'B:Ceiling_01', reception: 'B:Ceiling_02', lounge: 'B:Ceiling_01',
+  meeting: 'B:Ceiling_03', // plafon gelap (ruang meeting modern) manager: 'B:Ceiling_02', pantry: 'B:Ceiling_01', reception: 'B:Ceiling_02', lounge: 'B:Ceiling_01',
   'wc-women': 'B:Ceiling_Panel_02', 'wc-men': 'B:Ceiling_Panel_02',
 };
 const CEILING: Item[] = ROOMS.flatMap((room) => {
