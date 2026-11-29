@@ -12,7 +12,7 @@ import { COFFEE_SPOTS, MEETING_SEATS, SOC_SPOTS, WHITEBOARD_SPOT, deskSeat, visi
 import { collide, findPath, type P } from '../world/nav';
 import { agentBodies, nearby, personAhead, player } from '../world/runtime';
 import { labelPortal } from './labels';
-import { useSummon } from '../store/summon';
+import { meetingSpotFor, useSummon } from '../store/summon';
 
 import { SEAT_MODEL as MODELS } from '../core/plugin/team';
 
@@ -53,8 +53,10 @@ function AgentFigure({ id }: { id: AgentId }) {
   const target = useRef<{ spot: Spot; seated: boolean }>(spotFor(agent));
   // dipanggil ke ruang meeting (panel Panggil AI) → tempat itu menang atas tempat dari sumber data
   const summoned = useSummon((s) => s.spots[id]);
+  // kursi pemain tidak pernah ditempati agen yang dijadwalkan rapat (render ulang saat pemain duduk / berdiri)
+  useSummon((s) => s.playerSeat);
 
-  const { spot, seated } = summoned ?? spotFor(agent);
+  const { spot, seated } = summoned ?? (agent.place === 'meeting' ? meetingSpotFor(id, agent.seat ?? 0) : spotFor(agent));
   const key = `${spot.x},${spot.z},${spot.rot}`;
   const setArrived = (v: boolean) => {
     if (useOffice.getState().agents[id].arrived !== v) useOffice.getState().dispatch({ type: 'agent.patch', id, patch: { arrived: v } });

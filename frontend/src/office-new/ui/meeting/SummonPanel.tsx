@@ -9,6 +9,8 @@ import { PROFILES } from '../../core/agents';
 import { roomAt } from '../../world/layout';
 import { player } from '../../world/runtime';
 import { AgentBadge } from '../common';
+import { MeetingChat } from './MeetingChat';
+import { useMeetingChat } from '../../store/meetingChat';
 
 /** Pemain sedang di ruang meeting? (dicek 3× per detik, cukup untuk panel) */
 function useInMeeting() {
@@ -38,21 +40,24 @@ export function SummonPanel() {
       if (boardEditing() || e.metaKey || e.ctrlKey || (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable))) return;
       if (e.key.toLowerCase() !== 'g') return;
       const s = useSummon.getState();
-      if (Object.keys(s.spots).length) s.dismiss(); else s.summon(present);
+      if (Object.keys(s.spots).length) s.dismiss(); else { useMeetingChat.getState().start(); s.summon(present); }
     };
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
   }, [inside, present.join()]);
 
   if (!inside || blocked) return null;
-  const toggle = (id: AgentId) => (spots[id] ? dismiss([id]) : summon([id]));
+  const call = (ids: AgentId[]) => { if (!called.length) useMeetingChat.getState().start(); summon(ids); };
+  const toggle = (id: AgentId) => (spots[id] ? dismiss([id]) : call([id]));
   return (
+    <>
+    <MeetingChat />
     <div className="pointer-events-auto fixed right-3 top-16 z-20 w-60 rounded-2xl border border-line bg-slate-950/80 p-2.5 shadow-xl backdrop-blur">
       <div className="mb-2 flex items-center justify-between px-0.5">
         <span className="text-[12.5px] font-semibold text-ink">Meeting</span>
         <span className="text-[11px] text-muted"><span className="kbd mr-1">G</span>{all ? 'dismiss' : 'call all'}</span>
       </div>
-      <button onClick={() => (called.length ? dismiss() : summon(present))}
+      <button onClick={() => (called.length ? dismiss() : call(present))}
         className={`mb-2 h-8 w-full rounded-lg text-[12.5px] font-semibold ${called.length ? 'bg-white/10 text-ink hover:bg-white/15' : 'bg-accent text-slate-950 hover:brightness-110'}`}>
         {called.length ? `Dismiss all (${called.length})` : 'Call everyone'}
       </button>
@@ -73,5 +78,6 @@ export function SummonPanel() {
       </div>
       <p className="mt-2 px-0.5 text-[11px] leading-snug text-muted">Esc frees the cursor. Whiteboard: walk up and press E.</p>
     </div>
+    </>
   );
 }

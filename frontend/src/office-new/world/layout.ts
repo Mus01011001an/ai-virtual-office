@@ -404,8 +404,8 @@ export const INTERACTABLES: Interactable[] = [
   { id: 'whiteboard', kind: 'whiteboard', x: WHITEBOARD.x, z: WHITEBOARD.z + 0.9, label: 'View project whiteboard' },
   { id: 'meeting', kind: 'meeting', x: MEETING_TABLE.x, z: MEETING_TABLE.z, label: 'Watch the team discussion' },
   { id: 'manager-office', kind: 'manager', x: DESKS.manager.x + 2.2, z: DESKS.manager.z + 1.0, label: 'Open task management' },
-  // kursi 5–11 meja meeting bebas untuk pemain (0–4 kursi agen)
-  ...MEETING_SEATS.slice(5).map((s, i) => ({ id: `guest-seat-${i}`, kind: 'seat' as const, x: s.x, z: s.z, label: 'Sit at the meeting table', seat: s })),
+  // ke-12 kursi meja meeting bisa diduduki pemain (E); kursi yang sedang dipakai agen dilewati (Player)
+  ...MEETING_SEATS.map((s, i) => ({ id: `meeting-seat-${i}`, kind: 'seat' as const, x: s.x, z: s.z, label: 'Sit at the meeting table', seat: s })),
   { id: 'meeting-board', kind: 'meetingBoard', x: MEETING_BOARD.x - 1.3, z: MEETING_BOARD.z, label: 'Draw on the whiteboard' },
   ...SOFA_SEATS.map((s, i) => ({ id: `sofa-${i}`, kind: 'seat' as const, x: s.x, z: s.z - 0.6, label: 'Sit on the sofa', seat: s })),
   { id: 'soc-seat', kind: 'seat', x: SOC_FREE_SEAT.x, z: SOC_FREE_SEAT.z + 0.6, label: 'Sit at the free security console', seat: SOC_FREE_SEAT },

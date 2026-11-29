@@ -914,6 +914,8 @@ function furniture(n: string): THREE.Object3D | null {
     // biliar (2026-11-29): model Blender sendiri; prop lama PoolTable_* tetap di REMOVED
     [/^Table_Communal/, () => kit('communal_table', { Wood: woodPbr('#9a7450'), ...dark })],
     // ruang meeting modern: daun putih matte, kaki panel hitam
+    // kursi rapat eksekutif Blender (ruang meeting): jaring hitam, dudukan kulit, aluminium poles
+    [/^Chair_Conference/, () => kit('chair_conference', { Fabric: pbr('fabric', '#18191d'), Leather: pbr('leather', '#141518'), Chrome: MODEL_CHROME(), Metal: mat('#1c1d21', { rough: 0.4, metal: 0.6, smooth: true }), Plastic: mat('#101113', { rough: 0.5, smooth: true }) })],
     [/^Table_Meeting_Long/, () => kit('meeting_table_long', { Wood: mat('#eef0f3', { rough: 0.35, smooth: true }), Metal: mat('#16171a', { rough: 0.35, metal: 0.6, smooth: true }), Grille: mat('#2a2c31', { rough: 0.5, smooth: true }) })],
     [/^Light_Linear/, () => kit('led_linear', { Metal: mat('#121316', { rough: 0.35, metal: 0.7, smooth: true }), Glow: mat('#f2f6ff', { emissive: '#eef3ff', ei: 3.2 }) })],
     [/^Billiard_Table/, () => kit('pool_table', { WoodDark: woodPbr('#4a2c1c') })],

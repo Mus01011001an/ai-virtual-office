@@ -409,7 +409,7 @@ function MeetingRoom() {
       <group onClick={click(() => openModal('meeting'))} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
         <Prop name="Table_Meeting_Long_01" position={[t.x, 0, t.z]} />
       </group>
-      {MEETING_SEATS.map((s, i) => <Prop key={i} name="Chair_05" position={[s.x, 0, s.z]} rot={s.rot} />)}
+      {MEETING_SEATS.map((s, i) => <Prop key={i} name="Chair_Conference_01" position={[s.x, 0, s.z]} rot={s.rot} />)}
       <Prop name="Phone_Conference_01" position={[t.x, 0.755, t.z]} />
       <Prop name="Laptop_01" position={[t.x - 3.0, 0.755, t.z - 0.4]} />
       <Prop name="Laptop_02" position={[t.x + 1.5, 0.755, t.z + 0.4]} rot={Math.PI} />

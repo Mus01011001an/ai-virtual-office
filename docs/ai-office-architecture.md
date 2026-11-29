@@ -874,3 +874,24 @@ Rujukannya foto ruang rapat gelap dengan neon biru. Tiga balok putih yang tergel
   - Resolusi pantulan: High 1024, Medium 512.
   - Di luar ruangan dan di grafis Low tidak ada biaya tambahan.
   - Program shader di-cache Three.js, jadi masuk ruangan lagi tidak mengompilasi ulang.
+
+## 53. Kursi rapat Blender, semua kursi bisa diduduki, kursi pemain dijaga, diskusi grup (2026-11-30)
+
+- **Kursi rapat eksekutif Blender** `chair_conference` (`props.py`, prop `Chair_Conference_01`), 12 buah di ruang meeting. Bagian-bagiannya:
+  - kaki bintang aluminium poles yang meruncing, roda berkap, gas lift, mekanisme tilt;
+  - dudukan kulit tebal bertepi membulat;
+  - sandaran **jaring melengkung** dalam rangka aluminium, penyangga lumbar;
+  - sandaran lengan lengkung dengan bantal.
+- **Semua 12 kursi bisa diduduki:**
+  - Interactable `meeting-seat-0..11` dengan prompt "Press E · Sit at the meeting table".
+  - Kursi yang sedang diduduki agen (badan agen < 0,45 m) dilewati: prompt tidak muncul dan E tidak bisa dipakai (`seatTaken` di `Player.tsx`).
+- **Kursi pemain tidak pernah ditempati agen** (`store/summon.ts`):
+  - `setPlayerSeat` dipanggil saat pemain duduk/berdiri. Agen yang dipanggil ke kursi itu dipindah ke kursi bebas terdekat lain, atau berdiri bila kursi habis.
+  - Agen yang dijadwalkan rapat oleh sumber data memakai `meetingSpotFor` (kursi sendiri, kecuali sedang diduduki pemain).
+  - `Agents.tsx` ikut render ulang saat kursi pemain berubah.
+  - Diuji: agen dipanggil saat pemain berdiri lalu pemain duduk di kursi #9; agen yang tadinya menuju kursi #9 dipindah.
+- **Diskusi grup** (`store/meetingChat.ts`, `ui/meeting/MeetingChat.tsx`):
+  - Kolom "Discussion" muncul di ruang meeting begitu ada agen yang dipanggil.
+  - Satu pesan dikirim ke semua yang hadir; mereka menjawab bergiliran lewat `adapter.ask` (demo: simulasi; live: AI agen).
+  - Menyebut nama ("Leo, …") membuat hanya agen itu yang menjawab.
+  - Pesan masuk kanal tim `inMeeting` (terlihat juga di Comms). Chat per agen (tombol Chat) tetap ada.

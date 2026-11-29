@@ -1,5 +1,6 @@
 // Virtual Life Mode: the user's own avatar. WASD / Shift / Space / E / V, mouse look.
 import { useEffect, useRef } from 'react';
+import { useSummon } from '../store/summon';
 import { boardEditing } from '../store/meetingBoard';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
@@ -35,6 +36,10 @@ const move = (x: number, z: number) => {
   for (const w of walkers) push(w);
   return p;
 };
+/** Kursi sedang diduduki agen (agen ada di atasnya). Kursi yang baru dituju agen tetap boleh diambil pemain: agen itu
+ *  dipindah ke kursi lain (useSummon.setPlayerSeat). */
+const seatTaken = (seat: { x: number; z: number }) => Object.values(agentBodies).some((b) => Math.hypot(b.x - seat.x, b.z - seat.z) < 0.45);
+
 const isTyping = () => {
   if (boardEditing()) return true;
   const el = document.activeElement as HTMLElement | null;
@@ -207,7 +212,10 @@ export function Player() {
     if (obj.kind === 'manager') s.openModal('manager');
     if (obj.kind === 'reception') s.openModal('reception');
     if (obj.kind === 'seat' && obj.seat) {
+      if (seatTaken(obj.seat)) return;
       Object.assign(player, { seat: obj.seat, x: obj.seat.x, z: obj.seat.z, facing: obj.seat.rot, yaw: obj.seat.rot, y: 0, vy: 0 });
+      // agen yang sedang menuju kursi ini (dipanggil / dijadwalkan rapat) pindah ke kursi lain
+      useSummon.getState().setPlayerSeat(obj.seat);
     }
   }
 
@@ -317,6 +325,7 @@ export function Player() {
         if (d < 2.1 && (!best || d < best.d)) best = { kind: 'agent', id, d, label: `Press E to talk to ${PROFILES[id].name} (${PROFILES[id].role})` };
       }
       for (const o of INTERACTABLES) {
+        if (o.kind === 'seat' && o.seat && seatTaken(o.seat)) continue; // kursi yang sedang diduduki agen
         const d = Math.hypot(o.x - player.x, o.z - player.z);
         if (d < 1.8 && (!best || d < best.d - 0.4)) best = { kind: 'object', id: o.id, d, label: `Press E · ${o.label}${o.agent ? ` (${PROFILES[o.agent].name})` : ''}` };
       }
@@ -330,6 +339,7 @@ export function Player() {
     const seat = player.seat;
     if (!seat) return;
     player.seat = null;
+    useSummon.getState().setPlayerSeat(null);
     // Step out in front of the seat if there is room (sofa), otherwise behind it (table chairs).
     const out = [0.75, -0.75].map((d) => ({ x: seat.x + Math.sin(seat.rot) * d, z: seat.z + Math.cos(seat.rot) * d }))
       .map((c) => ({ c, p: move(c.x, c.z) }))

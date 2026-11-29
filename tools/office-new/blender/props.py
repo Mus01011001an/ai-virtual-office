@@ -2170,7 +2170,52 @@ def led_linear(L=3.0):
     return model('led_linear', p)
 
 
+def chair_conference():
+    """Kursi rapat eksekutif (ruang meeting modern): kaki bintang aluminium poles meruncing + roda berkap, gas lift,
+    mekanisme tilt, dudukan empuk kulit sintetis bertepi membulat, sandaran jaring melengkung dalam rangka aluminium,
+    penyangga lumbar, sandaran lengan berbentuk lengkung. Depan = −Y (glTF +Z)."""
+    p = []
+    # kaki bintang 5: lengan meruncing dari hub ke luar, ujung berkap + roda ganda
+    p.append(cyl(0.055, 0.06, (0, 0, 0.1), 'Chrome', 16, bevel=0.01))
+    for k in range(5):
+        a = k * 2 * math.pi / 5
+        ex, ey = math.sin(a) * 0.33, -math.cos(a) * 0.33
+        p.append(rod((math.sin(a) * 0.04, -math.cos(a) * 0.04, 0.1), (ex, ey, 0.075), 0.024, 'Chrome', 10, r2=0.014))
+        p.append(cyl(0.022, 0.03, (ex, ey, 0.065), 'Chrome', 10))
+        p.append(sphere(0.032, (ex, ey, 0.032), 'Plastic', scale=(1, 0.7, 1), segs=12, rings=8))
+    p.append(cyl(0.04, 0.14, (0, 0, 0.18), 'Plastic', 16, r2=0.032))
+    p.append(cyl(0.024, 0.16, (0, 0, 0.31), 'Chrome', 14))
+    p.append(box((0.22, 0.24, 0.05), (0, 0.01, 0.395), 'Metal', 0.012))
+    # dudukan: cangkang + bantal tebal bertepi air terjun di depan
+    p.append(box((0.5, 0.48, 0.03), (0, 0.0, 0.425), 'Plastic', 0.012))
+    p.append(box((0.52, 0.5, 0.075), (0, -0.01, 0.475), 'Leather', 0.034, 4))
+    # rangka sandaran: lengkung jaring (permukaan) di dalam rangka aluminium
+    rows = []
+    for i in range(9):
+        t = i / 8
+        z = 0.58 + t * 0.5
+        y = 0.27 + t * 0.06
+        hw = 0.235 - 0.02 * abs(t - 0.45) * 2
+        rows.append([(-hw + 2 * hw * j / 10, y - 0.05 * (1 - (2 * j / 10 - 1) ** 2), z) for j in range(11)])
+    p.append(surface('mesh_back', rows, 'Fabric', 0.008, 1))
+    for s_ in (-1, 1):
+        p.append(rod((s_ * 0.235, 0.27, 0.58), (s_ * 0.215, 0.33, 1.08), 0.012, 'Chrome', 10))
+    p.append(rod((-0.215, 0.33, 1.08), (0.215, 0.33, 1.08), 0.014, 'Chrome', 10))
+    p.append(rod((-0.235, 0.27, 0.58), (0.235, 0.27, 0.58), 0.012, 'Chrome', 10))
+    p.append(box((0.3, 0.03, 0.08), (0, 0.255, 0.7), 'Plastic', 0.012, rot=(0.12, 0, 0)))
+    # tulang punggung ke mekanisme
+    p.append(rod((0, 0.13, 0.4), (0, 0.27, 0.58), 0.022, 'Chrome', 10))
+    # sandaran lengan lengkung + bantal lengan
+    for s_ in (-1, 1):
+        x = s_ * 0.27
+        p.append(rod((s_ * 0.2, 0.08, 0.43), (x, 0.08, 0.47), 0.012, 'Chrome', 8))
+        p.append(rod((x, 0.08, 0.47), (x, 0.06, 0.66), 0.014, 'Chrome', 8))
+        p.append(box((0.065, 0.26, 0.03), (x, 0.0, 0.675), 'Plastic', 0.013, 3))
+    return model('chair_conference', p)
+
+
 def build_batch5():
+    chair_conference()
     meeting_table_long()
     led_linear()
     pallet()
