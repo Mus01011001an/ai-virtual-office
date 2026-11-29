@@ -5,13 +5,16 @@ import { useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useOffice, type CameraPreset } from '../store/useOffice';
-import { WALL_H, roomAt, type Room } from '../world/layout';
+import { ROOMS, WALL_H, roomAt, type Room } from '../world/layout';
 import { labelPortal } from './labels';
 
-/** Ruangan → preset kamera (TopBar). Ruangan lain hanya disorot. */
-export const ROOM_PRESET: Partial<Record<string, CameraPreset>> = {
-  cubicles: 'workspace', meeting: 'meeting', manager: 'manager', lounge: 'lounge', kitchen: 'kitchen', security: 'security',
+/** Ruangan → preset kamera (TopBar). Semua ruangan di ROOMS wajib ada di sini (tanpa entri = tidak bisa diklik). */
+export const ROOM_PRESET: Record<string, CameraPreset> = {
+  cubicles: 'workspace', meeting: 'meeting', manager: 'manager', studio: 'studio', server: 'server', game: 'game', security: 'security',
+  kitchen: 'kitchen', reception: 'reception', lounge: 'lounge', 'wc-women': 'restroom', 'wc-men': 'restroom', corridor: 'corridor',
 };
+
+if (import.meta.env.DEV) for (const r of ROOMS) if (!ROOM_PRESET[r.id]) console.warn(`RoomHover: ruangan '${r.id}' belum punya preset kamera (tidak bisa diklik)`);
 
 const FILL = new THREE.MeshBasicMaterial({ color: '#8fb0ff', transparent: true, opacity: 0.1, depthWrite: false });
 const EDGE = new THREE.LineBasicMaterial({ color: '#9db8ff', transparent: true, opacity: 0.9, depthTest: false });

@@ -20,7 +20,10 @@ async function signOut() {
   location.href = '/office-new/';
 }
 
-const PRESET_LABEL: Record<CameraPreset, string> = { overview: 'Whole building', workspace: 'Workspace', meeting: 'Meeting room', manager: 'Manager office', lounge: 'Lounge', kitchen: 'Kitchen', security: 'Cyber Security' };
+const PRESET_LABEL: Record<CameraPreset, string> = {
+  overview: 'Whole building', workspace: 'Workspace', meeting: 'Meeting room', manager: 'Manager office', studio: 'Studio', server: 'Server room',
+  game: 'Game room', security: 'Cyber Security', kitchen: 'Kitchen', reception: 'Reception', lounge: 'Lounge', restroom: 'Restrooms', corridor: 'Corridor',
+};
 const chip = 'flex h-8 items-center gap-1.5 rounded-xl border border-line bg-[rgb(14_17_26/0.72)] px-2 text-[12px] font-semibold text-ink/85 hover:bg-white/10 hover:text-ink';
 
 const GFX_OPTIONS: { id: GfxChoice; label: string; hint: string }[] = [

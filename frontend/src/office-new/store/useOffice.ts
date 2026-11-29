@@ -23,7 +23,7 @@ export type CameraStyle = 'third' | 'first';
 export type PanelTab = 'overview' | 'tasks' | 'activity' | 'comms';
 /** avo = AI employee backend (default bila sudah login), claude-code = hook Claude Code, demo = simulasi berlabel DEMO. */
 export type SourceKind = 'avo' | 'demo' | 'claude-code';
-export type CameraPreset = 'overview' | 'workspace' | 'meeting' | 'manager' | 'lounge' | 'kitchen' | 'security';
+export type CameraPreset = 'overview' | 'workspace' | 'meeting' | 'manager' | 'studio' | 'server' | 'game' | 'security' | 'kitchen' | 'reception' | 'lounge' | 'restroom' | 'corridor';
 /** Panel yang bisa dibuka dari dock kiri. */
 export type DockPanel = 'task' | 'team' | 'tasks' | 'comms' | 'log';
 export type Modal = null | 'whiteboard' | 'manager' | 'assign' | 'meeting' | 'hire' | 'reception';

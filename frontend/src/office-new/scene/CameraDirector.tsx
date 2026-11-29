@@ -21,6 +21,13 @@ export const PRESETS: Record<CameraPreset, { pos: THREE.Vector3; look: THREE.Vec
   lounge: { pos: V(-3.8, 11, 19.5), look: V(-3.8, 0.8, 6.0) },
   kitchen: { pos: V(-15, 10, 11), look: V(-15, 0.8, 1.2) },
   security: { pos: V(25, 11, 0.5), look: V(25, 0.8, -10) },
+  // semua ruangan punya kamera (2026-11-29): bisa dipilih di top bar & diklik di overview
+  studio: { pos: V(1.25, 11, 0.5), look: V(1.25, 0.8, -10) },
+  server: { pos: V(7.5, 11, 0), look: V(7.5, 0.8, -10.5) },
+  game: { pos: V(15, 11, 0.5), look: V(15, 0.8, -10) },
+  reception: { pos: V(-15, 15, 17.5), look: V(-15, 0.8, 9.5) }, // curam: kanopi pintu masuk tidak menutupi
+  restroom: { pos: V(0, 10, 5.5), look: V(0, 0.8, 12.5) },
+  corridor: { pos: V(5, 16, 7), look: V(5, 0.8, -3.75) },
 };
 
 export function CameraDirector() {

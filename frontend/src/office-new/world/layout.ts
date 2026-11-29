@@ -369,16 +369,13 @@ export const OBSTACLES: Box[] = [
   box(1.25, -13.4, 3.6, 2.0), // green screen
   box(7.5, -12.5, 4.2, 1.0), // server racks
   box(7.5, -9.5, 4.2, 1.0),
-  box(16.5, 12.8, 1.5, 0.65), // photocopier
   box(-8.4, 9.0, 2.2, 2.2), // lounge corner seating
-  box(-9.33, 5.2, 1.0, 0.9), // lounge arcade
   // restrooms: stalls, vanities, urinals
   box(-1.245, 14.075, 2.15, 1.55), box(1.305, 14.075, 2.15, 1.55),
   box(-2.095, 11.65, 0.81, 2.5), box(0.555, 11.65, 0.81, 2.5), box(2.29, 11.7, 0.42, 2.32),
-  // manager meeting chairs, studio desk chair, game room chair, workspace extras
-  box(6.4, 13.6, 0.9, 1.8), // treadmill under the standing desk
-  box(13.4, 12.3, 0.7, 0.7), // print station chair
-  box(11.42, 13.6, 0.1, 2.5), box(7.72, 14.2, 0.1, 1.25), box(4.9, 13.85, 0.1, 2.0), // dividers
+  // PENTING: kotak manual di sini tidak ikut hilang bila prop-nya dihapus → hapus kotaknya juga (dulu: fotokopi, treadmill,
+  // kursi cetak, sekat, mesin arcade tertinggal sebagai tembok tak terlihat). Prop lantai yang cocok SOLID (world/solids.ts)
+  // mendaftarkan kotaknya sendiri saat tampil — lebih aman daripada kotak manual.
   box(1.4, 5.4, 0.8, 0.8),
   ...DECOR_BOXES.map((e) => e.box),
 ];

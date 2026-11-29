@@ -717,3 +717,15 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
   - Collider meja-meja tersebut di `layout.ts` ikut dihapus.
   - Meja staf kosong (`StaffDesk empty`) tidak lagi berisi kardus dan tas di lantai.
   - Yang tersisa: 3 baris cubicle, water cooler, papan proyek.
+
+## 45. Tanpa tembok tak terlihat; semua ruangan bisa diklik di overview (2026-11-29)
+
+- Bug "jalan tertahan objek tak terlihat" di belakang workspace:
+  - Penyebab: kotak tabrakan manual di `OBSTACLES` (`world/layout.ts`) tidak ikut hilang saat prop-nya dihapus (§44).
+  - Kotak sisa yang dihapus: fotokopi (16.5, 12.8), treadmill, kursi stasiun cetak, 3 sekat, dan "lounge arcade" (-9.33, 5.2), yang mesinnya sudah dihapus sejak 2026-11-28.
+  - Aturan: menghapus prop yang punya kotak manual berarti menghapus kotaknya juga (komentar `PENTING` di `OBSTACLES`). Prop lantai yang cocok `SOLID` mendaftarkan kotaknya sendiri saat tampil (`world/solids.ts`), jadi tidak pernah tertinggal.
+  - Cek cepat: `OBSTACLES` di area belakang workspace kini hanya 2 pot tanaman sudut. Uji jalan x 4 → 18 di z 13.5 lolos dua arah.
+- Overview: semua 13 ruangan bisa diklik dan dipilih di top bar.
+  - `CameraPreset` (`store/useOffice.ts`) ditambah `studio`, `server`, `game`, `reception`, `restroom`, `corridor`, dengan kamera di `PRESETS` (`CameraDirector.tsx`).
+  - Kamera Reception dibuat curam agar kanopi pintu masuk tidak menutupi.
+  - `ROOM_PRESET` (`RoomHover.tsx`) memetakan setiap `ROOMS.id`. Dalam mode dev, ada peringatan console bila ruangan baru belum punya preset.
