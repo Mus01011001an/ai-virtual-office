@@ -7,10 +7,10 @@ import { useOffice, selectProject } from '../store/useOffice';
 import { AGENT_IDS } from '../core/types';
 import { PROFILES } from '../core/agents';
 import {
-  FLOOR, ROOMS, WALL_RUNS, PIECE, piecePlacement, DESKS, STAFF_DESKS, MEETING_TABLE, MEETING_SEATS, GUEST_SEATS, MEETING_SCREEN,
+  FLOOR, ROOMS, WALL_RUNS, PIECE, piecePlacement, DESKS, STAFF_DESKS, MEETING_TABLE, MEETING_SEATS,
   WHITEBOARD, SOFA, LOUNGE_TABLE, KITCHEN_ISLAND, RECEPTION, RECEPTIONIST, LOBBY_SOFA, PLANTS,
   FLOOR_DECOR, WIDE, DOOR_OPEN, LARGE_DOOR_HALF, DESK_ROT, SOC_DESKS, roomAt, type WallStyle,
-  BILLIARD, COMMUNAL, WALL_H,
+  BILLIARD, COMMUNAL, WALL_H, MANAGER_DX, PANTRY_XFORM,
 } from '../world/layout';
 import { Bookcase, StaffDesk, Workstation } from './Furniture';
 import { Fitout } from './Fitout';
@@ -342,47 +342,6 @@ function Whiteboard() {
   );
 }
 
-function MeetingScreen() {
-  const project = useOffice(selectProject);
-  const inMeeting = useOffice((s) => AGENT_IDS.filter((id) => s.agents[id].place === 'meeting' && s.agents[id].arrived).length);
-  const last = useOffice((s) => [...s.messages].reverse().find((m) => m.inMeeting));
-  const tex = useCanvasTexture(1024, 600, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#0b1222');
-    g.addColorStop(1, '#16213d');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#7c9cff';
-    ctx.font = `700 30px ${MONO}`;
-    ctx.fillText(inMeeting ? `● KICKOFF · ${inMeeting} in the room` : 'MEETING ROOM', 48, 70);
-    ctx.fillStyle = '#e9edf5';
-    ctx.font = `800 52px ${FONT}`;
-    ctx.fillText(fitText(ctx, project ? project.title : 'Free', w - 96), 48, 150);
-    if (last && last.from !== 'user' && last.from !== 'system') {
-      ctx.fillStyle = PROFILES[last.from].color;
-      ctx.font = `700 30px ${FONT}`;
-      ctx.fillText(PROFILES[last.from].name, 48, 250);
-      ctx.fillStyle = '#c9d1e3';
-      ctx.font = `500 30px ${FONT}`;
-      let line = '', y = 300;
-      for (const word of last.text.split(' ')) {
-        if (ctx.measureText(line + word).width > w - 96) { ctx.fillText(line, 48, y); line = ''; y += 42; if (y > h - 40) break; }
-        line += word + ' ';
-      }
-      if (y <= h - 40) ctx.fillText(line, 48, y);
-    }
-  }, [project?.title, inMeeting, last?.id]);
-  return (
-    <group position={[MEETING_SCREEN.x, MEETING_SCREEN.y, MEETING_SCREEN.z]}>
-      <group scale={1.75}><Prop name="TV_Wall_01" /></group>
-      <mesh position={[0, 0.0, 0.4]}>
-        <planeGeometry args={[2.5, 1.46]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
-      </mesh>
-    </group>
-  );
-}
-
 function WallSign({ position, light = false, width = 2.9, halo = false }: { position: [number, number, number]; light?: boolean; width?: number; halo?: boolean }) {
   const draw = (ctx: CanvasRenderingContext2D, glow: boolean) => {
     ctx.font = `800 92px ${FONT}`;
@@ -416,38 +375,37 @@ function WallSign({ position, light = false, width = 2.9, halo = false }: { posi
 }
 
 // ------------------------------------------------------------------ rooms
+/**
+ * Ruang meeting besar & bersih (2026-11-29): meja panjang berkaki panel (tanpa tiang/stand di lantai), 12 kursi.
+ * Whiteboard (Excalidraw) & TV (agenda/catatan) ada di MeetingBoards (interaktif, di luar StaticBatch).
+ */
 function MeetingRoom() {
   const openModal = useOffice((s) => s.openModal);
   const t = MEETING_TABLE;
   return (
     <group>
       <group onClick={click(() => openModal('meeting'))} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
-        <Prop name="Table_Conference_01" position={[t.x, 0, t.z]} />
+        <Prop name="Table_Meeting_Long_01" position={[t.x, 0, t.z]} />
       </group>
-      {[...MEETING_SEATS, ...GUEST_SEATS].map((s, i) => <Prop key={i} name="Chair_06" position={[s.x, 0, s.z]} rot={s.rot} />)}
-      <Prop name="Phone_Conference_01" position={[t.x, 0.75, t.z]} />
-      <Prop name="Laptop_01" position={[t.x - 1.25, 0.75, t.z - 0.55]} />
-      <Prop name="Laptop_02" position={[t.x + 0.1, 0.75, t.z + 0.6]} rot={Math.PI} />
-      <Prop name="Cup_Coffee_Disposable_Closed_01" position={[t.x + 0.6, 0.75, t.z + 0.55]} />
-      <Prop name="Cup_Red_01" position={[t.x - 0.6, 0.75, t.z - 0.5]} />
-      <Prop name="Papers_02" position={[t.x + 1.1, 0.755, t.z - 0.3]} scale={0.4} />
-      <Prop name="Clipboard_01" position={[t.x - 1.3, 0.755, t.z + 0.4]} rot={0.4} />
-      <Prop name="Coffee_Tray_01_Full" position={[t.x + 1.6, 0.75, t.z + 0.1]} />
-      <MeetingScreen />
-      <Prop name="Whiteboard_02" position={[-11.0, 0, -13.2]} rot={-Math.PI / 2} />
-      <Prop name="Presentation_Chart_01" position={[-10.8, 0, -6.3]} rot={-0.8} />
-      <Prop name="Clock_02" position={[-10.06, 2.4, -10.2]} rot={-Math.PI / 2} />
-      <Prop name="Poster_Stocks_01" position={[-17.0, 2.0, -14.83]} />
-      <Prop name="Rug_01" position={[t.x, 0.005, t.z]} rot={Math.PI / 2} scale={[1.3, 1, 1.6]} palette="04" />
+      {MEETING_SEATS.map((s, i) => <Prop key={i} name="Chair_06" position={[s.x, 0, s.z]} rot={s.rot} />)}
+      <Prop name="Phone_Conference_01" position={[t.x, 0.755, t.z]} />
+      <Prop name="Laptop_01" position={[t.x - 3.0, 0.755, t.z - 0.4]} />
+      <Prop name="Laptop_02" position={[t.x + 1.5, 0.755, t.z + 0.4]} rot={Math.PI} />
+      <Prop name="Bottle_01" position={[t.x - 1.5, 0.755, t.z - 0.45]} />
+      <Prop name="Bottle_01" position={[t.x + 3.0, 0.755, t.z + 0.45]} />
+      <Prop name="NotePad_01" position={[t.x - 0.2, 0.755, t.z + 0.45]} rot={2.9} />
+      <Prop name="Clock_02" position={[-19.83, 2.4, -10]} rot={Math.PI / 2} />
+      <Prop name="Rug_04" position={[t.x, 0.005, t.z]} scale={[2.9, 1, 2.3]} palette="02" />
     </group>
   );
 }
 
+/** Isi kantor manajer tetap dalam koordinat lamanya (x −10..−2,5), digeser utuh +MANAGER_DX ke bekas studio. */
 function ManagerOffice() {
   const openModal = useOffice((s) => s.openModal);
-  const d = DESKS.manager;
+  const d = { x: DESKS.manager.x - MANAGER_DX, z: DESKS.manager.z };
   return (
-    <group>
+    <group position={[MANAGER_DX, 0, 0]}>
       <Workstation id="manager" x={d.x} z={d.z} rot={DESK_ROT.manager} />
       <Prop name="Rug_05" position={[d.x, 0.005, d.z - 0.5]} />
       <Prop name="Certificate_01" position={[-9.83, 1.7, -12.4]} rot={Math.PI / 2} />
@@ -470,62 +428,21 @@ function ManagerOffice() {
   );
 }
 
-function Studio() {
+/**
+ * Pantry (bekas server + game room, 2026-11-29): dapur lama diputar ke dinding utara (PANTRY_XFORM) di sisi barat,
+ * sisi timur tetap santai (sofa, TV, biliar).
+ */
+function Pantry() {
   return (
     <group>
-      <Prop name="GreenScreen_01" position={[1.25, 0, -14.3]} />
-      <Prop name="Chair_07" position={[0.6, 0, -12.6]} rot={0.15} />
-      <Prop name="Chair_07" position={[1.9, 0, -12.6]} rot={-0.15} />
-      <Prop name="Camera_Tripod_01" position={[0.5, 0, -9.6]} rot={Math.PI - 0.1} />
-      <Prop name="Camera_Tripod_02" position={[2.3, 0, -9.9]} rot={Math.PI + 0.25} />
-      <Prop name="Microphone_01" position={[1.25, 0, -11.5]} rot={Math.PI} />
-      {/* lampu studio softbox mengapit set (dulu sekat lipat) */}
-      <Prop name="Softbox_01" position={[-0.4, 0, -11.6]} rot={Math.PI - 0.6} />
-      <Prop name="Softbox_01" position={[2.9, 0, -11.6]} rot={Math.PI + 0.6} />
-      <Prop name="Desk_04" position={[-0.9, 0, -6.7]} rot={Math.PI} />
-      <Prop name="Computer_Monitor_Double_01" position={[-0.9, 0.75, -6.55]} rot={Math.PI} screen="Sceen_03" />
-      <Prop name="Computer_Keyboard_01" position={[-0.9, 0.75, -6.95]} rot={Math.PI} />
-      <Prop name="Chair_05" position={[-0.9, 0, -7.55]} />
-      <Prop name="Headphones_01" position={[-0.3, 0.75, -6.75]} rot={Math.PI + 0.4} />
-      <Prop name="Rug_05" position={[1.25, 0.005, -11.4]} palette="02" />
-      <Prop name="Table_Drafting_01" position={[3.7, 0, -6.4]} rot={Math.PI} />
-      <Prop name="Poster_02" position={[-2.33, 2.0, -9.5]} rot={Math.PI / 2} />
-    </group>
-  );
-}
-
-function ServerRoom() {
-  return (
-    <group>
-      {[5.9, 6.9, 7.9, 8.9].map((x, i) => <Prop key={`a${x}`} name={i === 3 ? 'Server_Cabinet_02' : i % 2 ? 'Server_Cabinet_02_Full' : 'Server_Cabinet_01_Full'} position={[x, 0, -12.5]} />)}
-      {[5.9, 6.9, 7.9, 8.9].map((x, i) => <Prop key={`b${x}`} name={i === 1 ? 'Server_Cabinet_01' : i % 2 ? 'Server_Cabinet_01_Full' : 'Server_Cabinet_03_Full'} position={[x, 0, -9.5]} rot={Math.PI} />)}
-      <Prop name="CardboardBox_Stack_01" position={[9.2, 0, -14.3]} />
-      <Prop name="Pallet_01" position={[6.0, 0, -14.3]} />
-      <Prop name="CardboardBox_02" position={[6.0, 0.23, -14.3]} rot={0.3} />
-      <Prop name="Cabinets_01" position={[9.6, 0, -6.2]} rot={-Math.PI / 2} />
-      <Prop name="Cord_Pile_01" position={[7.5, 0, -11.0]} rot={1.3} />
-    </group>
-  );
-}
-
-function GameRoom() {
-  // area santai: pingpong, arcade, jukebox, beanbag & konsol dihapus (2026-11-28); vending & sofa tetap
-  return (
-    <group>
+      <group position={PANTRY_XFORM.pos} rotation-y={PANTRY_XFORM.rot}><Kitchen /></group>
       <Prop name="Couch_06" position={[17.6, 0, -14.2]} />
       <Prop name="Lobby_Rug_01" position={[17.1, 0.005, -12.9]} scale={[0.85, 1, 0.75]} />
-      <Prop name="B:FeatureWall_Wood_01" position={[12.5, 0, -14.845]} />
       <Prop name="Rug_04" position={[15.6, 0.005, -13.0]} rot={Math.PI / 2} palette="02" />
-      <Prop name="VendingMachine_01" position={[19.4, 0, -11.3]} rot={-Math.PI / 2} />
-      {/* biliar realistis (model Blender, 2026-11-29) mengisi tengah ruang */}
       <Prop name="Billiard_Table_01" position={[BILLIARD.x, 0, BILLIARD.z]} />
       <Prop name="Billiard_Lamp_01" position={[BILLIARD.x, WALL_H, BILLIARD.z]} />
       <Prop name="Billiard_CueRack_01" position={[19.845, 0, -7.8]} rot={-Math.PI / 2} />
-      <Prop name="Table_Round_02" position={[11.7, 0, -6.7]} />
-      <Prop name="Chair_04" position={[11.7, 0, -7.6]} />
-      <Prop name="Chair_04" position={[12.6, 0, -6.6]} rot={-Math.PI / 2} />
-      <Prop name="Snack_04" position={[11.3, 0.75, -6.4]} rot={0.6} />
-      <Prop name="Cup_Paper_01" position={[12.1, 0.75, -6.95]} />
+      <Prop name="Sign_Kitchen_01" position={[8.75, 2.6, -4.84]} />
     </group>
   );
 }
@@ -628,8 +545,6 @@ function Kitchen() {
       ))}
       <Prop name="VendingMachine_01" position={[-11.0, 0, -1.8]} />
       <Prop name="WaterCooler_01" position={[-12.6, 0, -1.9]} />
-      <Prop name="Sign_Kitchen_01" position={[-15.0, 2.75, -2.32]} />
-      <Prop name="Clock_01" position={[-11.25, 2.4, -2.32]} />
       <Prop name="Bin_02" position={[-17.8, 0, -2.1]} />
     </group>
   );
@@ -739,10 +654,8 @@ const WALL_DECOR: [string, number, number, number, number][] = [
   ['Poster_Stocks_01', 19.84, 2.0, 11.25, -Math.PI / 2],
   // kitchen
   ['WallDressing_04', -16.25, 1.0, 4.98, Math.PI], ['Poster_04', -13.75, 1.95, 4.98, Math.PI],
-  // studio and game room
-  ['WallDressing_04', 4.98, 1.15, -6.3, -Math.PI / 2], ['Poster_03', 10.16, 2.0, -8.5, Math.PI / 2], ['WallDressing_02', 10.16, 1.1, -6.6, Math.PI / 2],
-  // manager office: a picture over the couch
-  ['Poster_03', -2.6, 1.95, -7.0, -Math.PI / 2],
+  // manager office: a picture over the couch (east wall, x = 5)
+  ['WallDressing_04', 4.98, 1.15, -9.0, -Math.PI / 2],
   // the corridor's east end
   ['Poster_01', 21.25, 1.9, -2.66, Math.PI], ['WallDressing_02', 28.75, 1.0, -2.66, Math.PI],
 ];
@@ -769,12 +682,9 @@ export function Office() {
         <Walls />
         <MeetingRoom />
         <ManagerOffice />
-        <Studio />
-        <ServerRoom />
-        <GameRoom />
+        <Pantry />
         <SecurityRoom />
         <Corridor />
-        <Kitchen />
         <Reception />
         <Lounge />
         <Workspace />

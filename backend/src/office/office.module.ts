@@ -35,6 +35,8 @@ import { CatalogService } from './catalog/catalog.service';
 import { BrainController } from './brain/brain.controller';
 import { ClaudeCodeController } from './claude-code/claude-code.controller';
 import { ClaudeCodeService } from './claude-code/claude-code.service';
+import { MeetingBoardController } from './meeting-board/meeting-board.controller';
+import { MeetingBoardService } from './meeting-board/meeting-board.service';
 
 /** Domain virtual office: AI provider, AI engine, employee, task, diskusi, jadwal, presence, realtime SSE, sandbox, approvals, webhook integrations, voice engine. */
 @Global()
@@ -56,6 +58,7 @@ import { ClaudeCodeService } from './claude-code/claude-code.service';
     AdminCatalogController,
     BrainController,
     ClaudeCodeController,
+    MeetingBoardController,
   ],
   providers: [
     OfficeEventsService,
@@ -76,6 +79,7 @@ import { ClaudeCodeService } from './claude-code/claude-code.service';
     WebhookNotificationService,
     VoiceService,
     CatalogService,
+    MeetingBoardService,
   ],
   exports: [
     OfficeEventsService,

@@ -24,14 +24,16 @@ import { skyFor } from './weather';
 import { Rain } from './Rain';
 import { sfx } from './sfx';
 import { RoomHover } from './RoomHover';
+import { MeetingBoards } from './MeetingBoards';
 
 /** Warm room lights, like ceiling lamps: [x, z, intensity, distance]. */
 // Few, wide lights: every point light costs something on every pixel.
 const ROOM_LIGHTS: [number, number, number, number][] = [
-  [-15, -10, 22, 12], [-6.2, -10, 18, 10], [2.5, -10, 22, 13], [15, -10, 20, 12],
-  [-15, 1.2, 15, 11], [-15, 10, 20, 11], [-4, 5, 28, 15],
+  [-15.5, -10, 20, 11], [-7.5, -10, 20, 11], // ruang meeting besar
+  [1.25, -10, 20, 11], // kantor manajer (bekas studio)
+  [8.5, -10, 18, 10], [15.5, -10, 20, 11], // pantry: sisi dapur & sisi santai
+  [-15, 1.2, 15, 11], [-15, 10, 20, 11], [-4, 5, 28, 15], // lobi belakang, lobi, lounge
   [7.5, 6, 26, 14], [15, 6, 26, 14], [0, 12.5, 9, 6],
-  [7.5, -11, 9, 7], // ruang server (dulu gelap total)
   [25, -10, 22, 12], // Cyber Security (dulu tanpa lampu ruang → gelap)
   [-8, -3.75, 12, 9], [12, -3.75, 12, 9], // koridor
 ];
@@ -172,6 +174,7 @@ export function OfficeScene() {
       <Suspense fallback={null}><Environment files="/assets/hdri/lebombo_1k.hdr" environmentIntensity={inside ? (day ? 0.38 : 0.28) : sky.env} /></Suspense>
 
       <Office />
+      <MeetingBoards />
       <Suspense fallback={null}>
         <Agents />
         <Npcs />

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { boardEditing } from './store/meetingBoard';
 import { PerfBadge } from './ui/PerfBadge';
 import { AnimatePresence } from './ui/motion';
 import { OfficeScene } from './scene/OfficeScene';
@@ -14,6 +15,11 @@ import { HqScene } from './hq/HqScene';
 import { HqHud } from './hq/HqHud';
 import { HireModal } from './ui/HireModal';
 import { ReceptionModal } from './ui/ReceptionModal';
+import { NotesEditor } from './ui/meeting/NotesEditor';
+import { SummonPanel } from './ui/meeting/SummonPanel';
+
+/** Excalidraw besar → dimuat hanya saat whiteboard dibuka. */
+const BoardEditor = lazy(() => import('./ui/meeting/BoardEditor'));
 import { Icon } from './ui/common';
 
 /** Saat UI disembunyikan: satu tombol kecil samar untuk menampilkan lagi. */
@@ -48,7 +54,7 @@ export default function App() {
   useEffect(() => {
     if (mode !== 'overview') return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || boardEditing()) return;
       const s = useOffice.getState();
       if (s.chatWith) s.openChat(null);
       else if (s.modal) s.openModal(null);
@@ -69,7 +75,7 @@ export default function App() {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const el = document.activeElement as HTMLElement | null;
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      if (boardEditing() || (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable))) return;
       if (e.key.toLowerCase() === 'h' && !e.metaKey && !e.ctrlKey) useOffice.getState().toggleUi();
     };
     window.addEventListener('keydown', on);
@@ -124,6 +130,7 @@ export default function App() {
       {uiHidden && <ShowUi />}
 
       {mode === 'life' && <LifeHud />}
+      {mode === 'life' && !uiHidden && <SummonPanel />}
       <PerfBadge />
 
       <div className="pointer-events-none fixed bottom-20 left-1/2 z-30 -translate-x-1/2">
@@ -137,7 +144,9 @@ export default function App() {
         {modal === 'manager' && <ManagerModal key="mg" />}
         {modal === 'hire' && <HireModal key="hire" />}
         {modal === 'reception' && <ReceptionModal key="reception" />}
+        {modal === 'meetingNotes' && <NotesEditor key="notes" />}
       </AnimatePresence>
+      {modal === 'meetingBoard' && <Suspense fallback={null}><BoardEditor /></Suspense>}
       </>}
     </div>
   );

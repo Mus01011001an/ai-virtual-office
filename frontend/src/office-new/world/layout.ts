@@ -39,15 +39,15 @@ export type WallStyle = 'blank' | 'trim' | 'baseboard' | 'brick';
  */
 export interface Room { id: string; name: string; minX: number; maxX: number; minZ: number; maxZ: number; floor: string; palette: Pal; walls: Pal; style: WallStyle; }
 export const ROOMS: Room[] = [
-  { id: 'meeting', name: 'Meeting room', minX: -20, maxX: -10, minZ: -15, maxZ: -5, floor: 'B:Floor_Wood_01', palette: '03', walls: '01', style: 'trim' },
-  { id: 'manager', name: 'Manager office', minX: -10, maxX: -2.5, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '02', walls: '03', style: 'trim' },
-  { id: 'studio', name: 'Studio', minX: -2.5, maxX: 5, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '04', walls: '04', style: 'blank' },
-  { id: 'server', name: 'Server room', minX: 5, maxX: 10, minZ: -15, maxZ: -5, floor: 'B:Floor_Panel_01', palette: '02', walls: '02', style: 'blank' },
-  { id: 'game', name: 'Game room', minX: 10, maxX: 20, minZ: -15, maxZ: -5, floor: 'B:Floor_Wood_01', palette: '01', walls: '01', style: 'brick' },
+  // Tata ruang ramping (2026-11-29, disetujui pemilik): studio, server & game room dihapus; meeting = gabungan meeting +
+  // kantor manajer lama (17,5 × 10 m); manajer pindah ke bekas studio; dapur pindah ke pantry (bekas server + game room);
+  // dapur lama jadi bagian lobi.
+  { id: 'meeting', name: 'Meeting room', minX: -20, maxX: -2.5, minZ: -15, maxZ: -5, floor: 'B:Floor_Wood_01', palette: '03', walls: '01', style: 'trim' },
+  { id: 'manager', name: 'Manager office', minX: -2.5, maxX: 5, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '02', walls: '03', style: 'trim' },
+  { id: 'pantry', name: 'Pantry', minX: 5, maxX: 20, minZ: -15, maxZ: -5, floor: 'B:Floor_Wood_01', palette: '01', walls: '01', style: 'brick' },
   { id: 'security', name: 'Cyber Security', minX: 20, maxX: 30, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '04', walls: '04', style: 'blank' },
   { id: 'corridor', name: 'Corridor', minX: -20, maxX: 30, minZ: -5, maxZ: -2.5, floor: 'B:Floor_Wood_01', palette: '04', walls: '03', style: 'baseboard' },
-  { id: 'kitchen', name: 'Kitchen', minX: -20, maxX: -10, minZ: -2.5, maxZ: 5, floor: 'B:Floor_Tiles_01', palette: '02', walls: '01', style: 'trim' },
-  { id: 'reception', name: 'Reception', minX: -20, maxX: -10, minZ: 5, maxZ: 15, floor: 'B:Floor_Stone_01', palette: '03', walls: '02', style: 'trim' },
+  { id: 'reception', name: 'Reception', minX: -20, maxX: -10, minZ: -2.5, maxZ: 15, floor: 'B:Floor_Stone_01', palette: '03', walls: '02', style: 'trim' },
   { id: 'wc-women', name: 'Restroom', minX: -2.5, maxX: 0, minZ: 10, maxZ: 15, floor: 'B:Floor_Tiles_01', palette: '01', walls: '02', style: 'blank' },
   { id: 'wc-men', name: 'Restroom', minX: 0, maxX: 2.5, minZ: 10, maxZ: 15, floor: 'B:Floor_Tiles_01', palette: '01', walls: '02', style: 'blank' },
   { id: 'lounge', name: 'Lounge', minX: -10, maxX: 2.5, minZ: -2.5, maxZ: 15, floor: 'B:Floor_Wood_01', palette: '01', walls: '01', style: 'baseboard' },
@@ -69,25 +69,25 @@ export interface WallRun { a: [number, number]; b: [number, number]; pieces: Pie
 const repeat = (k: PieceKind, n: number): PieceKind[] => Array(n).fill(k);
 export const WALL_RUNS: WallRun[] = [
   // outer walls
-  { a: [-20, -15], b: [30, -15], face: '+z', pieces: ['window', 'solid', 'solid', 'window', 'window2x', 'covered', 'solid', 'window', 'window', 'window', 'window2x', 'covered', 'window', 'solid', 'window', 'window', ...repeat('solid', 4)] },
+  { a: [-20, -15], b: [30, -15], face: '+z', pieces: ['window', 'solid', 'solid', 'window', 'window2x', 'covered', 'solid', 'window', 'window', 'window', 'solid', 'solid', 'solid', 'solid', 'window', 'window', ...repeat('solid', 4)] },
   { a: [-20, -15], b: [-20, 15], face: '+x', pieces: ['window2x', 'covered', 'window2x', 'covered', 'elevator', 'window', 'solid', 'window', 'glassdoor', 'solid', 'window', 'window'] },
   // the old east wall: the game room's side of the Cyber Security wall, then open where the corridor runs on into the wing
   { a: [20, -15], b: [20, 15], face: '-x', pieces: ['solid', 'solid', 'solid', 'solid', 'open', 'window', 'window', 'solid', 'window2x', 'covered', 'solid', 'window'] },
   { a: [-20, 15], b: [20, 15], face: '-z', pieces: ['window', 'glassLargeDoor', 'covered', 'window', 'window', 'window', 'window', 'solid', 'solid', 'window2x', 'covered', 'window', 'window2x', 'covered', 'window', 'window'] },
   // back rooms ↔ corridor (z = -5)
-  { a: [-20, -5], b: [-10, -5], face: '-z', pieces: ['glassLarge', 'covered', 'glassLargeDoor', 'covered'] },
-  // the manager's glass front faces the corridor so its door sits at the west end, clear of her meeting table
-  { a: [-10, -5], b: [-2.5, -5], face: '+z', pieces: ['glassdoor', 'glass', 'glass'] },
-  { a: [-2.5, -5], b: [20, -5], face: '-z', pieces: ['doorLarge', 'covered', 'solid', 'door', 'solid', 'solid', 'doorLarge', 'covered', 'solid'] },
+  // ruang meeting: depan kaca, pintu ganda di tengah
+  { a: [-20, -5], b: [-2.5, -5], face: '-z', pieces: ['glass', 'glassLarge', 'covered', 'glassLargeDoor', 'covered', 'glass', 'glass'] },
+  // manajer: depan kaca, pintu di ujung barat
+  { a: [-2.5, -5], b: [5, -5], face: '+z', pieces: ['glassdoor', 'glass', 'glass'] },
+  // pantry: pintu di sisi dapur + pintu ganda di sisi ruang santai
+  { a: [5, -5], b: [20, -5], face: '-z', pieces: ['solid', 'door', 'solid', 'doorLarge', 'covered', 'solid'] },
   // corridor ↔ front zones (z = -2.5)
   { a: [-20, -2.5], b: [20, -2.5], face: '+z', pieces: ['solid', 'doorLarge', 'covered', 'solid', ...repeat('open', 5), 'solid', 'door', 'solid', 'whiteboard', 'whiteboard', 'solid', 'door'] },
   // back-room dividers
-  { a: [-10, -15], b: [-10, -5], face: '+x', pieces: repeat('solid', 4) },
   { a: [-2.5, -15], b: [-2.5, -5], face: '+x', pieces: repeat('solid', 4) },
   { a: [5, -15], b: [5, -5], face: '+x', pieces: repeat('solid', 4) },
-  { a: [10, -15], b: [10, -5], face: '+x', pieces: repeat('solid', 4) },
-  // kitchen ↔ reception (z = 5)
-  { a: [-20, 5], b: [-10, 5], face: '+z', pieces: ['solid', 'solid', 'solid', 'door'] },
+  // dinding logo lobi (z = 5): tetap berdiri, ujung timurnya terbuka ke bagian lobi di belakangnya (bekas dapur)
+  { a: [-20, 5], b: [-10, 5], face: '+z', pieces: ['solid', 'solid', 'solid', 'open'] },
   // kitchen / reception ↔ lounge (x = -10)
   { a: [-10, -2.5], b: [-10, 15], face: '+x', pieces: ['solid', 'door', 'solid', 'glassLarge', 'covered', 'doorLarge', 'covered'] },
   // lounge ↔ workspace (x = 2.5), glass so you can see the team; solid behind the restrooms
@@ -168,7 +168,7 @@ export const DESKS: Record<AgentId, { x: number; z: number }> = {
   developer: { x: 10.5, z: 6.2 },
   designer: { x: 8.5, z: 10.8 },
   qa: { x: 10.5, z: 10.8 },
-  manager: { x: -6.25, z: -11.2 },
+  manager: { x: 1.25, z: -11.2 },
 };
 const isAgentDesk = (x: number, z: number) => Object.values(DESKS).some((d) => d.x === x && d.z === z);
 export const CUBICLE_DESKS = CUBE_Z.flatMap((z) => CUBE_X.map((x) => ({ x, z })));
@@ -176,39 +176,63 @@ export const CUBICLE_DESKS = CUBE_Z.flatMap((z) => CUBE_X.map((x) => ({ x, z }))
 export const STAFF_DESKS = CUBICLE_DESKS.filter((d) => !isAgentDesk(d.x, d.z));
 /** The manager's desk is turned round so she faces her door; everyone else sits on the +z side facing -z. */
 export const DESK_ROT: Partial<Record<AgentId, number>> = { manager: Math.PI };
+/** Kantor manajer digeser utuh dari x −10..−2,5 ke −2,5..5 (isi lama digambar dalam grup bergeser sejauh ini). */
+export const MANAGER_DX = 7.5;
 export const deskSeat = (id: AgentId): Spot => (DESK_ROT[id]
   ? { x: DESKS[id].x, z: DESKS[id].z - 0.82, rot: 0 }
   : { x: DESKS[id].x, z: DESKS[id].z + 0.82, rot: Math.PI });
 
 // ------------------------------------------------------------------ meeting room
-export const MEETING_TABLE = { x: -15, z: -10.3, w: 4.06, d: 2.22 };
-/** Seats 0–4 are the agents' (0 = head of the table), the rest are free for the player. */
+/** Ruang meeting besar (x −20..−2,5): meja panjang 7,2 × 1,7 m (sumbu x), 12 kursi. Lantai bersih, tanpa barang berdiri. */
+export const MEETING_TABLE = { x: -11.25, z: -10, w: 7.2, d: 1.7 };
+const MSIDE = [-14.25, -12.75, -11.25, -9.75, -8.25];
+/** 12 kursi. 0–4 kursi agen (0 = ujung barat), sisanya bebas untuk pemain / agen yang dipanggil. */
 export const MEETING_SEATS: Spot[] = [
-  { x: -17.5, z: -10.3, rot: Math.PI / 2 },
-  { x: -16.25, z: -11.9, rot: 0 },
-  { x: -15, z: -11.9, rot: 0 },
-  { x: -16.25, z: -8.7, rot: Math.PI },
-  { x: -15, z: -8.7, rot: Math.PI },
+  { x: -15.6, z: -10, rot: Math.PI / 2 },
+  { x: MSIDE[0], z: -11.25, rot: 0 }, { x: MSIDE[1], z: -11.25, rot: 0 },
+  { x: MSIDE[0], z: -8.75, rot: Math.PI }, { x: MSIDE[1], z: -8.75, rot: Math.PI },
+  { x: MSIDE[2], z: -11.25, rot: 0 }, { x: MSIDE[2], z: -8.75, rot: Math.PI },
+  { x: MSIDE[3], z: -11.25, rot: 0 }, { x: MSIDE[3], z: -8.75, rot: Math.PI },
+  { x: MSIDE[4], z: -11.25, rot: 0 }, { x: MSIDE[4], z: -8.75, rot: Math.PI },
+  { x: -6.9, z: -10, rot: -Math.PI / 2 },
 ];
-export const GUEST_SEATS: Spot[] = [
-  { x: -13.75, z: -11.9, rot: 0 },
-  { x: -13.75, z: -8.7, rot: Math.PI },
+/** Dulu kursi tamu terpisah; kini semua ada di MEETING_SEATS. */
+export const GUEST_SEATS: Spot[] = [];
+/** Tempat berdiri bila kursi penuh: di sisi meja, menghadap meja. */
+export const MEETING_STAND: Spot[] = [
+  { x: -15.6, z: -12.4, rot: 0.8 }, { x: -6.9, z: -12.4, rot: -0.8 }, { x: -15.6, z: -7.6, rot: 2.4 }, { x: -6.9, z: -7.6, rot: -2.4 },
+  { x: -11.25, z: -12.7, rot: 0 }, { x: -11.25, z: -7.3, rot: Math.PI },
 ];
-export const MEETING_SCREEN = { x: -15, y: 1.75, z: -14.82 };
+/** Whiteboard dinding utara (bisa dicoret, Excalidraw) dan TV dinding timur (agenda & catatan). Posisi = muka dinding. */
+export const MEETING_BOARD = { x: -15, y: 1.55, z: -14.84, w: 3.6, h: 1.6 };
+export const MEETING_TV = { x: -2.66, y: 1.65, z: -10, w: 2.6, h: 1.46 };
+/** Layar lama (kickoff) kini TV dinding timur. */
+export const MEETING_SCREEN = { x: MEETING_TV.x, y: MEETING_TV.y, z: MEETING_TV.z };
 
 // ------------------------------------------------------------------ whiteboard (corridor wall, facing the workspace)
 export const WHITEBOARD = { x: 12.5, z: -2.38, w: 3.6, h: 2.0 };
 export const WHITEBOARD_SPOT: Spot = { x: 12.5, z: -1.1, rot: Math.PI };
 
-// ------------------------------------------------------------------ kitchen
-export const COFFEE_BAR = { x: -19.45, z: 1.0, w: 1.05, d: 4.2 }; // counter run along the left wall, fronts face +x
+// ------------------------------------------------------------------ pantry (dapur lama, diputar ke bekas server + game room)
+/**
+ * Isi dapur lama digambar dalam koordinat lamanya (dinding x = −20) lalu diputar −90° dan digeser ke pantry:
+ * lama (x, z) → baru (10 − z, x + 5). Dinding x = −20 jadi dinding utara z = −15; z −2,5..5 jadi x 12,5..5.
+ */
+export const PANTRY_XFORM = { pos: [10, 0, 5] as [number, number, number], rot: -Math.PI / 2 };
+export const toPantry = (x: number, z: number) => ({ x: 10 - z, z: x + 5 });
+/** Koordinat lama (lokal dapur) — dipakai di dalam grup PANTRY_XFORM. */
+export const COFFEE_BAR = { x: -19.45, z: 1.0, w: 1.05, d: 4.2 }; // counter run along the old left wall, fronts face +x
 export const KITCHEN_ISLAND = { x: -15.2, z: 1.2, w: 2.06, d: 2.0 };
-export const COFFEE_SPOTS: Spot[] = [
+const OLD_COFFEE_SPOTS: Spot[] = [
   { x: -18.3, z: -0.2, rot: -Math.PI / 2 },
   { x: -18.3, z: 2.0, rot: -Math.PI / 2 },
   { x: -13.6, z: 3.4, rot: -2.3 },
   { x: -16.8, z: 3.5, rot: 2.6 },
 ];
+/** Tempat agen ngopi (dunia): di pantry. */
+export const COFFEE_SPOTS: Spot[] = OLD_COFFEE_SPOTS.map((s) => ({ ...toPantry(s.x, s.z), rot: s.rot - Math.PI / 2 }));
+/** Kotak tabrak (dunia) dari kotak lama dapur: w ↔ d bertukar karena diputar 90°. */
+const pantryBox = (x: number, z: number, w: number, d: number) => { const p = toPantry(x, z); return box(p.x, p.z, d, w); };
 
 // ------------------------------------------------------------------ lounge
 export const POOL_TABLES = [{ x: -5.6, z: 1.8 }, { x: -1.6, z: 7.2 }];
@@ -225,9 +249,9 @@ export const RECEPTION = { x: -15.0, z: 7.7 };
 /** Sofa ruang tunggu, membelakangi dinding barat. */
 export const LOBBY_SOFA = { x: -19.33, z: 10.6 };
 
-// ------------------------------------------------------------------ game room
+// ------------------------------------------------------------------ pantry, sisi santai (bekas game room)
 export const TABLE_TENNIS = { x: 15, z: -9.2 };
-/** Meja biliar 2.4 × 1.36 m (panjang sepanjang x) di tengah game room. */
+/** Meja biliar 2.4 × 1.36 m (panjang sepanjang x) di sisi santai pantry. */
 export const BILLIARD = { x: 16.0, z: -8.2 };
 
 // ------------------------------------------------------------------ cyber security (east wing)
@@ -253,15 +277,12 @@ export const PLANTS: [number, number, string][] = [
 export const FLOOR_DECOR: [string, number, number, number, number, number][] = [
   ['Shelf_06', -19.62, -8.0, Math.PI / 2, 0.45, 1.45], // meeting room sideboard under the windows
   ['Plant_02', -19.3, -5.7, 0.4, 0.6, 0.6],
-  ['Shelf_07', -6.25, -14.6, 0, 3.1, 0.5], // manager's bookcase
-  ['Plant_01', -9.45, -14.4, 0.8, 0.7, 0.7],
-  ['Shelf_01', -2.07, -12.0, Math.PI / 2, 0.5, 1.25], // studio
+  ['Shelf_07', 1.25, -14.6, 0, 3.1, 0.5], // manager's bookcase
+  ['Plant_01', -1.95, -14.4, 0.8, 0.7, 0.7],
   ['Plant_02', 4.4, -14.4, 1.1, 0.6, 0.6],
-  ['Shelf_04', 10.52, -11.5, Math.PI / 2, 0.7, 1.15], // game room trophies
-  ['Plant_02', 10.7, -5.7, 2.0, 0.6, 0.6],
   ['Plant_02', -19.5, -4.5, 0.3, 0.6, 0.6], // corridor ends
   ['Plant_02', 19.5, -4.5, 2.4, 0.6, 0.6],
-  ['Plant_10', -18.4, 4.55, 0.5, 0.5, 0.5], // kitchen
+  ['Plant_10', 5.45, -13.4, 0.5, 0.5, 0.5], // pantry (dulu dapur)
   ['Shelf_02', -9.57, -0.55, Math.PI / 2, 0.5, 2.2], // lounge library wall
   ['Plant_13', -9.3, 14.3, 0.6, 0.8, 0.8],
   ['Plant_12', -3.3, 14.35, 1.7, 0.8, 0.8],
@@ -270,31 +291,24 @@ export const FLOOR_DECOR: [string, number, number, number, number, number][] = [
   ['Plant_05', 16.3, 1.4, 0.9, 0.7, 0.7],
   ['Plant_04', 16.3, 6.0, 2.2, 0.7, 0.7],
   ['Plant_02', 16.3, 10.6, 0.7, 0.7, 0.7],
-  // meeting room side table, manager's small meeting table and vintage cabinet
-  ['Table_02', -11.2, -9.6, 0, 1.35, 1.3],
-  ['Table_Conference_03', -6.6, -7.6, Math.PI / 2, 2.9, 4.1],
-  ['Cabinets_02', -9.4, -11.5, Math.PI / 2, 0.9, 0.7],
-  // studio second desk
-  ['Desk_02', 3.3, -8.0, 0, 2.0, 2.0],
-  // server room: supply rack, small rack, power, cart, utility sink
-  ['Shelf_03', 9.7, -11.0, -Math.PI / 2, 0.5, 1.2],
-  ['Server_Cabinet_03', 5.55, -11.0, Math.PI / 2, 0.8, 0.6],
-  ['Powerbox_01', 9.45, -7.6, -Math.PI / 2, 0.8, 1.0],
-  ['PowerBox_02', 5.35, -7.0, Math.PI / 2, 0.3, 0.4],
-  ['AirVent_02', 7.5, -14.55, 0, 1.25, 0.55],
-  ['Cart_02', 8.8, -6.6, Math.PI / 2, 1.1, 0.7],
-  ['Sink_01', 9.5, -5.6, -Math.PI / 2, 0.8, 0.8],
-  // game room: retro gaming table, TV on wheels, mini fridge
-  ['Table_01', 10.85, -13.6, Math.PI / 2, 1.35, 2.15],
+  // manager's small meeting table and vintage cabinet (kantor manajer pindah +7,5 m ke bekas studio)
+  ['Table_Conference_03', 0.9, -7.6, Math.PI / 2, 2.9, 4.1],
+  ['Cabinets_02', -1.9, -11.5, Math.PI / 2, 0.9, 0.7],
+  // pantry, sisi santai (bekas game room): TV beroda, kursi kulit + meja kopi di depan sofa, dua rak buku di dinding utara
   ['Rolling_TV_01', 16.8, -11.6, Math.PI, 1.3, 0.9],
-  ['MiniFridge_01', 19.45, -12.6, -Math.PI / 2, 0.8, 0.8],
-  // ruang game → ruang nonton (2026-11-29): kursi kulit + meja kopi di depan sofa & TV, dua rak buku di dinding utara
   ['Lobby_Armchair_01', 15.45, -13.15, 0.7, 0.85, 0.85],
   ['Lobby_CoffeeTable_01', 17.6, -12.85, 0, 0.95, 0.95],
-  ['Shelf_01', 12.45, -14.62, 0, 1.1, 0.45],
   ['Shelf_01', 13.6, -14.62, 0, 1.1, 0.45],
-  // kitchen second fridge
-  ['Fridge_02', -19.4, -1.9, Math.PI / 2, 0.85, 0.95],
+  ['Shelf_01', 14.75, -14.62, 0, 1.1, 0.45],
+  // pantry: kulkas kedua (dulu dapur, kini dinding utara)
+  ['Fridge_02', 11.9, -14.4, 0, 0.95, 0.85],
+  // lobi belakang (bekas dapur): ruang tunggu di sisi barat, jalur pintu koridor → bukaan lobi tetap lega
+  ['Couch_03', -19.3, 1.2, Math.PI / 2, 0.85, 2.3],
+  ['Lobby_CoffeeTable_01', -18.1, 1.2, 0, 0.95, 0.95],
+  ['Lobby_Armchair_01', -17.0, 0.3, -Math.PI / 2 - 0.4, 0.85, 0.85],
+  ['Lobby_Armchair_01', -17.0, 2.1, -Math.PI / 2 + 0.4, 0.85, 0.85],
+  ['Plant_13', -19.3, -1.9, 0.4, 0.8, 0.8],
+  ['Plant_12', -19.3, 4.3, 1.4, 0.8, 0.8],
   // reception (lobi rapi): patung, ruang tunggu (2 kursi kulit, meja kopi batu, meja samping), lidah mertua mengapit dinding logo
   ['Sculpture_Base_01', -12.4, 14.1, 0, 1.2, 1.2], // lobby corner by the window, clear of the lounge door (x -10, z 11.6–13.4)
   ['Lobby_Armchair_01', -16.75, 9.85, -Math.PI / 2 + 0.35, 0.85, 0.85],
@@ -352,23 +366,19 @@ export const OBSTACLES: Box[] = [
   ...SOC_DESKS.map((d) => box(d.x, d.z, DESK_SIZE.w, DESK_SIZE.d)),
   box(DESKS.manager.x, DESKS.manager.z, 2.18, 0.95),
   box(MEETING_TABLE.x, MEETING_TABLE.z, MEETING_TABLE.w, MEETING_TABLE.d),
-  box(COFFEE_BAR.x, COFFEE_BAR.z, COFFEE_BAR.w, COFFEE_BAR.d),
-  box(KITCHEN_ISLAND.x, KITCHEN_ISLAND.z, KITCHEN_ISLAND.w, KITCHEN_ISLAND.d),
-  box(-19.4, 3.9, 0.8, 1.3), // fridge
-  box(-11.0, -1.8, 1.25, 0.85), // vending machine
-  box(-12.6, -1.9, 0.6, 0.5), // water cooler
+  // pantry (isi dapur lama diputar): konter, island, kulkas, vending, dispenser
+  pantryBox(COFFEE_BAR.x, COFFEE_BAR.z, COFFEE_BAR.w, COFFEE_BAR.d),
+  pantryBox(KITCHEN_ISLAND.x, KITCHEN_ISLAND.z, KITCHEN_ISLAND.w, KITCHEN_ISLAND.d),
+  pantryBox(-19.4, 3.9, 0.8, 1.3), // fridge
+  pantryBox(-11.0, -1.8, 1.25, 0.85), // vending machine
+  pantryBox(-12.6, -1.9, 0.6, 0.5), // water cooler
   box(SOFA.x, SOFA.z, SOFA.w, SOFA.d),
   box(LOUNGE_TABLE.x, LOUNGE_TABLE.z, LOUNGE_TABLE.w, LOUNGE_TABLE.d),
   box(RECEPTION.x, RECEPTION.z, 3.72, 1.07), // konter stadion; resepsionis duduk di belakangnya
   box(LOBBY_SOFA.x, LOBBY_SOFA.z, 0.95, 2.3),
-  box(19.4, -11.3, 0.85, 1.25), // vending machine
-  box(11.9, -6.9, 1.9, 1.9), // snack table
   box(BILLIARD.x, BILLIARD.z, 2.4, 1.36), // meja biliar
   box(COMMUNAL.x, COMMUNAL.z, 2.8, 1.0), // meja komunal lounge
-  box(-3.6, -7.0, 0.92, 1.94), // manager couch
-  box(1.25, -13.4, 3.6, 2.0), // green screen
-  box(7.5, -12.5, 4.2, 1.0), // server racks
-  box(7.5, -9.5, 4.2, 1.0),
+  box(-3.6 + MANAGER_DX, -7.0, 0.92, 1.94), // manager couch
   box(-8.4, 9.0, 2.2, 2.2), // lounge corner seating
   // restrooms: stalls, vanities, urinals
   box(-1.245, 14.075, 2.15, 1.55), box(1.305, 14.075, 2.15, 1.55),
@@ -388,7 +398,7 @@ export function visitSpot(of: AgentId): Spot {
 /** Extra places the player can sit. */
 export const SOFA_SEATS: Spot[] = [{ x: -5.6, z: 13.25, rot: Math.PI }];
 
-export type InteractableKind = 'computer' | 'whiteboard' | 'meeting' | 'manager' | 'desk' | 'seat' | 'reception';
+export type InteractableKind = 'computer' | 'whiteboard' | 'meeting' | 'manager' | 'desk' | 'seat' | 'reception' | 'meetingBoard' | 'meetingNotes';
 export interface Interactable { id: string; kind: InteractableKind; x: number; z: number; label: string; agent?: AgentId; seat?: Spot; }
 
 export const INTERACTABLES: Interactable[] = [
@@ -397,7 +407,10 @@ export const INTERACTABLES: Interactable[] = [
   { id: 'whiteboard', kind: 'whiteboard', x: WHITEBOARD.x, z: WHITEBOARD.z + 0.9, label: 'View project whiteboard' },
   { id: 'meeting', kind: 'meeting', x: MEETING_TABLE.x, z: MEETING_TABLE.z, label: 'Watch the team discussion' },
   { id: 'manager-office', kind: 'manager', x: DESKS.manager.x + 2.2, z: DESKS.manager.z + 1.0, label: 'Open task management' },
-  ...GUEST_SEATS.map((s, i) => ({ id: `guest-seat-${i}`, kind: 'seat' as const, x: s.x, z: s.z, label: 'Sit at the meeting table', seat: s })),
+  // kursi 5–11 meja meeting bebas untuk pemain (0–4 kursi agen)
+  ...MEETING_SEATS.slice(5).map((s, i) => ({ id: `guest-seat-${i}`, kind: 'seat' as const, x: s.x, z: s.z, label: 'Sit at the meeting table', seat: s })),
+  { id: 'meeting-board', kind: 'meetingBoard', x: MEETING_BOARD.x, z: MEETING_BOARD.z + 1.1, label: 'Draw on the whiteboard' },
+  { id: 'meeting-tv', kind: 'meetingNotes', x: MEETING_TV.x - 1.1, z: MEETING_TV.z, label: 'Edit the meeting notes' },
   ...SOFA_SEATS.map((s, i) => ({ id: `sofa-${i}`, kind: 'seat' as const, x: s.x, z: s.z - 0.6, label: 'Sit on the sofa', seat: s })),
   { id: 'soc-seat', kind: 'seat', x: SOC_FREE_SEAT.x, z: SOC_FREE_SEAT.z + 0.6, label: 'Sit at the free security console', seat: SOC_FREE_SEAT },
 ];

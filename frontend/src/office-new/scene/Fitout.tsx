@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { useOffice } from '../store/useOffice';
 import { Prop } from './assets';
 import { insideView } from './inside';
-import { ROOMS, PIECE, MEETING_TABLE, KITCHEN_ISLAND, RECEPTION, POOL_TABLES, FOOSBALL, SOFA, TABLE_TENNIS, roomAt } from '../world/layout';
+import { ROOMS, PIECE, MEETING_TABLE, KITCHEN_ISLAND, RECEPTION, POOL_TABLES, FOOSBALL, SOFA, MANAGER_DX, PANTRY_XFORM, toPantry, roomAt } from '../world/layout';
 import { StaticBatch } from './StaticBatch';
 
 const H = Math.PI / 2, P = Math.PI;
@@ -52,72 +52,19 @@ const KITCHEN: Item[] = [
   ['Blackboard_01', -10.03, 1.7, -0.9, -H], ['Darkboard_01', -10.03, 1.6, 3.4, -H], ['AirVent_Wall_01', -14.0, 2.6, 4.98, P],
 ];
 
+// ruang meeting bersih (2026-11-29): tanpa OHP, proyektor, layar berkaki, stopkontak lantai, camilan
 const MEETING: Item[] = [
-  ['Projector_02', t.x - 0.45, 0.75, t.z + 0.1, P], ['Projector_01_Angled', t.x + 1.75, 0.75, t.z - 0.6, P],
-  ['Laptop_Folding_01', t.x - 0.5, 0.75, t.z + 0.6, P], ['Laptop_Folding_02', t.x + 0.6, 0.75, t.z - 0.6],
-  ['NotePad_02', t.x + 0.85, 0.75, t.z + 0.4], ['Pen_02', t.x + 0.9, 0.76, t.z + 0.4, 0.3, 1, H],
-  ['Pen_04', t.x - 1.0, 0.76, t.z - 0.2, 1.2, 1, H], ['Pen_05', t.x + 0.2, 0.76, t.z + 0.3, 2.1, 1, H],
-  ['Donut_Choc_01', t.x + 1.3, 0.75, t.z + 0.55], ['Donut_Cream_01', t.x + 1.45, 0.75, t.z + 0.72],
-  ['Bottle_01', t.x - 1.6, 0.75, t.z - 0.3], ['Bottle_01', t.x + 0.4, 0.75, t.z - 0.75], ['Socket_Floor_01', t.x, 0.0, t.z + 1.4],
-  ['OHP_01', -11.2, 0.75, -9.6, -H], ['ProjectorScreen_01', -10.03, 1.8, -12.0, -H], ['ProjectorScreen_02_Up', -19.8, 3.0, -10.3, H],
-  ['WallDressing_Clean_01', -10.03, 1.0, -8.0, -H], ['Coffee_Tray_01', -19.62, 0.89, -8.35, H],
+  ['Shelf_Wall_01', -19.83, 1.6, -12.5, H], ['Plant_11', -19.75, 1.62, -12.8, H],
 ];
 
-const MANAGER: Item[] = [
+const MANAGER: Item[] = ([
   ['Chair_02', -7.95, 0, -8.6, H], ['Chair_02', -7.95, 0, -6.6, H], ['Chair_02', -5.25, 0, -8.6, -H], ['Chair_02', -5.25, 0, -6.6, -H],
   ['Folder_Manila_02', -6.4, 0.91, -8.2, 0.3], ['Cup_Saucer_03', -6.9, 0.91, -7.0], ['Cup_02', -6.9, 0.92, -7.0], ['Calculator_02', -6.3, 0.91, -6.6, 0.2],
   ['Typewriter_01', -9.4, 0.76, -11.35, H], ['Phone_Rotary_01', -9.45, 0.76, -11.8, H],
   ['Alcohol_Bottle_01', -4.6, 0.53, -6.75], ['Alcohol_Glass_01', -4.95, 0.53, -6.7], ['Alcohol_Glass_01', -4.85, 0.53, -7.3],
   ['NamePlate_01', -6.55, 0.75, -10.82], ['Cup_Saucer_03', -5.75, 0.75, -10.95],
   ['Projector_01', -6.6, 0.91, -7.6, P], ['LaptopStand_01', -6.6, 0.91, -6.4, H], ['Pen_03', -6.2, 0.92, -8.0, 0.4, 1, H], ['Pencil_02', -6.25, 0.92, -8.1, 0.9, 1, H],
-];
-
-const STUDIO: Item[] = [
-  ['Computer_Setup_02', 3.6, 0.75, -8.0, -H], ['Chair_01', 2.1, 0, -8.0, H], ['GraphicsTablet_04', 3.3, 0.75, -7.4, -H],
-  ['GraphicsTablet_StylusStand_01', 2.85, 0.75, -7.3], ['GraphicsTablet_Stylus_01', 2.95, 0.76, -7.55], ['Microphone_03', 2.9, 0.75, -8.6, -H],
-  ['Microphone_02', 0.7, 0, -12.0, P],
-  ['ProjectorScreen_02_Down', 4.95, 3.0, -12.6, -H], ['Shelf_Wall_03', 4.98, 1.9, -8.6, -H],
-  ['Headphones_02', 4.75, 1.9, -8.9, -H], ['HDD_Dock_01', 4.75, 1.9, -8.3, -H],
-  ['CorkBoard_02', -2.2, 0.38, -7.6, H],
-  ['CableTray_01_Long', 4.3, 2.7, -13.6], ['CableTray_01_Curve', 4.3, 2.7, -7.3],
-  ['CableTray_01_Cable_End_02', 1.3, 2.7, -13.6],
-  ['Keypad_01', 1.3, 1.2, -4.99],
-];
-
-const SERVER: Item[] = [
-  // supply rack (Shelf_03 at 9.7, -11.0; shelves at 0.43, 0.93, 1.43, top 1.93)
-  ['Server_Node_01', 9.7, 0.43, -11.0, -H], ['Server_Node_02', 9.7, 0.93, -11.0, -H], ['Server_Node_03', 9.7, 1.43, -11.25, -H],
-  ['Modem_01', 9.7, 1.43, -10.75, -H], ['Modem_03', 9.7, 1.93, -11.2, -H], ['Modem_04', 9.7, 1.93, -10.75, -H],
-  ['Modem_02', 5.55, 0.82, -11.0, H], ['NetCable_01', 8.6, 0.93, -6.6], ['NetCable_03', 9.0, 0.93, -6.6], ['HDD_01', 8.8, 0.93, -6.4],
-  ['NetCable_02', 7.5, 0, -11.6], ['Box_01', 5.6, 0.23, -13.8], ['CardboardBox_05', 6.4, 0.23, -13.8, 0.4],
-  ['Wall_Electronics_01', 5.16, 0.3, -8.2, H], ['Aircon_01', 9.98, 2.85, -11.0, -H], ['AirVent_01', 5.16, 2.3, -13.6, H],
-  // janitor's corner
-  ['Mop_02', 8.35, 0.86, -5.45, 0, 1, 0.12], ['Broom_01', 9.85, 0.52, -6.3, 0, 1, 0.15], ['SprayBottle_01', 9.35, 1.07, -5.5], ['Bucket_02', 7.9, 0, -5.6],
-  // cable trays and ducts above the racks
-  ['CableTray_01_Short', 9.45, 2.25, -9.5], ['CableTray_01_ShortHalf', 7.45, 2.25, -9.5], ['CableTray_01_Cable_End_01', 6.45, 2.25, -9.5],
-  ['CableTray_01_Tee', 9.9, 2.25, -12.5], ['CableTray_01_Curve_Reverse', 9.9, 2.25, -7.5], ['Ducting_01_Long', 9.95, 2.3, -13.6], ['Ducting_01_Short_Vent', 6.95, 2.3, -13.6],
-  ['Card_Scanner_01', 7.05, 1.2, -4.99],
-];
-
-const GAME: Item[] = [
-  // retro corner: CRT, joysticks, VHS
-  ['Monitor_Crt_01', 10.75, 0.75, -13.9, H], ['Joystick_01', 11.1, 0.75, -13.4], ['Joystick_02', 11.1, 0.75, -13.0],
-  ['Speaker_Bluetooth_02', 10.55, 0.75, -12.85, H], ['VCR_01', 10.75, 0.75, -14.4, H], ['VHS_Tape_01', 11.15, 0.75, -14.3, 0.3],
-  ['Cd_01', 11.2, 0.75, -13.75], ['Dvd_01', 11.25, 0.76, -13.85, 0.5], ['Chair_09', 11.85, 0, -13.6, -H],
-  // toy blasters on the wall
-  ['SM_Wep_ToyGun_Rifle_01', 10.22, 2.05, -13.6], ['SM_Wep_ToyGun_SMG_01', 10.22, 1.65, -14.0],
-  ['SM_Wep_ToyGun_Shotgun_01', 10.22, 1.65, -13.15], ['SM_Wep_ToyGun_OneShot_01', 10.22, 1.35, -13.6],
-  // consoles
-  ['Console_MegaCube_01', 15.95, 0.42, -12.95], ['Controller_01', 15.3, 0.42, -13.0], ['Controller_02', 15.85, 0.42, -13.45],
-  // a birthday at the snack table
-  ['Cake_01', 11.7, 0.75, -6.7], ['Cord_Wall_01', 16.8, 0, -12.25, P], ['Party_Hat_01', 11.25, 0.75, -7.05], ['Party_Hat_02', 12.15, 0.75, -6.35], ['Party_Hat_03', 11.45, 0.75, -6.2],
-  ['Air_Horn_01', 12.05, 0.75, -7.1, 0.5], ['Balloon_01', 12.9, 1.0, -5.8], ['Balloon_02', 10.6, 1.0, -7.8],
-  ['Streamer_01', 11.2, 2.95, -6.2], ['Streamer_02', 12.3, 2.95, -7.2],
-  ['Bunting_01', 11.4, 2.85, -14.75], ['Bunting_02', 15.9, 2.85, -14.75], ['Bunting_03', 18.6, 2.85, -14.75],
-  ['Xmas_Present_01', 10.5, 0, -6.0, 0.3], ['Xmas_Present_05', 10.5, 0.31, -6.0, 0.9], ['Xmas_Present_02', 10.45, 0, -6.65, 0.8],
-  ['Xmas_Present_03', 13.05, 0, -7.6, 0.2], ['Xmas_Present_04', 13.1, 0, -5.6, 1.1],
-  ['SwissBall_01', 18.6, 0.34, -13.3], ['TableTennis_Ball_01', TABLE_TENNIS.x + 0.3, 0.8, TABLE_TENNIS.z + 0.2],
-];
+] as Item[]).map(([n, x, ...rest]) => [n, x + MANAGER_DX, ...rest] as Item); // kantor manajer digeser ke bekas studio
 
 const LOUNGE: Item[] = [
 
@@ -241,12 +188,9 @@ export function Fitout() {
   return (
     <group>
       <Items list={RESTROOMS} />
-      <Items list={KITCHEN} />
+      <group position={PANTRY_XFORM.pos} rotation-y={PANTRY_XFORM.rot}><Items list={KITCHEN} /></group>
       <Items list={MEETING} />
       <Items list={MANAGER} />
-      <Items list={STUDIO} />
-      <Items list={SERVER} />
-      <Items list={GAME} />
       <Items list={LOUNGE} />
       <Items list={RECEPTION_ITEMS} />
       <Items list={SECURITY} />
@@ -264,7 +208,7 @@ export function Fitout() {
 
 // ------------------------------------------------------------------ ceiling (only seen from inside)
 const CEILING_TILE: Record<string, string> = {
-  meeting: 'B:Ceiling_02', manager: 'B:Ceiling_02', kitchen: 'B:Ceiling_01', reception: 'B:Ceiling_02', lounge: 'B:Ceiling_01',
+  meeting: 'B:Ceiling_02', manager: 'B:Ceiling_02', pantry: 'B:Ceiling_01', reception: 'B:Ceiling_02', lounge: 'B:Ceiling_01',
   'wc-women': 'B:Ceiling_Panel_02', 'wc-men': 'B:Ceiling_Panel_02',
 };
 const CEILING: Item[] = ROOMS.flatMap((room) => {
@@ -287,15 +231,13 @@ const CEILING: Item[] = ROOMS.flatMap((room) => {
 });
 const CEILING_EXTRAS: Item[] = [
   // pendants over tables
-  ['Light_04', t.x - 1.2, 3.0, t.z], ['Light_04', t.x + 1.2, 3.0, t.z], ['Light_05', -6.25, 3.0, -11.3],
-  ['Light_02', k.x - 0.7, 3.0, k.z], ['Light_02', k.x, 3.0, k.z], ['Light_02', k.x + 0.7, 3.0, k.z],
+  ['Light_04', t.x - 2.4, 3.0, t.z], ['Light_04', t.x, 3.0, t.z], ['Light_04', t.x + 2.4, 3.0, t.z], ['Light_05', -6.25 + MANAGER_DX, 3.0, -11.3],
+  ...[-0.7, 0, 0.7].map((dz): Item => { const p = toPantry(k.x + dz, k.z); return ['Light_02', p.x, 3.0, p.z]; }),
   // kubah di atas konter digantung lebih tinggi (kabel masuk plafon) agar tidak menutupi logo dari pintu masuk
   ['Light_03', r.x - 1.15, 3.35, r.z - 0.05], ['Light_03', r.x, 3.35, r.z - 0.05], ['Light_03', r.x + 1.15, 3.35, r.z - 0.05],
   ['Lobby_Pendant_01', -15, 3.0, 11.4], // cincin cahaya besar di tengah lobi
-  ['Light_Fluorescent_01', 7.5, 3.0, -11.0], ['Light_Fluorescent_01', 7.5, 3.0, -8.0],
   // air conditioning, projectors (kipas plafon dihapus 2026-11-29)
   ['B:Ceiling_Aircon_01', 7.5, 3.0, 8.5], ['B:Ceiling_Aircon_01', 14, 3.0, 8.5], ['B:Ceiling_Aircon_01', -15, 3.0, -1.2],
-  ['Projector_01_Ceiling', -17.6, 3.0, -10.3, -H], ['Projector_01_Ceiling', 1.5, 3.0, -10.5, H],
   ['CableTray_01_Cross', 12.5, 2.6, 3.9],
   // safety: detectors, sprinklers, cameras
   ...ROOMS.map((room): Item => ['Fire_Detector_01', (room.minX + room.maxX) / 2 + 0.6, 2.99, (room.minZ + room.maxZ) / 2 + 0.6, 0, 1, H]),

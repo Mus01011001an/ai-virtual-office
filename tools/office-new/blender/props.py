@@ -2146,7 +2146,21 @@ def rug(name, w, d, band=0.1, fringe=False):
     return model(name, p)
 
 
+def meeting_table_long(W=7.2, D=1.7):
+    """Meja rapat panjang (sumbu X): daun kayu sudut membulat, dua kaki panel solid (tanpa tiang), balok tengah, kotak kabel."""
+    p = [prism(rounded_rect(W, D, 0.25), 0.71, 0.755, 'Wood', 0.008, 2, name='mtop')]
+    for sx in (-1, 1):
+        x = sx * (W / 2 - 0.9)
+        p.append(box((0.08, D - 0.5, 0.69), (x, 0, 0.365), 'Metal', 0.01))
+        p.append(box((0.16, D - 0.42, 0.03), (x, 0, 0.015), 'Metal', 0.008))
+    p.append(box((W - 1.9, 0.12, 0.08), (0, 0, 0.66), 'Metal', 0.008))
+    for x in (-1.5, 1.5):
+        p.append(box((0.36, 0.14, 0.008), (x, 0, 0.757), 'Grille', 0.002))
+    return model('meeting_table_long', p)
+
+
 def build_batch5():
+    meeting_table_long()
     pallet()
     for n, (w, d) in enumerate([(3, 2), (2.4, 1.6), (2, 1.4), (3.2, 2.2), (2.6, 1.8)], 1):
         rug(f'rug_{n}', w, d, 0.12 if n != 3 else 0.06, fringe=n in (2, 4))

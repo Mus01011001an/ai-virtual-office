@@ -2,6 +2,7 @@
 // Status/progress/tool berasal dari AgentRuntimeService (SSE employee.updated, task.event, activity.created,
 // approval.*). Tidak ada simulasi: agen hanya bergerak kalau backend benar-benar bekerja.
 import type { AdapterContext, AgentDataAdapter } from '../adapter';
+import { useMeetingBoard } from '../../store/meetingBoard';
 import type { Agent, AgentId, AgentStatus, Lang, PlaceId, Project, Task, TaskStatus } from '../types';
 import { AGENT_IDS, uid } from '../types';
 import { PROFILES } from '../agents';
@@ -92,6 +93,7 @@ export class BackendAdapter implements AgentDataAdapter {
       'activity.created': (d) => this.onActivity(d as AvoActivity),
       'approval.requested': (d) => this.onApprovalEvent(d as AvoApproval, true),
       'approval.decided': (d) => this.onApprovalEvent(d as AvoApproval, false),
+      'meeting-board.updated': (d) => useMeetingBoard.getState().apply(d as { key: string; data: unknown }),
     }, (st) => this.onStatus?.(st));
   }
 

@@ -1,6 +1,7 @@
 // Layar bersih: semua panel HUD jadi dock ikon kecil di kiri. Satu panel terbuka sekaligus (klik ikon lagi / Esc
 // untuk menutup). Badge kecil menjaga info penting tetap terlihat tanpa panel; pesan tim baru muncul sebagai toast singkat.
 import { useEffect, useRef, useState } from 'react';
+import { boardEditing } from '../store/meetingBoard';
 import { useOffice, type DockPanel } from '../store/useOffice';
 import { AGENT_IDS } from '../core/types';
 import { Icon, Section, clock, speakerColor, speakerName } from './common';
@@ -96,7 +97,7 @@ export function Dock() {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const el = document.activeElement as HTMLElement | null;
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
+      if (boardEditing() || (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'))) return;
       if (useOffice.getState().mode !== 'overview' || e.metaKey || e.ctrlKey) return;
       const it = ITEMS.find((i) => i.key.toLowerCase() === e.key.toLowerCase());
       if (it) setPanel(it.id);

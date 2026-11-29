@@ -1,5 +1,6 @@
 // Virtual Life Mode: the user's own avatar. WASD / Shift / Space / E / V, mouse look.
 import { useEffect, useRef } from 'react';
+import { boardEditing } from '../store/meetingBoard';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -35,6 +36,7 @@ const move = (x: number, z: number) => {
   return p;
 };
 const isTyping = () => {
+  if (boardEditing()) return true;
   const el = document.activeElement as HTMLElement | null;
   return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
 };
@@ -201,6 +203,8 @@ export function Player() {
     if (obj.kind === 'computer' && obj.agent) s.select(obj.agent, 'tasks');
     if (obj.kind === 'whiteboard') s.openModal('whiteboard');
     if (obj.kind === 'meeting') s.openModal('meeting');
+    if (obj.kind === 'meetingBoard') s.openModal('meetingBoard');
+    if (obj.kind === 'meetingNotes') s.openModal('meetingNotes');
     if (obj.kind === 'manager') s.openModal('manager');
     if (obj.kind === 'reception') s.openModal('reception');
     if (obj.kind === 'seat' && obj.seat) {

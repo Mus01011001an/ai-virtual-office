@@ -10,8 +10,8 @@ import { labelPortal } from './labels';
 
 /** Ruangan → preset kamera (TopBar). Semua ruangan di ROOMS wajib ada di sini (tanpa entri = tidak bisa diklik). */
 export const ROOM_PRESET: Record<string, CameraPreset> = {
-  cubicles: 'workspace', meeting: 'meeting', manager: 'manager', studio: 'studio', server: 'server', game: 'game', security: 'security',
-  kitchen: 'kitchen', reception: 'reception', lounge: 'lounge', 'wc-women': 'restroom', 'wc-men': 'restroom', corridor: 'corridor',
+  cubicles: 'workspace', meeting: 'meeting', manager: 'manager', pantry: 'pantry', security: 'security',
+  reception: 'reception', lounge: 'lounge', 'wc-women': 'restroom', 'wc-men': 'restroom', corridor: 'corridor',
 };
 
 if (import.meta.env.DEV) for (const r of ROOMS) if (!ROOM_PRESET[r.id]) console.warn(`RoomHover: ruangan '${r.id}' belum punya preset kamera (tidak bisa diklik)`);

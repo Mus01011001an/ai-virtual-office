@@ -739,3 +739,46 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
   - Jangan kembalikan pemilihan lampu berdasarkan jarak atau arah kamera.
 - Petunjuk Graphics di menu (`TopBar.tsx`) tidak lagi menyebut jumlah lampu.
 - Dicek di level Low: 16/16 lampu menyala dengan intensitas > 0 saat pemain berada di ujung barat koridor.
+
+## 47. Kantor ramping + ruang meeting yang bisa dipakai (2026-11-29)
+
+Keputusan pemilik: hanya ruangan yang berguna; ruang meeting lebih besar, bersih, whiteboard & TV bisa ditulis (simpan
+permanen), tombol panggil AI khusus di ruang meeting.
+
+### Tata ruang (13 → 10 area: 8 ruangan + koridor + toilet)
+- Dihapus: Studio, Server room, Game room, ruangan Kitchen.
+- **Meeting room** `x −20..−2,5` (17,5 × 10 m): gabungan meeting + kantor manajer lama.
+  - Depan kaca dengan pintu ganda di tengah.
+  - Meja `Table_Meeting_Long_01` (Blender `meeting_table_long`, 7,2 × 1,7 m, kaki panel, tanpa tiang) dan 12 kursi (`MEETING_SEATS`, 0–4 kursi agen).
+  - Lantai bersih: OHP, proyektor, layar berkaki, flipchart, stopkontak lantai dan camilan dihapus.
+- **Manager office** `x −2,5..5` (bekas studio).
+  - Isi kantor lama digambar dalam grup bergeser `MANAGER_DX = 7,5`. Itu berlaku untuk `ManagerOffice`, daftar `MANAGER` di Fitout, dekor lantai, dan kotak sofa.
+  - `DESKS.manager = (1,25, −11,2)`.
+- **Pantry** `x 5..20` (bekas server + game room).
+  - Isi dapur lama diputar −90° dengan `PANTRY_XFORM`: lama (x, z) → (10 − z, x + 5).
+  - Konter ada di dinding utara (bagian jendela 5..12,5 jadi solid). `COFFEE_SPOTS` dan kotak tabrak ikut dihitung dengan `toPantry`/`pantryBox`.
+  - Sisi timur pantry: sofa, TV, biliar.
+- **Reception** `z −2,5..15`: dapur lama jadi lobi belakang dengan ruang tunggu (sofa, 2 kursi kulit, meja, tanaman). Dinding logo `z = 5` tetap ada; ujung timurnya kini terbuka.
+- Ikut diperbarui: `ROOM_LIGHTS`, `CameraPreset`/`PRESETS`, tombol top bar, `ROOM_PRESET` (hover-klik), dan shot kamera (`pantry` menggantikan kitchen/game/server/studio).
+
+### Whiteboard & TV (permanen per office)
+- **Whiteboard:** dinding utara meeting (`MEETING_BOARD`).
+  - Klik di overview atau E di walk-in membuka `ui/meeting/BoardEditor.tsx`: **Excalidraw** 0.18 (MIT), dimuat lazy sebagai chunk terpisah. Font Excalidraw diambil dari CDN bawaannya.
+  - Simpan berisi elemen dan pratinjau WebP 1024 × 455, yang tampil di papan 3D (`scene/MeetingBoards.tsx`).
+- **TV:** dinding timur meeting (`MEETING_TV`).
+  - Menampilkan agenda dan catatan (`ui/meeting/NotesEditor.tsx`; baris "- " jadi butir), judul proyek, dan jumlah orang di ruangan.
+- **Penyimpanan:** `store/meetingBoard.ts`.
+  - Live (login + sumber bukan demo): backend `GET/PUT /api/v1/office/meeting-board/:key` (`whiteboard` | `notes`), per office aktif. SSE `meeting-board.updated` memperbarui papan anggota lain (`BackendAdapter`).
+  - Demo: localStorage.
+- **Backend:** modul `backend/src/office/meeting-board/`, model `MeetingBoard` (`prisma/schema/meeting.prisma`), dengan batas isi 1,5 MB.
+  - Migrasi **aditif** `20261129120000_meeting_board` (CREATE TABLE IF NOT EXISTS + index) diterapkan `prisma migrate deploy` saat `./deploy.sh be`.
+- **Keyboard:** saat editor terbuka, pintasan global (H, V, E, WASD, Esc, dock) diam (`boardEditing()`) supaya tombolnya dipakai editor.
+
+### Panggil AI (seperti "Kumpulkan" di office lama)
+- `ui/meeting/SummonPanel.tsx` hanya muncul saat pemain berada di ruang meeting dalam mode Walk-in.
+  - Isinya: "Call everyone" / "Dismiss all", lalu per agen tombol Call / Dismiss dan Chat. **G** = panggil semua ↔ bubarkan.
+- `store/summon.ts`: agen yang dipanggil mendapat tempat tetap selama dipanggil.
+  - Agen duduk di kursi meeting kosong terdekat dari pemain. Kursi agen yang dijadwalkan rapat, agen lain yang dipanggil, dan kursi pemain dilewati.
+  - Bila kursi habis, agen berdiri di `MEETING_STAND` menghadap pemain.
+  - `Agents.tsx` memakai tempat ini di atas tempat dari sumber data. Bubarkan = kembali ke tempat semula.
+  - Hanya tampilan di kantor; pekerjaan agen di backend tetap jalan.

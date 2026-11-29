@@ -1,0 +1,17 @@
+// Papan ruang meeting per office (2026-11-29): whiteboard Excalidraw + catatan/agenda di TV. Satu baris per (office, key).
+// Additive only: tabel baru, tidak menyentuh tabel lain.
+
+model MeetingBoard {
+  id          String   @id @default(uuid())
+  companyId   String
+  /// 'whiteboard' (elemen Excalidraw + pratinjau gambar untuk papan 3D) | 'notes' (agenda & catatan TV)
+  key         String
+  data        Json     @default("{}")
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([companyId, key])
+  @@index([companyId])
+  @@map("meeting_board")
+}

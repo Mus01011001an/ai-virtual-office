@@ -11,7 +11,8 @@ export type OfficeEventType =
   | 'presence.update' | 'presence.voice-signal'
   | 'approval.requested' | 'approval.decided' | 'integration.event'
   | 'brain.entry' | 'brain.deleted'
-  | 'claude.event' | 'claude.command' | 'claude.reply' | 'claude.runner';
+  | 'claude.event' | 'claude.command' | 'claude.reply' | 'claude.runner'
+  | 'meeting-board.updated';
 
 interface OfficeEvent { companyId: string; type: OfficeEventType; data: unknown }
 
