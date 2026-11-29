@@ -26,6 +26,7 @@ import { sfx } from './sfx';
 import { RoomHover } from './RoomHover';
 import { MeetingBoards } from './MeetingBoards';
 import { MirrorGlassController } from './mirrorGlass';
+import { MeetingFloor } from './MeetingFloor';
 import { FrameDriver, Precompile } from './frameDriver';
 
 /** Warm room lights, like ceiling lamps: [x, z, intensity, distance]. */
@@ -185,6 +186,7 @@ export function OfficeScene() {
 
       <Office />
       <MeetingBoards />
+      {!RENDER && <MeetingFloor />}
       <MirrorGlassController />
       <FrameDriver active={!RENDER && mode !== 'hq' && !paused} />
       {!RENDER && <Precompile token={mode} />}

@@ -861,3 +861,16 @@ Rujukannya foto ruang rapat gelap dengan neon biru. Tiga balok putih yang tergel
 - **Kursi hitam** (`Chair_05`).
 - **Whiteboard:** bingkai **sudut membulat** (`RoundedBox`) dengan pendar biru.
 - Dua lampu biru diturunkan ke ketinggian 1,5 m, supaya cahayanya mengenai dinding dan tidak meninggalkan noda di plafon.
+
+## 52. Pantulan lantai ruang meeting yang nyata (2026-11-30)
+
+- Dulu "kilap" lantai hanya kilau titik lampu (specular point light) berbentuk oval terang, tanpa pantulan benda. Hasilnya tidak tampak nyata dibanding foto referensi.
+- `scene/MeetingFloor.tsx`: bidang lantai seluas ruang meeting memakai `MeshReflectorMaterial` (drei).
+  - Ruangan digambar sekali lagi dari kamera cermin, lalu diburamkan berdasarkan kedalaman. Neon biru, meja, kursi, lampu sorot dan whiteboard terlihat terbalik di lantai dan memudar menjauh, seperti ubin poles.
+  - Ubin gelap 1,25 m dengan nat tipis (tekstur kanvas).
+  - Kekasaran tinggi (0,92): bercak oval palsu hilang; kilap datang dari pantulan.
+  - Pengaturan: `mixStrength 10`, `blur [180, 40]`, `mirror 1`.
+- **Biaya:** hanya dipasang saat kamera berada di dalam ruang meeting dan grafis Medium/High.
+  - Resolusi pantulan: High 1024, Medium 512.
+  - Di luar ruangan dan di grafis Low tidak ada biaya tambahan.
+  - Program shader di-cache Three.js, jadi masuk ruangan lagi tidak mengompilasi ulang.
