@@ -600,3 +600,20 @@ kisi) untuk `Projector_0*` (versi plafon digantung 25 cm). Sebelumnya semua kota
 `CardboardBox_*`/`Box_*` (`*Stack*` = 2 kardus, atas diputar); `stapler`, `calculator` (layar + tombol), `router`
 (antena, lampu status) untuk `Modem*`/`HDD*`, `speaker` (2 corong) untuk `Speaker*`, `pen_cup` (wadah + 6 pena warna)
 untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, flashdisk, dsb.) tetap kotak mini.
+
+## 37. Dapur kecil, gelas, laptop, toilet, dokumen, layar proyektor (2026-11-29)
+
+`props.py` (material baru `Coffee`):
+- Dapur: `microwave` (pintu kaca, panel tombol, layar), `espresso` (`CoffeeMachine*`; group head, gagang, cangkir, wand),
+  `coffee_drip` (`CoffeeMachine_Dripper*`, teko kaca berisi kopi — `*_Pot*` kosong agar tidak dobel), `kettle` (alas +
+  badan baja, `Kettle_NN_Base` tetap kosong), `toaster`, `blender_jar` (`Blender_*`).
+- Gelas: `mug` (`Cup_0*`/`Cup_Boss`/`Cup_Saucer`/`Mug*`, warna bervariasi), `cup_paper` / `cup_paper_open`
+  (`Cup_Coffee*`/`Cup_Styrofoam`; `Cup_Red` = versi terbuka merah), `bottle`, `can` (`Can_*`/`EnergyDrink*`),
+  `coffee_tray` (4 gelas kertas). Regex gelas generik kini `^Cup(?!_Pens)` agar `Cup_Pens` memakai `pen_cup`.
+- `laptop` (`Laptop_*`, layar = `SKIN_SCREEN`), `paper_shredder`.
+- Toilet (dinding, belakang di y=0): `hand_dryer` (`HandDryer_01` dinaikkan 1,15 m), `paper_towel`, `soap_dispenser`,
+  `toilet_paper` (gulungan + lembar menjuntai).
+- Dokumen: `folder_tray` (3 tingkat + kertas; `FolderTray*`/`PaperTray*`), `folder_holder` (box file miring + map),
+  `paper_pile`.
+- `projector_screen` (`ProjectorScreen_*`, gulungan + layar turun; `_Up` = gulungan saja, `_01` dinaikkan 0,9 m),
+  `electric_panel` (`Wall_Electronics*`).

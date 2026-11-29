@@ -3,6 +3,8 @@
 # Semua buatan sendiri (CC0 milik project). Dibangun lewat build.py.
 import math
 
+import mathutils
+
 from lib import box, cyl, leaf, model, prism, rng, rod, rounded_rect, screen, sphere, stadium, torus
 
 
@@ -957,6 +959,250 @@ def pen_cup():
         p.append(rod((math.cos(a) * 0.015, math.sin(a) * 0.015, 0.02), (math.cos(a) * 0.035, math.sin(a) * 0.035, 0.17 + R.uniform(-0.02, 0.02)), 0.004, R.choice(('Can1', 'Can2', 'Plastic', 'Can3')), 6))
     return model('pen_cup', p)
 
+
+# ---- batch 2026-11-29: dapur kecil, gelas, laptop, toilet, dokumen, layar proyektor, panel listrik
+def microwave():
+    p = [box((0.5, 0.38, 0.29), (0, 0, 0.15), 'Metal', 0.012, 3)]
+    p.append(box((0.34, 0.006, 0.21), (-0.065, -0.19, 0.15), 'Grille', 0.004))
+    p.append(box((0.3, 0.004, 0.17), (-0.065, -0.1935, 0.15), 'Glass'))
+    p.append(box((0.016, 0.02, 0.17), (0.125, -0.2, 0.15), 'Chrome', 0.006))
+    p.append(box((0.1, 0.004, 0.25), (0.19, -0.191, 0.15), 'Plastic', 0.002))
+    p.append(box((0.07, 0.003, 0.025), (0.19, -0.1935, 0.25), 'GlowBlue'))
+    for r_ in range(3):
+        for c_ in range(2):
+            p.append(box((0.025, 0.004, 0.016), (0.175 + c_ * 0.03, -0.1935, 0.2 - r_ * 0.028), 'Keys', 0.002))
+    p.append(cyl(0.02, 0.012, (0.19, -0.197, 0.075), 'Chrome', 16, rot=(math.pi / 2, 0, 0)))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(cyl(0.012, 0.008, (sx * 0.21, sy * 0.15, 0.004), 'Plastic', 8))
+    return model('microwave', p)
+
+
+def espresso():
+    p = [box((0.26, 0.17, 0.36), (0, 0.065, 0.18), 'Metal', 0.012, 3)]
+    p.append(box((0.26, 0.3, 0.07), (0, 0, 0.325), 'Metal', 0.012, 3))
+    p.append(box((0.24, 0.13, 0.025), (0, -0.085, 0.0125), 'Chrome', 0.004))
+    for k in range(6):
+        p.append(box((0.2, 0.006, 0.002), (0, -0.135 + k * 0.018, 0.026), 'Grille'))
+    p.append(cyl(0.032, 0.03, (0, -0.1, 0.275), 'Chrome', 20))
+    p.append(cyl(0.03, 0.02, (0, -0.1, 0.25), 'Chrome', 20))
+    p.append(rod((0, -0.12, 0.25), (0, -0.23, 0.235), 0.01, 'Plastic', 10))
+    p.append(cyl(0.028, 0.055, (0, -0.1, 0.053), 'Ceramic', 20, bevel=0.003))
+    p.append(rod((0.09, -0.12, 0.29), (0.1, -0.15, 0.12), 0.004, 'Chrome', 8))
+    p.append(cyl(0.022, 0.006, (-0.07, -0.152, 0.325), 'Chrome', 20, rot=(math.pi / 2, 0, 0)))
+    p.append(cyl(0.018, 0.002, (-0.07, -0.156, 0.325), 'Paper', 20, rot=(math.pi / 2, 0, 0)))
+    p.append(box((0.022, 0.006, 0.012), (0.05, -0.152, 0.325), 'GlowGreen'))
+    return model('espresso', p)
+
+
+def coffee_drip():
+    p = [box((0.2, 0.24, 0.03), (0, 0, 0.015), 'Plastic', 0.008, 3)]
+    p.append(box((0.2, 0.09, 0.34), (0, 0.075, 0.17), 'Plastic', 0.01, 3))
+    p.append(box((0.2, 0.24, 0.08), (0, 0, 0.3), 'Plastic', 0.012, 3))
+    p.append(cyl(0.066, 0.13, (0, -0.04, 0.095), 'Glass', 24, r2=0.055))
+    p.append(cyl(0.062, 0.06, (0, -0.04, 0.06), 'Coffee', 24, r2=0.06))
+    p.append(cyl(0.058, 0.012, (0, -0.04, 0.165), 'Plastic', 24))
+    p.append(box((0.015, 0.03, 0.09), (0.075, -0.04, 0.1), 'Plastic', 0.005))
+    p.append(box((0.03, 0.004, 0.012), (0, -0.121, 0.3), 'Red'))
+    return model('coffee_drip', p)
+
+
+def kettle():
+    p = [cyl(0.09, 0.022, (0, 0, 0.011), 'Plastic', 28, bevel=0.004)]
+    p.append(cyl(0.078, 0.2, (0, 0, 0.122), 'Steel', 28, r2=0.06, bevel=0.006))
+    p.append(cyl(0.06, 0.016, (0, 0, 0.228), 'Plastic', 24, bevel=0.004))
+    p.append(cyl(0.012, 0.01, (0, 0, 0.24), 'Plastic', 12))
+    for a, b_ in (((-0.07, 0, 0.06), (-0.115, 0, 0.08)), ((-0.115, 0, 0.08), (-0.11, 0, 0.2)), ((-0.11, 0, 0.2), (-0.055, 0, 0.22))):
+        p.append(rod(a, b_, 0.013, 'Plastic', 10))
+    p.append(rod((0.06, 0, 0.17), (0.105, 0, 0.215), 0.016, 'Steel', 12, r2=0.01))
+    return model('kettle', p)
+
+
+def toaster():
+    p = [prism(rounded_rect(0.28, 0.16, 0.05), 0.012, 0.19, 'Steel', bevel=0.008, name='toaster')]
+    p.append(prism(rounded_rect(0.29, 0.17, 0.05), 0, 0.014, 'Plastic', name='toasterbase'))
+    for sy in (-0.035, 0.035):
+        p.append(box((0.2, 0.026, 0.004), (0, sy, 0.19), 'Plastic', 0.002))
+    p.append(box((0.03, 0.02, 0.016), (0.15, 0, 0.13), 'Plastic', 0.004))
+    p.append(cyl(0.012, 0.01, (-0.06, -0.083, 0.06), 'Plastic', 12, rot=(math.pi / 2, 0, 0)))
+    return model('toaster', p)
+
+
+def blender_jar():
+    p = [box((0.16, 0.16, 0.11), (0, 0, 0.055), 'Plastic', 0.025, 4)]
+    p.append(cyl(0.058, 0.22, (0, 0, 0.22), 'Glass', 20, r2=0.075))
+    p.append(cyl(0.078, 0.022, (0, 0, 0.34), 'Plastic', 20, bevel=0.004))
+    p.append(cyl(0.018, 0.012, (0, -0.082, 0.055), 'Chrome', 16, rot=(math.pi / 2, 0, 0)))
+    p.append(box((0.02, 0.05, 0.12), (0.085, 0, 0.21), 'Plastic', 0.006))
+    return model('blender_jar', p)
+
+
+def mug():
+    p = [cyl(0.04, 0.095, (0, 0, 0.0475), 'Ceramic', 24, bevel=0.004)]
+    p.append(cyl(0.035, 0.002, (0, 0, 0.0955), 'Coffee', 24))
+    p.append(torus(0.026, 0.007, (0.045, 0, 0.05), 'Ceramic', rot=(math.pi / 2, 0, 0), seg=16, ring=8))
+    return model('mug', p)
+
+
+def cup_paper(name, open_=False):
+    p = [cyl(0.032, 0.11, (0, 0, 0.055), 'Paper', 20, r2=0.045)]
+    p.append(cyl(0.0395, 0.045, (0, 0, 0.06), 'Cardboard', 20, r2=0.0435))
+    if open_:
+        p.append(cyl(0.042, 0.002, (0, 0, 0.1), 'Coffee', 20))
+    else:
+        p.append(cyl(0.047, 0.012, (0, 0, 0.115), 'Shell', 20, r2=0.04))
+        p.append(box((0.012, 0.006, 0.002), (0, -0.03, 0.121), 'Plastic'))
+    return model(name, p)
+
+
+def laptop():
+    p = [prism(rounded_rect(0.33, 0.23, 0.012), 0, 0.015, 'Steel', bevel=0.003, name='lapbase')]
+    p.append(box((0.28, 0.1, 0.002), (0, 0.02, 0.0155), 'Keys'))
+    p.append(box((0.11, 0.065, 0.001), (0, -0.075, 0.0155), 'Grille'))
+    hinge = mathutils.Vector((0, 0.112, 0.015))
+    a = -0.32
+    R = mathutils.Matrix.Rotation(a, 3, 'X')
+
+    def lid(o, local, base_rot=0.0):
+        o.location = hinge + R @ mathutils.Vector(local)
+        o.rotation_euler = (base_rot + a, 0, 0)
+        return o
+    p.append(lid(box((0.33, 0.007, 0.225), (0, 0, 0), 'Steel', 0.003), (0, 0.0035, 0.1125)))
+    p.append(lid(box((0.322, 0.002, 0.217), (0, 0, 0), 'Plastic'), (0, -0.0005, 0.1125)))
+    p.append(lid(screen(0.3, 0.188, (0, 0, 0)), (0, -0.0018, 0.116), math.pi / 2))
+    return model('laptop', p)
+
+
+def paper_shredder():
+    p = [prism(rounded_rect(0.36, 0.26, 0.03), 0, 0.45, 'Plastic', bevel=0.005, name='shbin')]
+    p.append(box((0.22, 0.004, 0.2), (0, -0.131, 0.22), 'Glass'))
+    p.append(prism(rounded_rect(0.38, 0.28, 0.03), 0.45, 0.56, 'Keys', bevel=0.006, name='shhead'))
+    p.append(box((0.25, 0.008, 0.003), (0, 0, 0.5605), 'Grille'))
+    p.append(cyl(0.01, 0.004, (0.14, -0.08, 0.561), 'GlowGreen', 10))
+    p.append(box((0.08, 0.02, 0.012), (0, -0.14, 0.43), 'Keys', 0.004))
+    return model('paper_shredder', p)
+
+
+def hand_dryer():
+    p = [prism(rounded_rect(0.28, 0.16, 0.055, 0, -0.08), 0, 0.3, 'Shell', bevel=0.012, seg=3, name='dryer')]
+    p.append(cyl(0.028, 0.045, (0, -0.11, -0.015), 'Chrome', 16))
+    p.append(box((0.04, 0.003, 0.012), (0, -0.161, 0.08), 'Grille'))
+    p.append(box((0.2, 0.002, 0.004), (0, -0.161, 0.25), 'Steel'))
+    return model('hand_dryer', p)
+
+
+def paper_towel():
+    p = [prism(rounded_rect(0.3, 0.12, 0.035, 0, -0.06), 0, 0.38, 'Shell', bevel=0.01, seg=3, name='towel')]
+    p.append(box((0.12, 0.003, 0.03), (0, -0.1205, 0.28), 'Grille'))
+    p.append(box((0.22, 0.006, 0.008), (0, -0.06, 0.002), 'Grille'))
+    p.append(box((0.19, 0.002, 0.07), (0, -0.06, -0.035), 'Paper'))
+    return model('paper_towel', p)
+
+
+def soap_dispenser():
+    p = [prism(rounded_rect(0.11, 0.09, 0.025, 0, -0.045), 0, 0.2, 'Shell', bevel=0.008, seg=3, name='soap')]
+    p.append(box((0.05, 0.003, 0.08), (0, -0.0905, 0.12), 'Glass'))
+    p.append(box((0.07, 0.02, 0.035), (0, -0.092, 0.035), 'Chrome', 0.006))
+    p.append(cyl(0.006, 0.012, (0, -0.06, -0.004), 'Plastic', 8))
+    return model('soap_dispenser', p)
+
+
+def toilet_paper():
+    p = [box((0.16, 0.012, 0.07), (0, -0.006, 0), 'Chrome', 0.004)]
+    for sx in (-1, 1):
+        p.append(rod((sx * 0.065, -0.01, 0), (sx * 0.065, -0.075, -0.02), 0.006, 'Chrome', 8))
+    p.append(cyl(0.006, 0.14, (0, -0.075, -0.02), 'Chrome', 8, rot=(0, math.pi / 2, 0)))
+    p.append(cyl(0.058, 0.11, (0, -0.075, -0.02), 'Paper', 28, rot=(0, math.pi / 2, 0)))
+    p.append(cyl(0.02, 0.112, (0, -0.075, -0.02), 'Cardboard', 12, rot=(0, math.pi / 2, 0)))
+    p.append(box((0.106, 0.002, 0.09), (0, -0.133, -0.065), 'Paper'))
+    return model('toilet_paper', p)
+
+
+def folder_tray():
+    p = []
+    for k, z in enumerate((0.005, 0.072, 0.139)):
+        p.append(box((0.26, 0.34, 0.004), (0, 0, z), 'Metal'))
+        for sx in (-1, 1):
+            p.append(box((0.004, 0.34, 0.04), (sx * 0.128, 0, z + 0.02), 'Metal'))
+        p.append(box((0.26, 0.004, 0.04), (0, 0.168, z + 0.02), 'Metal'))
+        p.append(box((0.26, 0.004, 0.016), (0, -0.168, z + 0.008), 'Metal'))
+        p.append(box((0.21, 0.297, 0.004 + 0.008 * (2 - k)), (0, 0.01, z + 0.005 + 0.004 * (2 - k)), 'Paper'))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(cyl(0.004, 0.2, (sx * 0.12, sy * 0.155, 0.1), 'Chrome', 8))
+    return model('folder_tray', p)
+
+
+def folder_holder():
+    pts = [(0, -0.12), (0.1, -0.12), (0.3, 0.12), (0, 0.12)]
+    o = prism(pts, -0.045, 0.045, 'Plastic', bevel=0.003, name='magfile')
+    o.rotation_euler = (0, -math.pi / 2, 0)
+    p = [o]
+    for k, (x, mat_) in enumerate(((-0.025, 'Book2'), (0, 'Note'), (0.025, 'Book1'))):
+        p.append(box((0.012, 0.21, 0.27), (x, 0.005, 0.15 + k * 0.006), mat_, 0.002))
+    return model('folder_holder', p)
+
+
+def paper_pile():
+    R = rng(77)
+    p = [box((0.215, 0.3, 0.05), (0, 0, 0.025), 'Paper', 0.002)]
+    p.append(box((0.225, 0.31, 0.004), (0.004, 0.003, 0.02), 'Note'))
+    p.append(box((0.225, 0.31, 0.004), (-0.003, 0.002, 0.038), 'Book2'))
+    for k in range(4):
+        p.append(box((0.21, 0.297, 0.002), (R.uniform(-0.01, 0.01), R.uniform(-0.01, 0.01), 0.051 + k * 0.0025), 'Paper', rot=(0, 0, R.uniform(-0.12, 0.12))))
+    return model('paper_pile', p)
+
+
+def projector_screen(name, down=True):
+    p = [cyl(0.045, 2.1, (0, -0.05, 0), 'Shell', 20, rot=(0, math.pi / 2, 0), bevel=0.004)]
+    for sx in (-1, 1):
+        p.append(box((0.03, 0.1, 0.1), (sx * 1.06, -0.05, 0), 'Plastic', 0.008))
+    if down:
+        p.append(box((1.95, 0.003, 0.25), (0, -0.05, -0.17), 'Plastic'))
+        p.append(box((1.95, 0.003, 1.2), (0, -0.05, -0.895), 'Paper'))
+        p.append(cyl(0.012, 1.97, (0, -0.05, -1.5), 'Plastic', 10, rot=(0, math.pi / 2, 0)))
+        p.append(rod((0, -0.05, -1.5), (0, -0.05, -1.62), 0.003, 'Plastic', 6))
+    return model(name, p)
+
+
+def electric_panel():
+    p = [box((0.6, 0.15, 0.8), (0, -0.075, 0.4), 'Laminate', 0.008, 3)]
+    p.append(box((0.56, 0.004, 0.76), (0, -0.151, 0.4), 'Laminate', 0.002))
+    p.append(box((0.018, 0.02, 0.1), (0.24, -0.162, 0.42), 'Chrome', 0.005))
+    p.append(box((0.09, 0.002, 0.08), (0.14, -0.154, 0.66), 'Note'))
+    p.append(box((0.03, 0.003, 0.03), (0.14, -0.1555, 0.665), 'Plastic'))
+    for x in (-0.2, -0.08):
+        p.append(cyl(0.022, 0.35, (x, -0.05, 0.975), 'Steel', 12))
+    return model('electric_panel', p)
+
+
+def bottle():
+    p = [cyl(0.035, 0.17, (0, 0, 0.085), 'Glass', 20, bevel=0.006)]
+    p.append(cyl(0.035, 0.05, (0, 0, 0.195), 'Glass', 20, r2=0.015))
+    p.append(cyl(0.016, 0.022, (0, 0, 0.231), 'Can2', 14, bevel=0.002))
+    p.append(cyl(0.0355, 0.06, (0, 0, 0.09), 'Paper', 20))
+    p.append(cyl(0.033, 0.14, (0, 0, 0.075), 'Water', 18))
+    return model('bottle', p)
+
+
+def can():
+    p = [cyl(0.033, 0.115, (0, 0, 0.0575), 'Can1', 24, bevel=0.004)]
+    p.append(cyl(0.028, 0.006, (0, 0, 0.116), 'Steel', 24))
+    p.append(cyl(0.028, 0.004, (0, 0, 0.002), 'Steel', 24))
+    return model('can', p)
+
+
+def coffee_tray():
+    p = [box((0.25, 0.25, 0.03), (0, 0, 0.015), 'Cardboard', 0.006)]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * 0.06, sy * 0.06
+            p.append(cyl(0.032, 0.11, (x, y, 0.07), 'Paper', 18, r2=0.044))
+            p.append(cyl(0.0395, 0.04, (x, y, 0.08), 'Cardboard', 18, r2=0.0425))
+            p.append(cyl(0.046, 0.012, (x, y, 0.131), 'Shell', 18, r2=0.04))
+    return model('coffee_tray', p)
+
+
 def build():
     reception_desk()
     sofa_3()
@@ -1043,3 +1289,27 @@ def build():
     router()
     speaker()
     pen_cup()
+    microwave()
+    espresso()
+    coffee_drip()
+    kettle()
+    toaster()
+    blender_jar()
+    mug()
+    cup_paper('cup_paper')
+    cup_paper('cup_paper_open', open_=True)
+    laptop()
+    paper_shredder()
+    hand_dryer()
+    paper_towel()
+    soap_dispenser()
+    toilet_paper()
+    folder_tray()
+    folder_holder()
+    paper_pile()
+    projector_screen('projector_screen')
+    projector_screen('projector_screen_up', down=False)
+    electric_panel()
+    bottle()
+    can()
+    coffee_tray()
