@@ -535,15 +535,12 @@ function Corridor() {
       <Prop name="Poster_01" position={[-1.9, 2.1, -5.2]} rot={Math.PI} />
       <Prop name="Poster_04" position={[11.25, 2.0, -5.2]} rot={Math.PI} />
       <Prop name="Sign_Exit_01" position={[-18.75, 2.6, -2.66]} rot={Math.PI} />
-      <Prop name="Fire_Extinguisher_01" position={[11.0, 0, -4.8]} rot={Math.PI} />
-      <Prop name="Fire_Extinguisher_01" position={[-10.4, 0, -4.8]} rot={Math.PI} />
       <Prop name="Janitor_Cart_01" position={[6.4, 0, -4.4]} rot={0.15} />
       <Prop name="Sign_Wetfloor_01" position={[4.6, 0, -3.6]} rot={0.6} />
       <Prop name="Mop_01" position={[7.6, 0, -4.4]} rot={-0.4} />
       <Prop name="Security_Camera_01" position={[0, 2.8, -4.95]} rot={Math.PI} />
       {[-15, -4, 8, 16, 25].map((x) => <Prop key={x} name="Rug_02" position={[x, 0.005, -3.75]} rot={Math.PI / 2} />)}
       {/* the east end, past Cyber Security: the elevator moved here when the wing was built */}
-      <Prop name="Fire_Extinguisher_01" position={[28.9, 0, -2.76]} rot={Math.PI} />
       <Prop name="Security_Camera_01" position={[29.8, 2.8, -2.7]} rot={-2.4} />
     </group>
   );

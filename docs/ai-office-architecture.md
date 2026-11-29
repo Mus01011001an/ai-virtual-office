@@ -825,3 +825,4 @@ permanen), tombol panggil AI khusus di ruang meeting.
   - 2 garis plafon sejajar meja;
   - garis tegak di sisi jendela dinding utara dan mengapit whiteboard;
   - 2 garis bawah meja.
+- (2026-11-29) Tiga pemadam api `Fire_Extinguisher_01` di koridor dekat pintu dihapus atas permintaan pemilik (`Corridor()` di `Office.tsx`). Pemadam ini tidak punya kotak tabrak manual, jadi tidak ada collider yang tertinggal.
