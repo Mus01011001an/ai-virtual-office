@@ -946,3 +946,31 @@ Rujukannya foto ruang rapat gelap dengan neon biru. Tiga balok putih yang tergel
   - Kini 6 potong tepi (2 sisi pendek di rot 0, 4 sisi panjang di rot π/2) tepat mengelilingi bedeng 2,5 × 5 m.
   - Potongan sudut yang bertumpuk dihapus.
 - Kanopi jendela di dinding barat ruang meeting (z −15 dan −10, plus sudutnya) dihapus, karena dinding itu sudah solid tanpa jendela (§51).
+
+## 57. Pemindai kedip (pink) permanen + perbaikan kedip sudut plafon (2026-11-30)
+
+### Alat uji: `frontend/src/office-new/dev/zscan.ts`
+- Aktif di dev lokal, atau di server mana pun dengan **`?zscan`** di URL (mis. `https://office.musyan.my.id/office-new/?zscan`). `__r3f` ikut dibuka dalam mode itu.
+- **Cara kerja:** scene digambar 6× dengan near/far kamera sedikit digeser. Piksel yang warnanya berubah antar-gambar = dua permukaan bertumpuk (z-fighting/kedip). Area itu diberi **lapisan pink** di atas layar.
+- Perintah di console browser:
+  - `await __zscan.scan()` → pindai tampilan sekarang; mengembalikan `{ hot, blocks }` dan menampilkan pink.
+  - `__zscan.ident(10)` → 10 area terpanas: titik dunia, permukaan terdepan, permukaan sebidang (< 2 cm), dan jarak ke permukaan berikutnya.
+  - `await __zscan.sweep()` → pindai **semua** tampilan: 10 preset kamera Overview, lalu Walk-in di 4 sudut tiap ruangan sambil menatap sudut plafon. Mengembalikan daftar tampilan yang berkedip beserta penyebabnya. Butuh ±20 dtk.
+  - `__zscan.clear()` → hapus lapisan pink.
+- Patokan "bersih": `blocks` 0. Sisa kecil berupa kaca bening/pintu kaca yang dilihat menembus (jarak ≥ 1 cm) bukan permukaan bertumpuk.
+
+### Hasil pindai & perbaikan
+Sebelum perbaikan: 27 dari 50 tampilan berkedip. Sesudah: 10 tampilan kecil (14–141 px), semuanya kaca bening dilihat menembus; tidak ada lagi di sudut plafon.
+- **Sudut atas tiap ruangan** (keluhan utama): tutup parapet `Roof_Side_*` duduk tepat di y 3,0 (sama dengan plafon) dan menjorok 3 cm ke dalam ruangan.
+  - Kini `CAP_Y = 3,012`.
+  - Potongan sudut 8 mm lebih tinggi lagi, supaya puncaknya tidak sebidang dengan tutup di sampingnya.
+- **Pertemuan dinding T** (`Office.tsx`, `trimFor`):
+  - Dinding dalam dimundurkan 1,2 cm di ujung jalurnya, sehingga ujungnya tersembunyi di dalam tebal dinding yang ditemui.
+  - Puncaknya dibuat sedikit lebih tinggi: dinding sepanjang z ×1,0005, sepanjang x ×1,001.
+  - Keliling luar tidak diubah.
+- **Karpet:** bidang tengah karpet Blender kini 3 mm lebih tebal dari pita tepinya (dulu selisih 0,5 mm). `Rug_04` di pantry dinaikkan di atas karpet lobi.
+- **Pintu kaca:** daun pintu 2 mm di dalam kusen dan 6 mm di atas lantai.
+- **Bayangan kontak:** tidak lagi dipasang pada instalasi gantung/dinding (ducting, pipa, tray, talang, lampu, papan nama, stopkontak, …).
+- **Lain-lain:**
+  - Air akuarium kini tidak transparan; akuarium digeser 5 cm dari dinding kaca.
+  - Papan logo di atas whiteboard koridor dijauhkan 3 cm.

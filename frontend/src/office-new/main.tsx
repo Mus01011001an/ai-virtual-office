@@ -20,6 +20,8 @@ void resolveGate().then(async (gate) => {
   const [{ default: App }, { DebugProps }, { useOffice }] = await Promise.all([
     import('./App'), import('./scene/DebugProps'), import('./store/useOffice'),
   ]);
+  // pemindai kedip (pink): dev lokal, atau server mana pun dengan ?zscan (dev/zscan.ts)
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('zscan')) void import('./dev/zscan').then((m) => m.installZScan());
   if (import.meta.env.DEV) {
     (window as unknown as { __office: typeof useOffice }).__office = useOffice;
     void import('./world/runtime').then((r) => { (window as unknown as { __officeRuntime: typeof r }).__officeRuntime = r; });

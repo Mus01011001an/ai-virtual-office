@@ -105,17 +105,23 @@ const PILLARS: Item[] = [
 
 // ------------------------------------------------------------------ outside
 const range = (a: number, b: number, step = PIECE) => Array.from({ length: Math.round((b - a) / step) }, (_, i) => a + i * step);
+/**
+ * Tutup parapet dinding luar sedikit di atas plafon (3,0 m): dulu sebidang tepat di 3,0 dan menjorok 3 cm ke dalam
+ * ruangan → berebut dengan plafon di sepanjang sudut atas tiap ruangan (kedip, ketemu pemindai __zscan 2026-11-30).
+ * Potongan sudut sedikit lebih tinggi lagi agar puncaknya tidak sebidang dengan tutup di sampingnya (terlihat dari atas).
+ */
+const CAP_Y = 3.012;
 const OUTSIDE: Item[] = [
   // parapet caps on the outer walls, and on the low front wall
-  ...range(-20, 30).map((x): Item => ['B:Roof_Side_01', x, 3.0, -14.93]),
-  ...range(-20, 20).map((x): Item => ['B:Roof_Side_02', x, 3.0, 14.93]),
-  ...range(-15, 15).map((z): Item => ['B:Roof_Side_02', -19.93, 3.0, z, -H]),
-  ...range(-2.5, 15).map((z): Item => ['B:Roof_Side_01', 19.93, 3.0, z, -H]),
+  ...range(-20, 30).map((x): Item => ['B:Roof_Side_01', x, CAP_Y, -14.93]),
+  ...range(-20, 20).map((x): Item => ['B:Roof_Side_02', x, CAP_Y, 14.93]),
+  ...range(-15, 15).map((z): Item => ['B:Roof_Side_02', -19.93, CAP_Y, z, -H]),
+  ...range(-2.5, 15).map((z): Item => ['B:Roof_Side_01', 19.93, CAP_Y, z, -H]),
   // east wing
-  ...range(-15, -2.5).map((z): Item => ['B:Roof_Side_01', 29.93, 3.0, z, -H]),
-  ...range(20, 30).map((x): Item => ['B:Roof_Side_02', x, 3.0, -2.57]),
-  ['B:Roof_Side_Corner_01', -20, 3.0, -15], ['B:Roof_Side_Corner_01', 30, 3.0, -15], ['B:Roof_Side_Corner_01', -20, 3.0, 15], ['B:Roof_Side_Corner_01', 20, 3.0, 15],
-  ['B:Roof_Side_Corner_01', 30, 3.0, -2.5],
+  ...range(-15, -2.5).map((z): Item => ['B:Roof_Side_01', 29.93, CAP_Y, z, -H]),
+  ...range(20, 30).map((x): Item => ['B:Roof_Side_02', x, CAP_Y, -2.57]),
+  ['B:Roof_Side_Corner_01', -20, CAP_Y + 0.008, -15], ['B:Roof_Side_Corner_01', 30, CAP_Y + 0.008, -15], ['B:Roof_Side_Corner_01', -20, CAP_Y + 0.008, 15], ['B:Roof_Side_Corner_01', 20, CAP_Y + 0.008, 15],
+  ['B:Roof_Side_Corner_01', 30, CAP_Y + 0.008, -2.5],
   ['B:Pillar_Exterior_01', -20.05, 0, -15.05], ['B:Pillar_Exterior_04', 30.05, 0, -15.05], ['B:Pillar_Exterior_03', -20.05, 0, 15.05, P], ['B:Pillar_Exterior_02', 20.05, 0, 15.05, P],
   ['B:Pillar_Exterior_02', 30.05, 0, -2.45, P],
   // downpipes

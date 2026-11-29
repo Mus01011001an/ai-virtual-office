@@ -2139,7 +2139,8 @@ def pallet():
 def rug(name, w, d, band=0.1, fringe=False):
     """Karpet: alas tebal 12 mm bertepi membulat, pita tepi beda warna, rumbai di sisi pendek (opsional)."""
     p = [box((w, d, 0.012), (0, 0, 0.006), 'Fabric2', 0.005, 2)]
-    p.append(box((w - 2 * band, d - 2 * band, 0.0125), (0, 0, 0.00625), 'Fabric', 0.003, 2))
+    # bidang tengah 3 mm lebih tebal dari pita tepi (dulu selisih 0,5 mm → kedip dari jauh)
+    p.append(box((w - 2 * band, d - 2 * band, 0.015), (0, 0, 0.0075), 'Fabric', 0.003, 2))
     if fringe:
         for sx in (-1, 1):
             p.append(box((0.04, d - 0.04, 0.004), (sx * (w / 2 + 0.02), 0, 0.002), 'Pages'))

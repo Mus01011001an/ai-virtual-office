@@ -10,7 +10,7 @@ import {
   FLOOR, ROOMS, WALL_RUNS, PIECE, piecePlacement, DESKS, STAFF_DESKS, MEETING_TABLE, MEETING_SEATS,
   WHITEBOARD, SOFA, LOUNGE_TABLE, KITCHEN_ISLAND, RECEPTION, RECEPTIONIST, LOBBY_SOFA, PLANTS,
   FLOOR_DECOR, WIDE, DOOR_OPEN, LARGE_DOOR_HALF, DESK_ROT, SOC_DESKS, roomAt, type WallStyle,
-  BILLIARD, COMMUNAL, WALL_H, MANAGER_DX, PANTRY_XFORM,
+  BILLIARD, COMMUNAL, WALL_H, MANAGER_DX, PANTRY_XFORM, type WallRun, type PieceKind,
 } from '../world/layout';
 import { Bookcase, StaffDesk, Workstation } from './Furniture';
 import { Fitout } from './Fitout';
@@ -44,6 +44,8 @@ interface Piece {
   blinds?: string; elevator?: boolean; pillar?: string; hide?: string[];
   /** Kaca ruang meeting: cermin satu arah, tanpa tirai. */
   mirror?: boolean;
+  /** Dinding dalam: [potong di x lokal 0, potong di ujung, panjang potongan, skala tinggi] — lihat trimFor. */
+  trim?: [number, number, number, number];
   /** Door leaves, the middle and half width of the opening (piece frame x), and whether there are light switches beside it. */
   door?: { leaves: Leaf[]; mid: number; half: number; switches: boolean };
 }
@@ -55,11 +57,42 @@ const double = (): Piece['door'] => ({
   leaves: [{ model: 'B:Door_Large_01_L', x: 2.5 - LARGE_DOOR_HALF, z: 0.11, swing: -1 }, { model: 'B:Door_Large_01_R', x: 2.5 + LARGE_DOOR_HALF, z: 0.11, swing: 1 }],
 });
 
+/**
+ * Pertemuan dinding berbentuk T (penyekat menempel dinding koridor / dinding luar): dulu ujung penyekat sebidang dengan
+ * muka dinding yang ditemuinya, dan puncaknya sebidang dengan puncak dinding itu → kedip (pemindai __zscan 2026-11-30).
+ * Dinding dalam kini dimundurkan 1,2 cm di ujung jalurnya (ujungnya tersembunyi di dalam tebal dinding yang ditemui)
+ * dan puncaknya sedikit lebih tinggi (dinding sepanjang z 1,5 mm, sepanjang x 3 mm) sehingga tidak pernah sebidang.
+ * Dinding keliling luar tidak diubah.
+ */
+const TRIM = 0.012;
+const isOuter = (run: WallRun) => {
+  const alongX = run.a[1] === run.b[1];
+  return alongX ? (Math.abs(run.a[1]) === 15 || (run.a[1] === -2.5 && Math.min(run.a[0], run.b[0]) >= 20)) : (run.a[0] === -20 || run.a[0] === 30);
+};
+function trimFor(run: WallRun, span: number, pos: [number, number, number], rot: number): Piece['trim'] {
+  if (isOuter(run)) return undefined;
+  const L = PIECE * span;
+  const end = (lx: number): [number, number] => [pos[0] + lx * Math.cos(rot), pos[2] - lx * Math.sin(rot)];
+  const at = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.01;
+  const ends = [run.a, run.b] as [number, number][];
+  const s0 = ends.some((e) => at(end(0), e)) ? TRIM : 0;
+  const s1 = ends.some((e) => at(end(L), e)) ? TRIM : 0;
+  const alongX = run.a[1] === run.b[1];
+  return [s0, s1, L, alongX ? 1.001 : 1.0005];
+}
+
 function wallPieces(): Piece[] {
   // Cycle through the variants (window frames, blind positions) so every one of them shows up somewhere.
   const counters: Record<string, number> = {};
   const cycle = <T,>(key: string, list: readonly T[]) => list[(counters[key] = (counters[key] ?? -1) + 1) % list.length];
   return WALL_RUNS.flatMap((run, r) => run.pieces.map((kind, i): Piece | null => {
+    const piece = makePiece(run, r, kind, i);
+    if (!piece) return null;
+    const wide = WIDE.has(kind);
+    return { ...piece, trim: trimFor(run, wide ? 2 : 1, piece.pos, piece.rot) };
+  }).filter((x): x is Piece => !!x));
+
+  function makePiece(run: WallRun, r: number, kind: PieceKind, i: number): Piece | null {
     if (kind === 'open' || kind === 'covered') return null;
     const wide = WIDE.has(kind);
     const p = piecePlacement(run, i, wide ? 2 : 1);
@@ -102,7 +135,7 @@ function wallPieces(): Piece[] {
       case 'lowgap': return { ...base, model: 'B:Wall_Brick_Door_01' };
     }
     return null;
-  }).filter((x): x is Piece => !!x));
+  }
 }
 
 /**
@@ -171,8 +204,10 @@ function Walls() {
     <>
       {pieces.map((p) => (
         <group key={p.key} position={p.pos} rotation-y={p.rot}>
-          <Prop name={p.model} scale={p.low ? [1, 0.36, 1] : 1} palette={p.palette} hide={p.hide} glass={p.mirror ? MIRROR_GLASS : undefined} />
-          {p.blinds && <Prop name={p.blinds} />}
+          <group position={[p.trim?.[0] ?? 0, 0, 0]} scale={p.trim ? [(p.trim[2] - p.trim[0] - p.trim[1]) / p.trim[2], p.trim[3], 1] : 1}>
+            <Prop name={p.model} scale={p.low ? [1, 0.36, 1] : 1} palette={p.palette} hide={p.hide} glass={p.mirror ? MIRROR_GLASS : undefined} />
+            {p.blinds && <Prop name={p.blinds} />}
+          </group>
           {p.pillar && <Prop name={p.pillar} />}
           {p.door && <Door p={p} />}
           {p.elevator && (
@@ -481,7 +516,8 @@ function Pantry() {
       <group position={PANTRY_XFORM.pos} rotation-y={PANTRY_XFORM.rot}><Kitchen /></group>
       <Prop name="Couch_06" position={[17.6, 0, -14.2]} />
       <Prop name="Lobby_Rug_01" position={[17.1, 0.005, -12.9]} scale={[0.85, 1, 0.75]} />
-      <Prop name="Rug_04" position={[15.6, 0.005, -13.0]} rot={Math.PI / 2} palette="02" />
+      {/* di atas karpet lobi (dulu sebidang → kedip) */}
+      <Prop name="Rug_04" position={[15.6, 0.014, -13.0]} rot={Math.PI / 2} palette="02" />
       <Prop name="Billiard_Table_01" position={[BILLIARD.x, 0, BILLIARD.z]} />
       <Prop name="Billiard_Lamp_01" position={[BILLIARD.x, WALL_H, BILLIARD.z]} />
       <Prop name="Billiard_CueRack_01" position={[19.845, 0, -7.8]} rot={-Math.PI / 2} />
@@ -639,7 +675,7 @@ function Lounge() {
       <Prop name="Couch_03" position={[SOFA.x, 0, SOFA.z]} rot={Math.PI} />
       <Prop name="CoffeeTable_02" position={[LOUNGE_TABLE.x, 0, LOUNGE_TABLE.z]} />
       <Prop name="Book_Magazine_02" position={[LOUNGE_TABLE.x - 0.2, 0.51, LOUNGE_TABLE.z]} rot={0.5} />
-      <Prop name="Fishtank_01" position={[-9.35, 0, 3.6]} rot={Math.PI / 2} />
+      <Prop name="Fishtank_01" position={[-9.3, 0, 3.6]} rot={Math.PI / 2} />
       <Prop name="Sign_Director_01" position={[-6.25, 2.6, -2.36]} />
       {/* second seating corner by the fish tank */}
       <Prop name="Rug_02" position={[-8.0, 0.005, 10.4]} palette="02" />
@@ -671,7 +707,7 @@ function Workspace() {
       {AGENT_IDS.filter((id) => id !== 'manager').map((id) => <Workstation key={id} id={id} x={DESKS[id].x} z={DESKS[id].z} />)}
       {STAFF_DESKS.map((d, i) => <StaffDesk key={i} x={d.x} z={d.z} seed={i + 2} empty={i % 4 === 3} />)}
       <Whiteboard />
-      <WallSign position={[WHITEBOARD.x, 2.84, WHITEBOARD.z + 0.05]} />
+      <WallSign position={[WHITEBOARD.x, 2.84, WHITEBOARD.z + 0.08]} />
       {/* rapi & lega (2026-11-29): lemari putih + rak suplai di dinding timur, kardus & tas di lantai, dan deret stasiun di
           belakang (kopi, meja treadmill, cetak, fotokopi, penghancur kertas, sekat) dihapus — lorong belakang dulu sempit */}
       <Prop name="WaterCooler_01" position={[19.5, 0, 8.4]} rot={-Math.PI / 2} />

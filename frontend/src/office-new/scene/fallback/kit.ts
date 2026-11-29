@@ -358,10 +358,11 @@ function doorLeaf(name: string) {
   if (/Glass_Door/.test(name)) {
     const frame = mat('#2b2b2f', { metal: 0.3 });
     r(g, mat(C.glassTint, { glass: true }), [0.17, 1.13], [0.05, 2.15], [0.11, 0.13]);
-    r(g, frame, [0.15, 1.15], [0, 0.06], [0.1, 0.14]);
-    r(g, frame, [0.15, 1.15], [2.14, 2.2], [0.1, 0.14]);
-    r(g, frame, [0.15, 0.19], [0, 2.2], [0.1, 0.14]);
-    r(g, frame, [1.11, 1.15], [0, 2.2], [0.1, 0.14]);
+    // tepi daun 2 mm di dalam kusen (dulu muka x 0,15 / 1,15 sebidang dengan ujung kusen dinding kaca → kedip)
+    r(g, frame, [0.152, 1.148], [0.006, 0.06], [0.1, 0.14]); // celah 6 mm di atas lantai (dulu sebidang lantai)
+    r(g, frame, [0.152, 1.148], [2.14, 2.2], [0.1, 0.14]);
+    r(g, frame, [0.152, 0.19], [0.006, 2.2], [0.1, 0.14]);
+    r(g, frame, [1.11, 1.148], [0.006, 2.2], [0.1, 0.14]);
     r(g, mat('#c9ccd0', { metal: 0.7 }), [1.0, 1.04], [0.9, 1.3], [0.06, 0.18]);
     return g;
   }
@@ -1028,7 +1029,8 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^WaterCooler/.test(n)) { const w = kit('water_cooler'); if (w) return w; }
   if (/^WaterCooler/.test(n)) { b(g, mat('#e8e4da'), 0.32, 1.0, 0.32); cyl(g, mat('#8fc3ef', { glass: true }), 0.14, 0.42, 0, 1.0); return g; }
   if (/^Fishtank_FX|^Fish_/.test(n)) return g; // air & ikan sudah di model akuarium
-  if (/^Fishtank/.test(n)) { const aq = kit('aquarium'); if (aq) return aq; }
+  // air akuarium tidak transparan (dulu dua lapis transparan 2 cm berganti urutan gambar → kedip)
+  if (/^Fishtank/.test(n)) { const aq = kit('aquarium', { Water: mat('#2f7f86', { rough: 0.08, smooth: true }) }); if (aq) return aq; }
   if (/^Fishtank/.test(n)) { b(g, mat('#2b2d31'), 1.2, 0.8, 0.45); b(g, mat('#4aa3d8', { emissive: '#1e6fa0', ei: 0.6 }), 1.15, 0.5, 0.4, 0, 0.8); return g; }
   // dapur Blender: kabinet berpintu & berpegangan, puncak batu gelap (+ bak cuci), lemari gantung
   if (/^Kitchen_Counter/.test(n)) { const kc = kit(/Sink/.test(n) ? 'kitchen_counter_sink' : 'kitchen_counter', { Laminate: mat('#e6e1d6', { rough: 0.5, smooth: true }), Stone: stoneMat('#4a4845') }); if (kc) return kc; }
@@ -1281,7 +1283,9 @@ export function fallbackProp(full: string, palette: string): THREE.Object3D {
     ?? (full === 'SM_Bld_Glass_Door_01' ? doorLeaf(short) : null)
     ?? signs(short) ?? furniture(short) ?? small(short) ?? new THREE.Group();
   BEVEL = false;
-  if (!full.startsWith('SM_Bld_')) addContactShadow(o);
+  // bayangan kontak hanya untuk benda di lantai: instalasi gantung/dinding (ducting, pipa, tray, talang, lampu) dulu ikut
+  // diberi, dan dua bayangan potongan bersebelahan sebidang di udara → kedip (pemindai __zscan 2026-11-30)
+  if (!full.startsWith('SM_Bld_') && !/Ducting|Pipe_|CableTray|Spouting|Light_|Sign_|Socket_|Card_Scanner|Keypad|FireAlarm|Elevator_Button/.test(short)) addContactShadow(o);
   o = mergeByMaterial(o);
   o.name = full;
   o.traverse((m) => {

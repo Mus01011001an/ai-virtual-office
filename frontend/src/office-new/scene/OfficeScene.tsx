@@ -29,6 +29,9 @@ import { MirrorGlassController } from './mirrorGlass';
 import { MeetingFloor } from './MeetingFloor';
 import { FrameDriver, Precompile } from './frameDriver';
 
+/** ?zscan: pemindai kedip (dev/zscan.ts) juga di build server. */
+const ZSCAN = new URLSearchParams(location.search).has('zscan');
+
 /** Warm room lights, like ceiling lamps: [x, z, intensity, distance]. */
 // Few, wide lights: every point light costs something on every pixel.
 const ROOM_LIGHTS: [number, number, number, number, string?][] = [
@@ -141,7 +144,7 @@ export function OfficeScene() {
       camera={{ position: PRESETS.overview.pos.toArray(), fov: 45, near: 0.1, far: 220 }}
       // high-performance: laptop Windows dengan 2 GPU memakai GPU utama, bukan GPU Intel bawaan (grafis sama)
       gl={{ antialias: false, toneMapping: THREE.NoToneMapping, stencil: false, preserveDrawingBuffer: !!RENDER, powerPreference: 'high-performance' }}
-      onCreated={(state) => { if (import.meta.env.DEV) (window as unknown as { __r3f: unknown }).__r3f = state; }}
+      onCreated={(state) => { if (import.meta.env.DEV || ZSCAN) (window as unknown as { __r3f: unknown }).__r3f = state; }}
       onPointerMissed={() => { if (mode === 'overview') select(null); }}
       onContextMenu={(e) => e.preventDefault()}
     >
