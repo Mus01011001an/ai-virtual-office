@@ -23,6 +23,7 @@ import { perf, usePerf } from './perf';
 import { skyFor } from './weather';
 import { Rain } from './Rain';
 import { sfx } from './sfx';
+import { RoomHover } from './RoomHover';
 
 /** Warm room lights, like ceiling lamps: [x, z, intensity, distance]. */
 // Few, wide lights: every point light costs something on every pixel.
@@ -223,6 +224,7 @@ export function OfficeScene() {
         <Player />
       </Suspense>
       <CameraDirector />
+      {mode === 'overview' && !RENDER && <RoomHover />}
       {RENDER && <RenderController />}
       {PERF_SHOT && <PerfProbe />}
 

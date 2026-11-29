@@ -1,6 +1,6 @@
 // Top bar ringkas: logo + status live, pilihan mode (ikon), ruangan / kamera dalam satu tombol, sembunyikan UI, menu ☰.
 // Semua menu tetap ada, tapi hanya muncul saat diklik (layar bersih).
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useOffice, type CameraPreset } from '../store/useOffice';
 import { ClaudeHookHelp } from './ClaudeHookHelp';
 import { getToken } from '../core/avo/api';
@@ -22,24 +22,6 @@ async function signOut() {
 
 const PRESET_LABEL: Record<CameraPreset, string> = { overview: 'Whole building', workspace: 'Workspace', meeting: 'Meeting room', manager: 'Manager office', lounge: 'Lounge', kitchen: 'Kitchen', security: 'Cyber Security' };
 const chip = 'flex h-8 items-center gap-1.5 rounded-xl border border-line bg-[rgb(14_17_26/0.72)] px-2 text-[12px] font-semibold text-ink/85 hover:bg-white/10 hover:text-ink';
-
-/** Menu tarik-turun kecil: tertutup saat klik di luar. */
-function Menu({ button, children, width = 'w-56', title }: { button: ReactNode; children: (close: () => void) => ReactNode; width?: string; title: string }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const off = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    window.addEventListener('pointerdown', off);
-    return () => window.removeEventListener('pointerdown', off);
-  }, [open]);
-  return (
-    <div ref={box} className="relative">
-      <button onClick={() => setOpen(!open)} className={`${chip} ${open ? 'bg-white/12 text-ink' : ''}`} title={title} aria-label={title}>{button}</button>
-      {open && <div className={`panel absolute right-0 top-10 z-50 p-2 text-[12.5px] ${width}`}>{children(() => setOpen(false))}</div>}
-    </div>
-  );
-}
 
 const GFX_OPTIONS: { id: GfxChoice; label: string; hint: string }[] = [
   { id: 'auto', label: 'Auto', hint: 'Picks for this device' },
@@ -223,13 +205,16 @@ export function TopBar() {
         ))}
       </div>
 
+      {/* ruangan: semua pilihan langsung berjajar (dulu dropdown); bergeser horizontal di layar sempit */}
       {s.mode === 'overview' && (
-        <Menu title="Go to a room" width="w-44" button={<><Icon name="pin" size={15} /><span className="hidden sm:inline">{s.preset === 'overview' ? 'Rooms' : PRESET_LABEL[s.preset]}</span></>}>
-          {(close) => (Object.keys(PRESET_LABEL) as CameraPreset[]).map((p) => (
-            <button key={p} onClick={() => { s.goPreset(p); close(); }}
-              className={`block w-full rounded-md px-2 py-1.5 text-left hover:bg-white/10 ${s.preset === p ? 'font-semibold text-ink' : 'text-ink/80'}`}>{PRESET_LABEL[p]}</button>
+        <div className="no-scrollbar flex h-8 min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-line bg-[rgb(14_17_26/0.72)] p-0.5">
+          {(Object.keys(PRESET_LABEL) as CameraPreset[]).map((p) => (
+            <button key={p} onClick={() => s.goPreset(p)}
+              className={`h-7 shrink-0 whitespace-nowrap rounded-[9px] px-2 text-[12px] font-semibold transition ${s.preset === p ? 'bg-white/15 text-ink' : 'text-ink/65 hover:bg-white/8 hover:text-ink'}`}>
+              {PRESET_LABEL[p]}
+            </button>
           ))}
-        </Menu>
+        </div>
       )}
       {s.mode === 'life' && (
         <button onClick={() => s.setCameraStyle(s.cameraStyle === 'third' ? 'first' : 'third')} className={chip} title="1st / 3rd person (V)">

@@ -689,3 +689,14 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
   - pistol mainan `SM_Wep_*`, konsol, joystick, kue ulang tahun;
   - penyedot debu (beserta collider di `layout.ts`), tanda "Out of order", telepon putar, kapak darurat;
   - CD/DVD/VCR/VHS.
+
+## 43. Overview: pilihan ruangan berjajar + sorot ruangan saat hover; langkah kaki pemain kembali (2026-11-29)
+
+- Top bar mode Overview (`ui/TopBar.tsx`):
+  - Dropdown "Rooms" (komponen `Menu`, kini dihapus) diganti deretan tombol langsung: Whole building, Workspace, Meeting room, Manager office, Lounge, Kitchen, Cyber Security.
+  - Tombol yang aktif disorot. Di layar sempit deretan ini bisa digeser horizontal (`no-scrollbar`).
+- `scene/RoomHover.tsx` (hanya mode Overview, dipasang di `OfficeScene`):
+  - Kursor di-raycast ke bidang lantai, lalu `roomAt` menentukan ruangan di bawahnya.
+  - Ruangan itu diberi lantai biru tipis, garis tepi di lantai dan di atas dinding (terlihat dari atas), serta label namanya.
+  - Ruangan yang punya preset kamera (`ROOM_PRESET`: Workspace, Meeting, Manager, Lounge, Kitchen, Cyber Security) menampilkan "Click to view"; klik memindahkan kamera ke sana. Klik pada agen tetap memilih agen dan kamera tidak pindah.
+- Bug langkah kaki: langkah pemain sendiri berada tepat di posisi pendengar (`sfx.setListener` = posisi pemain), sehingga pan kiri/kanan di `voice()` (`scene/sfx.ts`) membagi dengan jarak datar 0. Hasilnya NaN, `AudioParam` melempar error di `useFrame`, dan langkah pemain senyap. Sekarang pan bernilai 0 bila jarak datar di bawah 5 cm.

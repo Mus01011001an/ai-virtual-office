@@ -103,7 +103,10 @@ function voice(x: number, z: number, vol: number): AudioNode | null {
   g.gain.value = vol / (1 + (d / 2.2) ** 2);
   const pan = ctx.createStereoPanner();
   // kanan kamera = (-fz, fx)
-  pan.pan.value = d > 0.01 ? Math.max(-0.85, Math.min(0.85, (dx * -listener.fz + dz * listener.fx) / Math.hypot(dx, dz))) : 0;
+  // langkah pemain sendiri (orang pertama) tepat di posisi pendengar → jarak datar 0; dulu dibagi 0 = NaN → AudioParam
+  // melempar error dan langkah pemain senyap. Di bawah 5 cm: tengah.
+  const flat = Math.hypot(dx, dz);
+  pan.pan.value = flat > 0.05 ? Math.max(-0.85, Math.min(0.85, (dx * -listener.fz + dz * listener.fx) / flat)) : 0;
   g.connect(pan).connect(master);
   return g;
 }
