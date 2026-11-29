@@ -585,3 +585,11 @@ diffuser LED) untuk `Ceiling_Panel_Light_*`; `ac_cassette` (kisi tengah + 4 cela
 `ac_split` (badan membulat, celah hembus berbilah, lampu indikator; dimajukan 23 cm dari dinding) untuk
 `Aircon_*`/`AirVent_*`; `bollard` (tiang baja berkepala bulat + cincin cahaya) untuk `Pole_0N`; `corkboard`
 (bingkai kayu, gabus, kertas & catatan berpaku warna) untuk `CorkBoard_*`.
+
+## 35. Barang kecil meja & plafon (2026-11-29)
+
+`props.py`: `desk_lamp` (alas bulat, 2 lengan bersendi, kap kerucut bercahaya; warna per varian) untuk
+`Desklamp_*`/`DeskLamp_*`; `desk_phone` (badan miring, gagang, keypad, layar) untuk `Phone_Desk_*`/
+`Phone_Conference_*`; `headphones` untuk `Headphones_*`/`Headset_*`; `security_camera` (pelat, lengan, badan peluru,
+kap, lensa) untuk `Security_Camera_*`; `smoke_detector` untuk `Fire_Detector_*`/`Sprinkler`; `projector` (lensa,
+kisi) untuk `Projector_0*` (versi plafon digantung 25 cm). Sebelumnya semua kotak kecil berwarna (`small()` SIZE).

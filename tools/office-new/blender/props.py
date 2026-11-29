@@ -848,6 +848,60 @@ def corkboard(W=1.26, H=0.86, seed=91):
         p.append(sphere(0.008, (x, -0.022, z + h / 2 - 0.02), R.choice(('Can1', 'Can2', 'Can3')), segs=8, rings=4))
     return model('corkboard', p)
 
+
+# ------------------------------------------------------------------ barang kecil meja & plafon
+def desk_lamp():
+    """Lampu meja berlengan: alas bulat, 2 lengan bersendi, kap kerucut dengan cahaya (menghadap depan-bawah)."""
+    p = [cyl(0.075, 0.02, (0, 0, 0.01), 'Metal', 24, bevel=0.004)]
+    a = (0, 0.02, 0.02); b = (0, -0.02, 0.27); c = (0, -0.2, 0.42)
+    p.append(rod(a, b, 0.008, 'Metal', 8)); p.append(rod(b, c, 0.008, 'Metal', 8))
+    p.append(sphere(0.014, b, 'Chrome', segs=10, rings=6))
+    p.append(cyl(0.07, 0.11, (0, -0.24, 0.38), 'Metal', 20, r2=0.025, rot=(-0.6, 0, 0)))
+    p.append(cyl(0.06, 0.004, (0, -0.268, 0.335), 'Glow', 16, rot=(-0.6, 0, 0)))
+    return model('desk_lamp', p)
+
+
+def desk_phone():
+    p = [box((0.2, 0.2, 0.05), (0, 0, 0.03), 'Plastic', 0.012, 2, rot=(0.15, 0, 0))]
+    p.append(box((0.05, 0.19, 0.035), (-0.06, 0.0, 0.07), 'Plastic', 0.015, 3, rot=(0.15, 0, 0)))
+    for r_ in range(4):
+        for c_ in range(3):
+            p.append(box((0.018, 0.016, 0.006), (0.02 + c_ * 0.025, -0.05 + r_ * 0.025, 0.058 + r_ * 0.004), 'Keys'))
+    p.append(box((0.06, 0.03, 0.004), (0.045, 0.06, 0.07), 'GlowBlue', rot=(0.15, 0, 0)))
+    return model('desk_phone', p)
+
+
+def headphones():
+    p = [torus(0.085, 0.01, (0, 0, 0.1), 'Plastic', rot=(math.pi / 2, 0, 0), seg=24, ring=6)]
+    for sx in (-1, 1):
+        p.append(cyl(0.045, 0.035, (sx * 0.085, 0, 0.03), 'Plastic', 18, rot=(0, math.pi / 2, 0), bevel=0.008))
+    return model('headphones', p)
+
+
+def security_camera():
+    """CCTV: pelat dinding, lengan, badan peluru dengan kap & lensa. Menempel di +Y, mengarah ke -Y bawah."""
+    p = [box((0.08, 0.02, 0.12), (0, 0.01, 0), 'Laminate', 0.006)]
+    p.append(rod((0, 0.0, 0), (0, -0.12, -0.03), 0.012, 'Laminate', 8))
+    p.append(cyl(0.035, 0.2, (0, -0.2, -0.05), 'Laminate', 16, rot=(math.pi / 2 + 0.3, 0, 0), bevel=0.006))
+    p.append(box((0.09, 0.22, 0.01), (0, -0.2, -0.008), 'Laminate', 0.004, rot=(0.3, 0, 0)))
+    p.append(cyl(0.022, 0.006, (0, -0.296, -0.08), 'Glass', 14, rot=(math.pi / 2 + 0.3, 0, 0)))
+    return model('security_camera', p)
+
+
+def smoke_detector():
+    p = [cyl(0.06, 0.03, (0, 0, -0.015), 'Laminate', 24, bevel=0.008)]
+    p.append(cyl(0.004, 0.003, (0.03, 0, -0.031), 'Can1', 8))
+    return model('smoke_detector', p)
+
+
+def projector():
+    p = [box((0.3, 0.24, 0.09), (0, 0, 0.045), 'Laminate', 0.02, 3)]
+    p.append(cyl(0.035, 0.03, (0.08, -0.125, 0.045), 'Plastic', 18, rot=(math.pi / 2, 0, 0)))
+    p.append(cyl(0.028, 0.004, (0.08, -0.141, 0.045), 'Glass', 18, rot=(math.pi / 2, 0, 0)))
+    for k in range(6):
+        p.append(box((0.004, 0.1, 0.05), (-0.06 + k * 0.016, -0.121, 0.045), 'Grille'))
+    return model('projector', p)
+
 def build():
     reception_desk()
     sofa_3()
@@ -921,3 +975,9 @@ def build():
     ac_split()
     bollard()
     corkboard()
+    desk_lamp()
+    desk_phone()
+    headphones()
+    security_camera()
+    smoke_detector()
+    projector()

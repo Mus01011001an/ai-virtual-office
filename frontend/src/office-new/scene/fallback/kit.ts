@@ -761,6 +761,13 @@ function small(n: string): THREE.Object3D | null {
   if (hit(/^Kettle/)) { cyl(g, mat('#cfd2d6', { metal: 0.8, rough: 0.25, smooth: true }), 0.08, 0.2, 0, 0.02, 0, CONE); cyl(g, mat('#2b2d31'), 0.1, 0.02); r(g, mat('#2b2d31'), [-0.02, 0.02], [0.12, 0.2], [-0.11, -0.08]); return g; }
   if (hit(/^Toaster/)) { b(g, mat('#c9ccd0', { metal: 0.7, rough: 0.3 }), 0.28, 0.18, 0.16); for (const x of [-0.05, 0.05]) r(g, mat('#14161a'), [x - 0.025, x + 0.025], [0.175, 0.182], [-0.06, 0.06]); return g; }
   if (hit(/^Blender_/)) { b(g, mat('#2b2d31'), 0.15, 0.1, 0.15); cyl(g, mat(C.glassTint, { glass: true }), 0.06, 0.22, 0, 0.1); cyl(g, mat('#2b2d31'), 0.063, 0.03, 0, 0.32); return g; }
+  // barang kecil (Blender): lampu meja berlengan, telepon meja, headphone, CCTV, detektor asap, proyektor
+  if (hit(/^(Desklamp|DeskLamp)/)) { const dl = kit('desk_lamp', { Metal: mat(['#2b2d31', '#e8e4da', '#3f5e44', '#b48f58'][n.length % 4], { rough: 0.4, metal: 0.4, smooth: true }), Glow: mat('#fff2d8', { emissive: '#ffd8a0', ei: 1.2 }) }); if (dl) return dl; }
+  if (hit(/^Phone_Desk|^Phone_Conference/)) { const ph = kit('desk_phone'); if (ph) return ph; }
+  if (hit(/^(Headphones|Headset)/)) { const hp = kit('headphones'); if (hp) return hp; }
+  if (hit(/^Security_Camera/)) { const sc = kit('security_camera', { Laminate: mat('#e9e7e1', { rough: 0.5, smooth: true }) }); if (sc) { const g2 = new THREE.Group(); sc.rotation.y = Math.PI; sc.position.y = -0.12; g2.add(sc); return g2; } }
+  if (hit(/^(Fire_Detector|Sprinkler)/)) { const sd = kit('smoke_detector', { Laminate: mat('#e9e7e1', { rough: 0.5, smooth: true }) }); if (sd) return sd; }
+  if (hit(/^Projector_0/)) { const pj = kit('projector', { Laminate: mat('#e9e7e1', { rough: 0.5, smooth: true }) }); if (pj) { if (/Ceiling/.test(n)) pj.position.y = -0.25; return pj; } }
   if (hit(/^FruitBowl/)) { cyl(g, mat('#e8e2d6', { rough: 0.4, smooth: true }), 0.13, 0.06, 0, 0, 0, CONE); for (const [x, z, c] of [[-0.05, 0, '#b8352b'], [0.05, 0.03, '#d98a2b'], [0.01, -0.06, '#7a9a3a'], [0.04, -0.03, '#b8352b']] as [number, number, string][]) ball(g, mat(c, { rough: 0.5, smooth: true }), [0.07, 0.07, 0.07], [x, 0.07, z]); return g; }
   if (hit(/^Dishes/)) { for (let i = 0; i < 3; i++) cyl(g, mat('#efebe4', { rough: 0.35, smooth: true }), 0.12, 0.012, 0, i * 0.014); return g; }
   if (hit(/^Coffee_Tray/)) { b(g, mat('#a8875e'), 0.3, 0.02, 0.3); for (const [x, z] of [[-0.07, -0.07], [0.07, -0.07], [-0.07, 0.07], [0.07, 0.07]]) { cyl(g, mat('#efe9dd'), 0.045, 0.16, x, 0.02, z); cyl(g, mat('#2a3b5a'), 0.047, 0.05, x, 0.08, z); } return g; }
