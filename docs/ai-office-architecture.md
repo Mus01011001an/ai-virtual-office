@@ -617,3 +617,15 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
   `paper_pile`.
 - `projector_screen` (`ProjectorScreen_*`, gulungan + layar turun; `_Up` = gulungan saja, `_01` dinaikkan 0,9 m),
   `electric_panel` (`Wall_Electronics*`).
+
+## 38. Cermin, rak dinding, server, kulkas mini, troli, barang kantor & dapur (2026-11-29)
+
+`props.py` (material baru `Mirror`), hook di awal `furniture()` (`fhooks`) dan `small()` (`hooks`):
+- `bathroom_mirror` (bingkai baja sudut membulat, pusat 1,55 m), rak dinding `shelf_wall_c` (`Shelf_Wall_01`, 3 tingkat
+  di tengah pivot), `shelf_wall_3` (`_02`, 3 tingkat ke depan dari dinding), `shelf_wall_1` (`_03`, 1 papan + siku).
+- Ruang server/gudang: `server_node` (bezel, ventilasi, LED), `ups_cabinet` (`Powerbox_01`; `PowerBox_02` =
+  `electric_panel`), `utility_cart` (`Cart_0*`, 3 rak + roda), `mini_fridge`, `fluorescent` (`Light_Fluorescent*`).
+- Kantor: `crt_monitor`, `ohp` (`OHP_01`, dulu kotak 0,6×0,8 m), `typewriter`, `fax_machine` (`FaxMachine*`/
+  `Printer_Mini*`), `printer_3d`, `laptop_stand`, `desk_treadmill` (alas treadmill + meja berdiri 1,03 m — laptop di
+  atasnya tidak lagi melayang), `fan_desk`, `briefcase`.
+- Dapur: `knife_block` (`Knife_Holder*`), `pan` (`Pan_0*`), `chopping_board`, `milk_carton` (`Milk*`).

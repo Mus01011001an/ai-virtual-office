@@ -3,6 +3,7 @@
 # Semua buatan sendiri (CC0 milik project). Dibangun lewat build.py.
 import math
 
+import bpy
 import mathutils
 
 from lib import box, cyl, leaf, model, prism, rng, rod, rounded_rect, screen, sphere, stadium, torus
@@ -1203,6 +1204,229 @@ def coffee_tray():
     return model('coffee_tray', p)
 
 
+# ---- batch 2 2026-11-29: cermin, rak dinding, server, kulkas mini, CRT, troli, OHP, lampu TL, kantor & dapur kecil
+def bathroom_mirror():
+    p = [prism(rounded_rect(0.62, 0.82, 0.06), 0.0, 0.012, 'Steel', bevel=0.003, name='mframe')]
+    p.append(prism(rounded_rect(0.58, 0.78, 0.045), 0.011, 0.016, 'Mirror', name='mglass'))
+    o = model('bathroom_mirror', p)
+    o.rotation_euler = (math.pi / 2, 0, 0)
+    o.location = (0, 0, 1.55)
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    return o
+
+
+def _plank(p, w, d, y, z):
+    p.append(box((w, d, 0.025), (0, y, z - 0.0125), 'Wood', 0.004))
+
+
+def shelf_wall(name, tiers, centered=False):
+    p = []
+    d = 0.26
+    y = 0.0 if centered else -0.03 - d / 2
+    for z in tiers:
+        _plank(p, 0.9, d, y, z)
+    if len(tiers) > 1:
+        top, bot = max(tiers), min(tiers) - 0.025
+        for sx in (-1, 1):
+            p.append(box((0.02, d, top - bot), (sx * 0.44, y, (top + bot) / 2), 'Metal', 0.003))
+    else:
+        for sx in (-1, 1):
+            p.append(box((0.02, 0.012, 0.16), (sx * 0.32, -0.006, -0.1), 'Metal', 0.002))
+            p.append(rod((sx * 0.32, -0.01, -0.17), (sx * 0.32, -0.22, -0.03), 0.007, 'Metal', 8))
+    return model(name, p)
+
+
+def server_node():
+    p = [box((0.45, 0.6, 0.088), (0, 0, 0.044), 'Metal', 0.004)]
+    p.append(box((0.45, 0.012, 0.088), (0, -0.303, 0.044), 'Grille', 0.002))
+    for k in range(10):
+        p.append(box((0.012, 0.004, 0.06), (-0.17 + k * 0.026, -0.31, 0.044), 'Metal'))
+    for k in range(3):
+        p.append(box((0.008, 0.004, 0.006), (0.15 + k * 0.016, -0.311, 0.07), 'GlowGreen' if k else 'GlowBlue'))
+    for sx in (-1, 1):
+        p.append(box((0.02, 0.01, 0.07), (sx * 0.215, -0.312, 0.044), 'Chrome', 0.002))
+    return model('server_node', p)
+
+
+def mini_fridge():
+    p = [box((0.5, 0.48, 0.85), (0, 0.01, 0.43), 'Metal', 0.015, 3)]
+    p.append(box((0.48, 0.03, 0.82), (0, -0.24, 0.43), 'Metal', 0.012, 3))
+    p.append(box((0.022, 0.025, 0.3), (0.2, -0.265, 0.6), 'Chrome', 0.008))
+    p.append(box((0.08, 0.002, 0.02), (-0.15, -0.256, 0.8), 'Chrome'))
+    for sx in (-1, 1):
+        p.append(cyl(0.02, 0.01, (sx * 0.2, 0, 0.005), 'Plastic', 10))
+    return model('mini_fridge', p)
+
+
+def crt_monitor():
+    p = [box((0.4, 0.06, 0.36), (0, -0.17, 0.21), 'Shell', 0.015, 3)]
+    p.append(prism(rounded_rect(0.3, 0.28, 0.06, 0, 0.03), 0.06, 0.34, 'Shell', bevel=0.02, name='crtback'))
+    p.append(box((0.22, 0.2, 0.03), (0, 0, 0.015), 'Shell', 0.01))
+    p.append(screen(0.3, 0.24, (0, -0.2015, 0.22)))
+    p.append(cyl(0.006, 0.003, (0.16, -0.201, 0.06), 'GlowGreen', 8, rot=(math.pi / 2, 0, 0)))
+    return model('crt_monitor', p)
+
+
+def utility_cart():
+    p = []
+    for z in (0.18, 0.5, 0.82):
+        p.append(box((0.95, 0.5, 0.03), (0, 0, z), 'Plastic', 0.012))
+        p.append(box((0.92, 0.47, 0.012), (0, 0, z + 0.018), 'Keys'))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(cyl(0.016, 0.72, (sx * 0.45, sy * 0.22, 0.47), 'Chrome', 10))
+            p.append(cyl(0.035, 0.03, (sx * 0.45, sy * 0.22, 0.04), 'Plastic', 14, rot=(0, math.pi / 2, 0)))
+            p.append(box((0.04, 0.04, 0.05), (sx * 0.45, sy * 0.22, 0.09), 'Chrome'))
+    p.append(rod((0.47, -0.2, 0.82), (0.55, -0.2, 0.95), 0.012, 'Chrome', 8))
+    p.append(rod((0.47, 0.2, 0.82), (0.55, 0.2, 0.95), 0.012, 'Chrome', 8))
+    p.append(cyl(0.014, 0.44, (0.55, 0, 0.95), 'Plastic', 10, rot=(math.pi / 2, 0, 0)))
+    return model('utility_cart', p)
+
+
+def ohp():
+    p = [box((0.36, 0.36, 0.11), (0, 0, 0.055), 'Laminate', 0.012, 3)]
+    p.append(box((0.3, 0.3, 0.004), (0, 0, 0.111), 'Glass'))
+    p.append(box((0.04, 0.04, 0.38), (0, 0.2, 0.3), 'Plastic', 0.006))
+    p.append(box((0.1, 0.12, 0.08), (0, 0.13, 0.5), 'Plastic', 0.015))
+    p.append(cyl(0.035, 0.03, (0, 0.06, 0.5), 'Glass', 16, rot=(math.pi / 2, 0, 0)))
+    return model('ohp', p)
+
+
+def fluorescent():
+    p = [box((1.22, 0.16, 0.05), (0, 0, -0.025), 'Laminate', 0.006)]
+    p.append(box((1.18, 0.12, 0.012), (0, 0, -0.053), 'Glow', 0.004))
+    for sx in (-1, 1):
+        p.append(cyl(0.002, 0.25, (sx * 0.5, 0, 0.125), 'Steel', 6))
+    return model('fluorescent', p)
+
+
+def typewriter():
+    p = [box((0.42, 0.34, 0.07), (0, 0.02, 0.035), 'Metal', 0.02, 3)]
+    p.append(box((0.38, 0.12, 0.08), (0, 0.11, 0.1), 'Metal', 0.025, 3))
+    p.append(cyl(0.022, 0.46, (0, 0.15, 0.15), 'Plastic', 16, rot=(0, math.pi / 2, 0)))
+    p.append(box((0.21, 0.002, 0.16), (0, 0.17, 0.22), 'Paper', rot=(-0.25, 0, 0)))
+    for r_ in range(4):
+        for c_ in range(11):
+            p.append(cyl(0.009, 0.006, (-0.15 + c_ * 0.03 + r_ * 0.008, -0.12 + r_ * 0.03, 0.073 + r_ * 0.008), 'Keys', 10))
+    return model('typewriter', p)
+
+
+def fax_machine():
+    p = [box((0.36, 0.3, 0.1), (0, 0, 0.05), 'Laminate', 0.012, 3)]
+    p.append(box((0.24, 0.12, 0.06), (0, 0.1, 0.12), 'Laminate', 0.01, rot=(0.4, 0, 0)))
+    p.append(box((0.2, 0.08, 0.002), (0, -0.05, 0.101), 'Keys'))
+    p.append(box((0.08, 0.03, 0.002), (0.1, -0.12, 0.101), 'Screen'))
+    p.append(rod((-0.13, 0.03, 0.08), (-0.13, -0.1, 0.11), 0.016, 'Plastic', 10))
+    p.append(box((0.04, 0.09, 0.05), (-0.13, 0.05, 0.12), 'Plastic', 0.01))
+    p.append(box((0.03, 0.06, 0.05), (-0.13, -0.12, 0.12), 'Plastic', 0.01))
+    return model('fax_machine', p)
+
+
+def printer_3d():
+    p = [box((0.42, 0.42, 0.06), (0, 0, 0.03), 'Metal', 0.008)]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(box((0.025, 0.025, 0.42), (sx * 0.2, sy * 0.2, 0.27), 'Metal', 0.003))
+    p.append(box((0.42, 0.42, 0.025), (0, 0, 0.47), 'Metal', 0.004))
+    p.append(box((0.3, 0.3, 0.008), (0, 0, 0.12), 'Grille'))
+    p.append(box((0.38, 0.02, 0.02), (0, 0, 0.32), 'Chrome'))
+    p.append(box((0.06, 0.06, 0.06), (0.03, 0, 0.29), 'Can3', 0.006))
+    p.append(cyl(0.035, 0.07, (0, 0, 0.16), 'Red', 16))
+    p.append(box((0.07, 0.004, 0.04), (0.12, -0.211, 0.03), 'Screen'))
+    return model('printer_3d', p)
+
+
+def knife_block():
+    p = [box((0.11, 0.17, 0.2), (0, 0.02, 0.1), 'Wood', 0.01, rot=(-0.25, 0, 0))]
+    for k in range(4):
+        p.append(cyl(0.011, 0.08, (-0.035 + k * 0.023, 0.06 - k * 0.012, 0.23), 'Plastic', 10, rot=(-0.25, 0, 0), bevel=0.003))
+    return model('knife_block', p)
+
+
+def pan():
+    p = [cyl(0.13, 0.045, (0, 0, 0.0225), 'Metal', 28, r2=0.14)]
+    p.append(cyl(0.12, 0.003, (0, 0, 0.007), 'Keys', 28))
+    p.append(rod((0.13, 0, 0.035), (0.33, 0, 0.06), 0.012, 'Plastic', 10))
+    return model('pan', p)
+
+
+def chopping_board():
+    p = [prism(rounded_rect(0.4, 0.26, 0.03), 0, 0.02, 'Wood', bevel=0.004, name='board')]
+    p.append(cyl(0.015, 0.03, (0.16, 0, 0.01), 'Plastic', 12))
+    p.append(sphere(0.035, (-0.05, 0.03, 0.04), 'Red', scale=(1, 1, 0.9)))
+    p.append(cyl(0.03, 0.01, (0.05, -0.04, 0.025), 'Leaf2', 14))
+    return model('chopping_board', p)
+
+
+def milk_carton():
+    p = [box((0.07, 0.07, 0.18), (0, 0, 0.09), 'Paper', 0.002)]
+    p.append(prism([(-0.035, -0.035), (0.035, -0.035), (0.035, 0.035), (-0.035, 0.035)], 0.18, 0.181, 'Paper', name='mc'))
+    p.append(box((0.07, 0.07, 0.04), (0, 0, 0.2), 'Paper', rot=(0.0, 0, 0)))
+    p.append(box((0.072, 0.072, 0.05), (0, 0, 0.07), 'Can2'))
+    p.append(cyl(0.012, 0.012, (0.015, -0.02, 0.226), 'Can2', 10))
+    return model('milk_carton', p)
+
+
+def laptop_stand():
+    p = [box((0.26, 0.24, 0.006), (0, 0, 0.2), 'Steel', 0.002, rot=(0.12, 0, 0))]
+    for sx in (-1, 1):
+        p.append(box((0.012, 0.2, 0.012), (sx * 0.1, 0, 0.006), 'Steel', 0.003))
+        p.append(rod((sx * 0.1, 0.06, 0.01), (sx * 0.1, -0.02, 0.19), 0.008, 'Steel', 8))
+    return model('laptop_stand', p)
+
+
+def desk_treadmill():
+    p = [box((0.72, 1.5, 0.1), (0, 0, 0.05), 'Metal', 0.02, 3)]
+    p.append(box((0.5, 1.36, 0.012), (0, 0, 0.106), 'Keys'))
+    for sx in (-1, 1):
+        p.append(box((0.05, 0.08, 0.94), (sx * 0.38, 0.1, 0.5), 'Metal', 0.01))
+        p.append(box((0.08, 0.5, 0.03), (sx * 0.38, 0.1, 0.015), 'Metal', 0.008))
+    p.append(box((1.0, 0.56, 0.03), (0, 0.1, 1.015), 'Laminate', 0.006))
+    p.append(box((0.12, 0.004, 0.05), (0.3, -0.18, 0.985), 'Screen'))
+    return model('desk_treadmill', p)
+
+
+def fan_desk():
+    p = [cyl(0.09, 0.025, (0, 0, 0.0125), 'Laminate', 24, bevel=0.006)]
+    p.append(cyl(0.012, 0.2, (0, 0, 0.12), 'Chrome', 10))
+    p.append(sphere(0.04, (0, 0.03, 0.24), 'Laminate', scale=(1, 1.3, 1)))
+    p.append(torus(0.13, 0.004, (0, -0.02, 0.24), 'Chrome', rot=(math.pi / 2, 0, 0), seg=32, ring=6))
+    p.append(torus(0.13, 0.004, (0, -0.07, 0.24), 'Chrome', rot=(math.pi / 2, 0, 0), seg=32, ring=6))
+    for k in range(8):
+        a = k * math.pi / 4
+        p.append(rod((math.cos(a) * 0.13, -0.02, 0.24 + math.sin(a) * 0.13), (math.cos(a) * 0.12, -0.075, 0.24 + math.sin(a) * 0.12), 0.003, 'Chrome', 6))
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        b_ = box((0.05, 0.004, 0.1), (math.cos(a) * 0.055, -0.045, 0.24 + math.sin(a) * 0.055), 'Plastic', rot=(0, -a + math.pi / 2, 0))
+        p.append(b_)
+    p.append(cyl(0.02, 0.02, (0, -0.05, 0.24), 'Laminate', 14, rot=(math.pi / 2, 0, 0)))
+    return model('fan_desk', p)
+
+
+def briefcase():
+    p = [box((0.42, 0.11, 0.31), (0, 0, 0.155), 'Leather', 0.02, 3)]
+    p.append(box((0.43, 0.115, 0.006), (0, 0, 0.24), 'Leather'))
+    for sx in (-1, 1):
+        p.append(box((0.03, 0.12, 0.025), (sx * 0.1, 0, 0.255), 'Brass', 0.003))
+        p.append(rod((sx * 0.05, 0, 0.31), (sx * 0.06, 0, 0.35), 0.008, 'Leather', 8))
+    p.append(cyl(0.008, 0.12, (0, 0, 0.355), 'Leather', 10, rot=(0, math.pi / 2, 0)))
+    return model('briefcase', p)
+
+
+def ups_cabinet():
+    p = [box((0.6, 0.8, 1.1), (0, 0, 0.55), 'Metal', 0.01, 3)]
+    p.append(box((0.56, 0.01, 1.04), (0, -0.4, 0.55), 'Grille', 0.003))
+    p.append(box((0.14, 0.004, 0.08), (0, -0.407, 0.92), 'Screen'))
+    for k in range(3):
+        p.append(box((0.012, 0.004, 0.012), (-0.05 + k * 0.05, -0.407, 0.85), 'GlowGreen' if k < 2 else 'GlowBlue'))
+    for k in range(8):
+        p.append(box((0.44, 0.004, 0.01), (0, -0.407, 0.15 + k * 0.08), 'Metal'))
+    return model('ups_cabinet', p)
+
+
 def build():
     reception_desk()
     sofa_3()
@@ -1313,3 +1537,25 @@ def build():
     bottle()
     can()
     coffee_tray()
+    bathroom_mirror()
+    shelf_wall('shelf_wall_1', [0.0])
+    shelf_wall('shelf_wall_3', [0.0, 0.33, 0.66])
+    shelf_wall('shelf_wall_c', [0.04, 0.28, 0.53], centered=True)
+    server_node()
+    mini_fridge()
+    crt_monitor()
+    utility_cart()
+    ohp()
+    fluorescent()
+    typewriter()
+    fax_machine()
+    printer_3d()
+    knife_block()
+    pan()
+    chopping_board()
+    milk_carton()
+    laptop_stand()
+    desk_treadmill()
+    fan_desk()
+    briefcase()
+    ups_cabinet()
