@@ -1513,6 +1513,81 @@ def mic_desk():
     return model('mic_desk', p)
 
 
+def pool_table():
+    """Meja biliar 7 kaki: panjang sepanjang X (2.4 x 1.36), permukaan kain z 0.765, bola tersusun di titik kaki."""
+    L, W, bed = 2.12, 1.08, 0.765
+    p = [box((2.3, 1.26, 0.2), (0, 0, 0.655), 'WoodDark', 0.012)]
+    p.append(box((L + 0.02, W + 0.02, 0.04), (0, 0, bed - 0.02), 'Felt'))
+    # bantalan karet berlapis kain, putus di tiap lubang
+    for sy in (-1, 1):
+        for sx in (-1, 1):
+            p.append(box((0.92, 0.05, 0.035), (sx * 0.52, sy * (W / 2 - 0.025), bed + 0.0175), 'Felt', 0.006))
+    for sx in (-1, 1):
+        p.append(box((0.05, 0.9, 0.035), (sx * (L / 2 - 0.025), 0, bed + 0.0175), 'Felt', 0.006))
+    # rel kayu atas + titik intan
+    for sy in (-1, 1):
+        p.append(box((2.4, 0.14, 0.05), (0, sy * 0.61, 0.775), 'WoodDark', 0.012))
+        for k in (-3, -2, -1, 1, 2, 3):
+            p.append(cyl(0.008, 0.004, (k * L / 8, sy * 0.61, 0.801), 'Shell', 10))
+    for sx in (-1, 1):
+        p.append(box((0.14, 1.36, 0.05), (sx * 1.13, 0, 0.775), 'WoodDark', 0.012))
+        for k in (-1, 1):
+            p.append(cyl(0.008, 0.004, (sx * 1.13, k * W / 4, 0.801), 'Shell', 10))
+    # 6 lubang: piringan hitam + kantong kulit di bawah rel
+    for x, y in [(-1.06, -0.54), (-1.06, 0.54), (1.06, -0.54), (1.06, 0.54), (0, -0.565), (0, 0.565)]:
+        p.append(cyl(0.062, 0.006, (x, y, 0.8), 'Plastic', 20))
+        p.append(cyl(0.06, 0.03, (x, y, bed + 0.005), 'Plastic', 20))
+        p.append(sphere(0.07, (x * 1.02, y * 1.04, 0.56), 'Leather', scale=(1, 1, 0.8), segs=12, rings=8))
+    # kaki bubut + palang
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(cyl(0.065, 0.5, (sx * 0.95, sy * 0.47, 0.305), 'WoodDark', 10, r2=0.085, bevel=0.006))
+            p.append(box((0.2, 0.2, 0.06), (sx * 0.95, sy * 0.47, 0.03), 'WoodDark', 0.012))
+    # bola: rak segitiga di titik kaki, bola putih di titik kepala
+    r = 0.0286
+    cols = ['Can3', 'Can2', 'Red', 'Purple', 'Fish', 'Book3', 'Book1', 'Plastic', 'Can3', 'Can2', 'Red', 'Purple', 'Fish', 'Book3', 'Book1']
+    order = [0, 9, 1, 10, 7, 2, 11, 3, 12, 4, 13, 5, 14, 6, 8]
+    i = 0
+    for row in range(5):
+        for c in range(row + 1):
+            p.append(sphere(r, (0.53 + row * r * 1.74, (c - row / 2) * r * 2.02, bed + r), cols[order[i]], segs=14, rings=8))
+            i += 1
+    p.append(sphere(r, (-0.62, 0.04, bed + r), 'Ceramic', segs=14, rings=8))
+    # stik tergeletak menyerong di atas kain
+    p.append(rod((-0.95, -0.38, bed + 0.012), (0.35, -0.2, bed + 0.008), 0.011, 'Wood', 10, r2=0.006))
+    return model('pool_table', p)
+
+
+def cue_rack():
+    """Rak stik di dinding: belakang di y=0, menjorok ke -y."""
+    p = [box((0.62, 0.025, 0.08), (0, -0.0125, 0.32), 'WoodDark', 0.006), box((0.62, 0.025, 0.1), (0, -0.0125, 1.45), 'WoodDark', 0.006)]
+    p.append(box((0.62, 0.07, 0.04), (0, -0.035, 0.28), 'WoodDark', 0.006))
+    p.append(box((0.62, 0.07, 0.03), (0, -0.035, 1.42), 'WoodDark', 0.006))
+    for k in range(5):
+        x = -0.24 + k * 0.12
+        wood = 'WoodDark' if k % 2 else 'Wood'
+        p.append(rod((x, -0.04, 0.3), (x, -0.04, 0.72), 0.014, 'Plastic', 10, r2=0.013))
+        p.append(rod((x, -0.04, 0.72), (x, -0.04, 1.7), 0.013, wood, 10, r2=0.007))
+        p.append(cyl(0.0072, 0.02, (x, -0.04, 1.71), 'Shell', 8))
+    p.append(box((0.62, 0.06, 0.012), (0, -0.03, 0.86), 'WoodDark', 0.003))
+    return model('cue_rack', p)
+
+
+def pool_lamp():
+    """Lampu gantung biliar: titik asal di plafon (z=0), menggantung ke bawah; bilah 1.5 m dengan 3 kap."""
+    p = []
+    for sx in (-1, 1):
+        p.append(cyl(0.035, 0.015, (sx * 0.5, 0, -0.0075), 'Metal', 14))
+        p.append(rod((sx * 0.5, 0, 0), (sx * 0.5, 0, -0.95), 0.003, 'Metal', 6))
+    p.append(box((1.5, 0.08, 0.06), (0, 0, -0.98), 'WoodDark', 0.01))
+    for k in (-1, 0, 1):
+        x = k * 0.55
+        p.append(cyl(0.012, 0.06, (x, 0, -1.04), 'Brass', 10))
+        p.append(cyl(0.17, 0.12, (x, 0, -1.13), 'Felt', 24, r2=0.05, bevel=0.003))
+        p.append(cyl(0.165, 0.004, (x, 0, -1.19), 'Glow', 24))
+    return model('pool_lamp', p)
+
+
 def build():
     reception_desk()
     sofa_3()
@@ -1647,6 +1722,9 @@ def build():
     ups_cabinet()
     for n in range(1, 8):
         bookcase(n)
+    pool_table()
+    cue_rack()
+    pool_lamp()
     drafting_table()
     coat_rack()
     mic_stand()

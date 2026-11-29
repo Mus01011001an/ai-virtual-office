@@ -475,7 +475,7 @@ const BRASS = () => mat('#b48f58', { metal: 0.9, rough: 0.3, smooth: true });
 type ModelMat = 'Fabric' | 'Fabric2' | 'Leather' | 'Wood' | 'WoodDark' | 'Laminate' | 'Stone' | 'Metal' | 'Chrome' | 'Plastic' | 'Keys' | 'Brass'
   | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell'
   | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish' | 'Ceramic' | 'Grille' | 'GlowGreen'
-  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing' | 'Art' | 'Mat' | 'Board' | 'Chart' | 'Red' | 'Cork' | 'Paper' | 'Note' | 'Cardboard' | 'Tape' | 'Coffee' | 'Mirror';
+  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing' | 'Art' | 'Mat' | 'Board' | 'Chart' | 'Red' | 'Cork' | 'Paper' | 'Note' | 'Cardboard' | 'Tape' | 'Coffee' | 'Mirror' | 'Felt' | 'Purple';
 const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fabric: () => pbr('fabric', '#3a3d45'), Fabric2: () => pbr('fabric', '#b9a58a'), Leather: () => pbr('leather', '#4a3022'),
   Wood: () => pbr('wood', C.wood), WoodDark: () => pbr('wood', '#4a2e1e'), Laminate: () => mat('#d9d4cb', { smooth: true }),
@@ -497,6 +497,7 @@ const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Cardboard: () => mat('#a98157', { rough: 0.95, smooth: true }), Tape: () => mat('#c9a978', { rough: 0.5, smooth: true }),
   Coffee: () => mat('#2a1a10', { rough: 0.15, smooth: true }),
   Mirror: () => mat('#cfe0ea', { rough: 0.05, metal: 0.9, smooth: true }),
+  Felt: () => pbr('fabric', '#1d5c3e'), Purple: () => mat('#4a2466', { rough: 0.2, smooth: true }),
   Cork: () => pbr('fabric', '#a87a50'), Paper: () => mat('#f2efe8', { rough: 0.9, smooth: true }), Note: () => mat('#f0d860', { rough: 0.9, smooth: true }),
   Art: () => mat('#ffffff', { map: artTexture(0), rough: 0.8 }), Mat: () => mat('#ece7dd', { rough: 0.9, smooth: true }),
   Casing: () => pbr('wood', '#5e4030'), Door: () => pbr('wood', '#8a5a36'), Frame: () => mat('#b6b9be', { metal: 0.6, rough: 0.35, smooth: true }),
@@ -849,6 +850,10 @@ function furniture(n: string): THREE.Object3D | null {
   const dark = { Metal: mat('#2c2e33', { rough: 0.45, smooth: true }) };
   const fhooks: [RegExp, () => THREE.Object3D | null][] = [
     [/^Bathroom_Mirror/, () => kit('bathroom_mirror')],
+    // biliar (2026-11-29): model Blender sendiri; prop lama PoolTable_* tetap di REMOVED
+    [/^Billiard_Table/, () => kit('pool_table', { WoodDark: woodPbr('#4a2c1c') })],
+    [/^Billiard_CueRack/, () => kit('cue_rack', { WoodDark: woodPbr('#4a2c1c') })],
+    [/^Billiard_Lamp/, () => kit('pool_lamp', { WoodDark: woodPbr('#4a2c1c'), Glow: mat('#fff2d8', { emissive: '#ffd8a0', ei: 1.6 }) })],
     [/^Shelf_Wall/, () => kit(num === 1 ? 'shelf_wall_c' : num === 2 ? 'shelf_wall_3' : 'shelf_wall_1', { Wood: woodPbr('#8a6a4a') })],
     [/^Shelf_0[1-7]/, () => kit(`shelf_${num}`, num % 2 ? { Wood: mat('#e6e1d8', { rough: 0.55, smooth: true }), WoodDark: mat('#d6d0c4', { rough: 0.6, smooth: true }) } : { Wood: woodPbr('#8a6a4a'), WoodDark: woodPbr('#5e4632') })],
     [/^Table_Drafting/, () => kit('drafting_table', { Laminate: mat('#ecebe6', { rough: 0.45, smooth: true }), ...dark })],

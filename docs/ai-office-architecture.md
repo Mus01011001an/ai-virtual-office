@@ -643,3 +643,13 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
   melayang di sekat dihapus; tas laptop di kolong 1 dari 3 meja.
 - Dihapus: kertas berserakan di lantai workspace (`Office.tsx`); `REMOVED` (`assets.tsx`) + `Rubbish_`, `Paper_Plane`,
   `Snack_`, `Donut`, `Sandwich`, `Pills_`, `Inhaler`, `Mints_`, `Lunchbox`.
+
+## 40. Game room: biliar realistis (2026-11-29)
+
+- Tengah game room yang kosong diisi set biliar dari model Blender sendiri (`tools/office-new/blender/props.py`):
+  - `pool_table`: meja 7 kaki, 2.4 × 1.36 m, kain hijau `Felt` (PBR fabric), rel kayu gelap dengan titik intan, 6 lubang dengan kantong kulit, kaki bubut, 15 bola tersusun segitiga + bola putih, dan stik di atas kain.
+  - `pool_lamp`: lampu gantung berbilah 1.5 m dengan 3 kap hijau. Titik asalnya di plafon (`WALL_H`).
+  - `cue_rack`: rak 5 stik di dinding timur.
+- Nama prop: `Billiard_Table_01`, `Billiard_Lamp_01` dan `Billiard_CueRack_01`, di-hook di `furniture()` (`scene/fallback/kit.ts`). Prop lama `PoolTable_*`/`PoolBall_*` tetap ada di `REMOVED`.
+- Posisi: `BILLIARD = { x: 16.0, z: -8.2 }` di `world/layout.ts`, dengan collider 2.4 × 1.36.
+- Material model baru: `Felt` dan `Purple` (ada di `ModelMat` dan `MODEL_DEFAULT`, serta di `COL` pada `lib.py`).

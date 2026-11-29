@@ -225,6 +225,8 @@ export const LOBBY_SOFA = { x: -19.33, z: 10.6 };
 
 // ------------------------------------------------------------------ game room
 export const TABLE_TENNIS = { x: 15, z: -9.2 };
+/** Meja biliar 2.4 × 1.36 m (panjang sepanjang x) di tengah game room. */
+export const BILLIARD = { x: 16.0, z: -8.2 };
 
 // ------------------------------------------------------------------ cyber security (east wing)
 /** Two rows of three analyst consoles (cubicle desks without partitions) facing the video wall; analysts sit on the +z side. */
@@ -365,6 +367,7 @@ export const OBSTACLES: Box[] = [
   box(LOBBY_SOFA.x, LOBBY_SOFA.z, 0.95, 2.3),
   box(19.4, -11.3, 0.85, 1.25), // vending machine
   box(11.9, -6.9, 1.9, 1.9), // snack table
+  box(BILLIARD.x, BILLIARD.z, 2.4, 1.36), // meja biliar
   box(-3.6, -7.0, 0.92, 1.94), // manager couch
   box(1.25, -13.4, 3.6, 2.0), // green screen
   box(7.5, -12.5, 4.2, 1.0), // server racks

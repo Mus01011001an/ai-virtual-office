@@ -10,6 +10,7 @@ import {
   FLOOR, ROOMS, WALL_RUNS, PIECE, piecePlacement, DESKS, STAFF_DESKS, MEETING_TABLE, MEETING_SEATS, GUEST_SEATS, MEETING_SCREEN,
   WHITEBOARD, SOFA, LOUNGE_TABLE, KITCHEN_ISLAND, RECEPTION, RECEPTIONIST, LOBBY_SOFA, PLANTS,
   FLOOR_DECOR, WIDE, DOOR_OPEN, LARGE_DOOR_HALF, DESK_ROT, SOC_DESKS, roomAt, type WallStyle,
+  BILLIARD, WALL_H,
 } from '../world/layout';
 import { Bookcase, StaffDesk, Workstation } from './Furniture';
 import { Fitout } from './Fitout';
@@ -516,6 +517,10 @@ function GameRoom() {
       <Prop name="B:FeatureWall_Wood_01" position={[12.5, 0, -14.845]} />
       <Prop name="Rug_04" position={[15.6, 0.005, -13.0]} rot={Math.PI / 2} palette="02" />
       <Prop name="VendingMachine_01" position={[19.4, 0, -11.3]} rot={-Math.PI / 2} />
+      {/* biliar realistis (model Blender, 2026-11-29) mengisi tengah ruang */}
+      <Prop name="Billiard_Table_01" position={[BILLIARD.x, 0, BILLIARD.z]} />
+      <Prop name="Billiard_Lamp_01" position={[BILLIARD.x, WALL_H, BILLIARD.z]} />
+      <Prop name="Billiard_CueRack_01" position={[19.845, 0, -7.8]} rot={-Math.PI / 2} />
       <Prop name="Table_Round_02" position={[11.7, 0, -6.7]} />
       <Prop name="Chair_04" position={[11.7, 0, -7.6]} />
       <Prop name="Chair_04" position={[12.6, 0, -6.6]} rot={-Math.PI / 2} />
