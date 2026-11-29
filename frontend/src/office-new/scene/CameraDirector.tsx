@@ -9,7 +9,7 @@ import { useOffice, type CameraPreset } from '../store/useOffice';
 import { findShot, shotAt } from './shots';
 import { player, shotCamera } from '../world/runtime';
 import { handheld } from './lens';
-import { camZoom } from './zoom';
+import { camZoom, ZOOM } from './zoom';
 import { RENDER } from './RenderController';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -25,6 +25,10 @@ export const PRESETS: Record<CameraPreset, { pos: THREE.Vector3; look: THREE.Vec
   restroom: { pos: V(0, 10, 5.5), look: V(0, 0.8, 12.5) },
   corridor: { pos: V(5, 16, 7), look: V(5, 0.8, -3.75) },
 };
+
+/** Masuk website langsung di Walk in (posisi terakhir disimpan): kamera langsung di tempat pemain, tanpa terbang
+ *  turun dari pandangan atas gedung (berat di perangkat lemah: seluruh gedung tergambar selama transisi). */
+let firstLife = true;
 
 export function CameraDirector() {
   const mode = useOffice((s) => s.mode);
@@ -43,8 +47,11 @@ export function CameraDirector() {
 
   useMemo(() => { camera.userData.rig = { pos: camera.position.clone(), look: curLook.current.clone() }; }, [camera]);
 
+  const snapFrames = useRef(0);
   useEffect(() => {
     lifeBlend.current = 0;
+    if (mode === 'life' && firstLife) snapFrames.current = 3; // rig pemain baru terisi setelah frame pertama
+    if (mode === 'life' || mode === 'overview') firstLife = false;
     if (mode === 'overview') flight.current = PRESETS[preset];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
@@ -77,6 +84,14 @@ export function CameraDirector() {
       const want = RENDER?.fov ?? (style === 'first' ? 64 : 56 - 14 * camZoom.top);
       if (cam.fov !== want) { const f = cam.fov + (want - cam.fov) * Math.min(1, dt * 6); cam.fov = Math.abs(want - f) < 0.05 ? want : f; cam.updateProjectionMatrix(); }
       const rig = camera.userData.rig as { pos: THREE.Vector3; look: THREE.Vector3 };
+      if (snapFrames.current > 0) {
+        snapFrames.current--;
+        lifeBlend.current = 1;
+        camZoom.dist = Math.max(ZOOM.MIN_THIRD, useOffice.getState().zoom);
+        cam.fov = want; cam.updateProjectionMatrix();
+        camera.position.copy(rig.pos);
+        curLook.current.copy(rig.look);
+      }
       lifeBlend.current = Math.min(1, lifeBlend.current + dt / 1.3);
       const settled = lifeBlend.current >= 1;
       const k = settled ? (style === 'first' ? 1 : 1 - Math.exp(-dt * 16)) : 1 - Math.exp(-dt * (1.5 + 8 * lifeBlend.current));

@@ -826,3 +826,18 @@ permanen), tombol panggil AI khusus di ruang meeting.
   - garis tegak di sisi jendela dinding utara dan mengapit whiteboard;
   - 2 garis bawah meja.
 - (2026-11-29) Tiga pemadam api `Fire_Extinguisher_01` di koridor dekat pintu dihapus atas permintaan pemilik (`Corridor()` di `Office.tsx`). Pemadam ini tidak punya kotak tabrak manual, jadi tidak ada collider yang tertinggal.
+
+## 50. Mulai langsung di dalam ruangan + lebih ringan tanpa mengubah grafis (2026-11-30)
+
+- **Masuk website dalam mode Walk-in:**
+  - Dulu kamera mulai dari pandangan atas gedung lalu terbang turun selama ±1,3 dtk. Sepanjang transisi itu seluruh gedung tergambar, sehingga terasa berat dan kadang lag.
+  - Kini `CameraDirector` langsung menempatkan kamera di posisi pemain (posisi terakhir yang tersimpan) sejak frame pertama (`firstLife` + `snapFrames`). Terukur: kamera setinggi mata 1,62 m sejak frame pertama.
+  - Transisi terbang saat pindah mode secara manual tetap ada.
+- **Lebih ringan, grafis sama:**
+  - `scene/frameDriver.tsx` → `FrameDriver`:
+    - Canvas memakai `frameloop="never"` dan dipacu sendiri maksimal **60 fps**.
+    - Layar 120/144/165 Hz (umum di laptop Windows) dulu menggambar office 2–3× lebih sering tanpa beda yang terlihat. Penjadwalannya berbasis waktu frame berikutnya: uji simulasi 60–240 Hz → 60 fps.
+    - Perangkat yang lebih lambat tetap menggambar setiap frame yang sempat.
+    - Nonaktif saat editor whiteboard terbuka, di Agent HQ, dan saat merekam (`RENDER` memakai `advance` sendiri).
+  - `Precompile`: `gl.compileAsync(scene, camera)` 1,2 dtk setelah mount dan setiap ganti mode. Semua shader dikompilasi di awal (paralel bila didukung), jadi tidak patah-patah saat material pertama kali terlihat.
+  - `powerPreference: 'high-performance'`: laptop Windows dengan dua GPU memakai GPU utama, bukan GPU Intel bawaan.

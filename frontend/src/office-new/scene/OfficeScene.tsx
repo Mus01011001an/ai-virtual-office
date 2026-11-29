@@ -26,6 +26,7 @@ import { sfx } from './sfx';
 import { RoomHover } from './RoomHover';
 import { MeetingBoards } from './MeetingBoards';
 import { MirrorGlassController } from './mirrorGlass';
+import { FrameDriver, Precompile } from './frameDriver';
 
 /** Warm room lights, like ceiling lamps: [x, z, intensity, distance]. */
 // Few, wide lights: every point light costs something on every pixel.
@@ -133,10 +134,12 @@ export function OfficeScene() {
     <Canvas
       shadows={{ type: THREE.PCFSoftShadowMap }}
       dpr={RENDER ? RENDER.dpr : Q.dpr}
-      frameloop={RENDER || mode === 'hq' || paused ? 'never' : 'always'}
+      // selalu 'never': FrameDriver menggambar maks. 60 fps (RenderController menggambar sendiri saat merekam)
+      frameloop="never"
       style={RENDER ? { position: 'fixed', left: 0, top: 0, width: RENDER.w, height: RENDER.h } : undefined}
       camera={{ position: PRESETS.overview.pos.toArray(), fov: 45, near: 0.1, far: 220 }}
-      gl={{ antialias: false, toneMapping: THREE.NoToneMapping, stencil: false, preserveDrawingBuffer: !!RENDER }}
+      // high-performance: laptop Windows dengan 2 GPU memakai GPU utama, bukan GPU Intel bawaan (grafis sama)
+      gl={{ antialias: false, toneMapping: THREE.NoToneMapping, stencil: false, preserveDrawingBuffer: !!RENDER, powerPreference: 'high-performance' }}
       onCreated={(state) => { if (import.meta.env.DEV) (window as unknown as { __r3f: unknown }).__r3f = state; }}
       onPointerMissed={() => { if (mode === 'overview') select(null); }}
       onContextMenu={(e) => e.preventDefault()}
@@ -181,6 +184,8 @@ export function OfficeScene() {
       <Office />
       <MeetingBoards />
       <MirrorGlassController />
+      <FrameDriver active={!RENDER && mode !== 'hq' && !paused} />
+      {!RENDER && <Precompile token={mode} />}
       <Suspense fallback={null}>
         <Agents />
         <Npcs />
