@@ -150,27 +150,7 @@ const CORRIDOR: Item[] = [
 ];
 
 const WORKSPACE: Item[] = [
-  // on the storage cabinets
-  ['Printer_3D_01', 19.55, 1.19, 2.9, -H], ['FaxMachine_01', 19.55, 1.51, 3.6, -H], ['Printer_01', 19.55, 1.19, 4.3, -H],
-  // supply rack (Shelf_03 at 19.55, 5.8)
-  ['Box_01', 19.55, 0.43, 5.5, -H], ['CardboardBox_05', 19.55, 0.43, 6.1, -H], ['Folder_Holder_03', 19.55, 0.93, 5.4, -H], ['Folder_Holder_04', 19.55, 0.93, 5.6, -H],
-  ['FolderTray_03', 19.55, 0.93, 6.05, -H], ['Paper_Pile_03', 19.55, 1.43, 5.5, -H], ['Papers_03', 19.55, 1.43, 6.1, -H],
-  ['Folder_PVC_02', 19.55, 1.93, 5.5, -H], ['Lunchbox_01', 19.55, 1.93, 6.1, -H],
-  // coffee point
-  ['CoffeeMachine_Small_01', 9.0, 0.75, 14.35, P], ['CoffeeMachine_Dripper_01', 9.85, 0.75, 14.4, P], ['CoffeeMachine_Dripper_01_Pot_01', 9.85, 0.75, 14.3, P],
-  ['Cup_Lid_01', 10.25, 0.75, 14.45], ['Cup_Styrofoam_01', 10.3, 0.75, 14.1], ['Napkins_02', 10.15, 0.75, 13.95], ['Cup_Coffee_Disposable_Cap_01', 9.95, 0.75, 13.95],
-  ['Snack_08', 8.45, 0.75, 14.45], ['Snack_14', 8.45, 0.75, 14.1, 0.4],
-  // standing desk on a treadmill
-  ['Desk_Treadmill_01', 6.4, 0, 14.1, P], ['LaptopStand_02', 6.4, 1.03, 14.25, P], ['Laptop_01', 6.4, 1.24, 14.2, P], ['Fan_USB_01', 6.95, 1.03, 14.35, P],
-  // print station
-  ['Chair_03', 13.4, 0, 12.3], ['Guillotine_01', 12.7, 0.75, 14.15, P], ['Guillotine_02', 13.5, 0.75, 14.35, P], ['Photocopier_02', 14.25, 0.75, 14.2, P],
-  ['PaperTray_01_Empty_01', 14.4, 0.75, 13.5, P], ['HolePunch_01', 13.0, 0.75, 13.45], ['JellyStapler_01', 13.65, 0.75, 13.35], ['Paper_04', 12.35, 0.75, 13.3, 0.3],
-  ['GraphicsTablet_03', 12.75, 0.75, 13.55, P], ['Pen_06', 13.3, 0.76, 13.25, 0.7, 1, H],
-  // partitions between the little stations
-  ['Divider_01', 11.4, 0, 12.35, H], ['Divider_Half_01', 7.7, 0, 13.6, H],
-  ['CubicalWall_Tall_01', 4.9, 0, 12.85, H], ['CubicalWall_Pillar_Tall_01', 4.9, 0, 12.85], ['CubicalWall_Pillar_Tall_01', 4.9, 0, 14.85],
-  ['CubicalWall_Tall_01_Half', 15.4, 0, 13.85, H],
-  ['Rubbish_01', 17.3, 0, 12.2], ['Paper_Plane_01', 8.0, 0.08, 9.0, 0.7],
+  // lemari putih, rak suplai berkardus, dan deret stasiun belakang (kopi, treadmill, cetak, sekat) dihapus 2026-11-29: workspace lega
 ];
 
 /** Interior columns at wall junctions. */

@@ -11,7 +11,7 @@ import { Agents } from './Agents';
 import { Player } from './Player';
 import { Npcs } from './Npcs';
 import { CameraDirector, PRESETS } from './CameraDirector';
-import { FOOTPRINT } from '../world/layout';
+import { FOOTPRINT, roomAt } from '../world/layout';
 import { RENDER, RenderController } from './RenderController';
 import { PERF_SHOT, PerfProbe } from './PerfProbe';
 import { INSIDE, insideIntensity, insideLight } from './inside';
@@ -70,6 +70,8 @@ function ShadowRoof() {
  * dan pergantian memudar (`FADE` detik), tidak meloncat.
  */
 const FADE = 0.4;
+/** Seberapa menyala lampu asli tiap ruangan (0..1), ditulis NearestLights, dibaca FarGlow. */
+const LIT = new Float32Array(ROOM_LIGHTS.length);
 function NearestLights({ inside }: { inside: boolean }) {
   const refs = useRef<(THREE.PointLight | null)[]>([]);
   const camera = useThree((s) => s.camera);
@@ -94,12 +96,14 @@ function NearestLights({ inside }: { inside: boolean }) {
     const order = ROOM_LIGHTS.map((_, k) => k).sort((a, b) => score(a) - score(b));
     const wanted = new Set(order.slice(0, slots.length));
     const free = order.slice(0, slots.length).filter((k) => !held.has(k));
+    LIT.fill(0);
     slots.forEach((slot, n) => {
       if (wanted.has(slot.room)) slot.k = Math.min(1, slot.k + dt / FADE);
       else {
         slot.k = Math.max(0, slot.k - dt / FADE);
         if (slot.k === 0 && free.length) slot.room = free.shift()!;
       }
+      LIT[slot.room] = Math.max(LIT[slot.room], slot.k);
       const light = refs.current[n];
       if (!light) return;
       const [x, z, i, d] = ROOM_LIGHTS[slot.room];
@@ -109,6 +113,42 @@ function NearestLights({ inside }: { inside: boolean }) {
     });
   });
   return <>{Array.from({ length: LIGHT_POOL }, (_, n) => <pointLight key={n} ref={(l) => { refs.current[n] = l; }} decay={inside ? INSIDE.decay : 2} color="#ffcf98" />)}</>;
+}
+
+/**
+ * Lampu ruangan di luar kolam lampu asli (Low/Medium) dulu padam → dari jauh ruangan gelap, baru menyala saat didekati.
+ * Sekarang ruangan itu tetap tampak menyala: genangan cahaya hangat di lantai (tekstur radial, blending aditif, tanpa
+ * biaya per-lampu). Memudar keluar persis saat lampu asli ruangan itu memudar masuk (LIT), jadi tidak pernah dobel.
+ */
+function FarGlow() {
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d')!;
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.55, 'rgba(255,255,255,0.7)'); grad.addColorStop(0.85, 'rgba(255,255,255,0.25)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }, []);
+  const mats = useMemo(() => ROOM_LIGHTS.map(() => new THREE.MeshBasicMaterial({
+    map: tex, color: '#ffcf98', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  })), [tex]);
+  useFrame(() => { ROOM_LIGHTS.forEach(([, , i], k) => { mats[k].opacity = (1 - LIT[k]) * Math.min(0.2, 0.06 + i / 200); }); });
+  return (
+    <>
+      {ROOM_LIGHTS.map(([x, z, , d], k) => {
+        // tetap di dalam ruangannya (tidak bocor ke lantai ruangan sebelah di balik dinding)
+        const r = roomAt(x, z);
+        const hx = r ? Math.min(d * 0.75, x - r.minX, r.maxX - x) : d * 0.75;
+        const hz = r ? Math.min(d * 0.75, z - r.minZ, r.maxZ - z) : d * 0.75;
+        return (
+          <mesh key={k} position={[x, 0.02, z]} rotation-x={-Math.PI / 2} material={mats[k]} renderOrder={2}>
+            <planeGeometry args={[hx * 2, hz * 2]} />
+          </mesh>
+        );
+      })}
+    </>
+  );
 }
 
 /** Tembus pandang: aktif di Walk in orang ketiga; material baru ditambal tiap detik. */
@@ -212,7 +252,7 @@ export function OfficeScene() {
         ? ROOM_LIGHTS.map(([x, z, i, d], k) => (
           <pointLight key={k} position={[x, 2.7, z]} intensity={inside ? insideIntensity(i, 2.7) : i} distance={inside ? d * INSIDE.reach : d} decay={inside ? INSIDE.decay : 2} color="#ffcf98" />
         ))
-        : <NearestLights inside={inside} />}
+        : <><NearestLights inside={inside} /><FarGlow /></>}
 
       {/* cahaya pantul asli: HDRI interior Poly Haven "lebombo" (CC0) — pantulan & isian lembut di semua bahan */}
       <Suspense fallback={null}><Environment files="/assets/hdri/lebombo_1k.hdr" environmentIntensity={inside ? (day ? 0.38 : 0.28) : sky.env} /></Suspense>

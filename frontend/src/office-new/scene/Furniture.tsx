@@ -153,8 +153,6 @@ export function StaffDesk({ x, z, seed, empty }: { x: number; z: number; seed: n
       {empty ? (
         <>
           <Prop name="Chair_05" position={[-0.3, 0, 1.0]} rot={Math.PI - 0.5} />
-          <Prop name="Briefcase_01" position={[0.6, 0, 0.75]} rot={0.3} />
-          <Prop name="CardboardBox_02" position={[-0.6, 0, 1.3]} rot={0.5} />
         </>
       ) : (
         <Prop name="Chair_05" position={[0, 0, 0.82]} rot={Math.PI} />

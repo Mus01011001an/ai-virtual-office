@@ -700,3 +700,20 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
   - Ruangan itu diberi lantai biru tipis, garis tepi di lantai dan di atas dinding (terlihat dari atas), serta label namanya.
   - Ruangan yang punya preset kamera (`ROOM_PRESET`: Workspace, Meeting, Manager, Lounge, Kitchen, Cyber Security) menampilkan "Click to view"; klik memindahkan kamera ke sana. Klik pada agen tetap memilih agen dan kamera tidak pindah.
 - Bug langkah kaki: langkah pemain sendiri berada tepat di posisi pendengar (`sfx.setListener` = posisi pemain), sehingga pan kiri/kanan di `voice()` (`scene/sfx.ts`) membagi dengan jarak datar 0. Hasilnya NaN, `AudioParam` melempar error di `useFrame`, dan langkah pemain senyap. Sekarang pan bernilai 0 bila jarak datar di bawah 5 cm.
+
+## 44. Lampu ruangan selalu menyala; workspace dirapikan (2026-11-29)
+
+- Bug "dari jauh lampu mati, saat didekati baru hidup":
+  - Penyebab: `ROOM_LIGHTS` bertambah menjadi 14 (server, Cyber Security, koridor ×2, §39), padahal kolam lampu High hanya 11. Akibatnya semua level memakai `NearestLights`, dan lampu ruangan yang jauh dipadamkan.
+  - High: `Q.lights` 16 (`scene/quality.ts`), jadi semua lampu ruangan asli selalu menyala.
+  - Low/Medium: kolam lampu terdekat tetap dipakai (hemat GPU). Ruangan yang lampu aslinya sedang padam diberi `FarGlow` (`OfficeScene.tsx`): genangan cahaya hangat di lantai berupa tekstur radial dengan blending aditif, dipotong ke batas ruangannya.
+  - Glow memudar persis saat lampu asli ruangan itu menyala (array `LIT` yang ditulis `NearestLights`), sehingga cahaya tidak pernah dobel.
+- Workspace (`Office.tsx` `Workspace`, `Fitout.tsx` `WORKSPACE`, `layout.ts`, `Furniture.tsx`):
+  - Dihapus:
+    - lemari putih `Cabinets_*` di dinding timur beserta printer, fax dan baki di atasnya;
+    - rak suplai `Shelf_03` beserta kardusnya;
+    - kardus dan tas di lantai;
+    - deret stasiun paling belakang: pojok kopi, meja treadmill, stasiun cetak `Desk_05`, fotokopi, penghancur kertas, sekat `Divider_*`/`CubicalWall_Tall_*`. Lorong di belakangnya dulu sempit.
+  - Collider meja-meja tersebut di `layout.ts` ikut dihapus.
+  - Meja staf kosong (`StaffDesk empty`) tidak lagi berisi kardus dan tas di lantai.
+  - Yang tersisa: 3 baris cubicle, water cooler, papan proyek.

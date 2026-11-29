@@ -717,15 +717,10 @@ function Workspace() {
       {STAFF_DESKS.map((d, i) => <StaffDesk key={i} x={d.x} z={d.z} seed={i + 2} empty={i % 4 === 3} />)}
       <Whiteboard />
       <WallSign position={[WHITEBOARD.x, 2.84, WHITEBOARD.z + 0.05]} />
-      {[2.2, 2.9, 3.6, 4.3].map((z, i) => <Prop key={z} name={i % 2 ? 'Cabinets_03' : 'Cabinets_01'} position={[19.62, 0, z]} rot={-Math.PI / 2} />)}
-      <Prop name="PaperTray_01_Full_01" position={[19.62, 1.51, 2.2]} rot={-Math.PI / 2} />
-      <Prop name="Photocopier_01" position={[16.5, 0, 12.8]} rot={Math.PI} />
-      <Prop name="PaperShredder_01" position={[18.0, 0, 12.9]} rot={Math.PI} />
+      {/* rapi & lega (2026-11-29): lemari putih + rak suplai di dinding timur, kardus & tas di lantai, dan deret stasiun di
+          belakang (kopi, meja treadmill, cetak, fotokopi, penghancur kertas, sekat) dihapus — lorong belakang dulu sempit */}
       <Prop name="WaterCooler_01" position={[19.5, 0, 8.4]} rot={-Math.PI / 2} />
       <Prop name="Sign_Sales_01" position={[8.75, 2.55, -2.36]} />
-      <Prop name="CardboardBox_01" position={[17.6, 0, 3.5]} rot={0.6} />
-      <Prop name="CardboardBox_03" position={[17.9, 0, 3.9]} rot={-0.2} />
-      <Prop name="Briefcase_02" position={[5.0, 0, 4.0]} rot={1.2} />
     </group>
   );
 }
