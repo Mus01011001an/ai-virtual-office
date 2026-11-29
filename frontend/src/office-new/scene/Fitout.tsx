@@ -125,7 +125,7 @@ const LOUNGE: Item[] = [
   ['PoolBall_02', P1.x - 0.6, 0.93, P1.z + 0.2], ['PoolBall_03', P1.x + 0.9, 0.93, P1.z - 0.3], ['PoolBall_04', P1.x + 0.2, 0.93, P1.z + 0.4],
   ['TableFootball_Ball_01', FOOSBALL.x, 0.82, FOOSBALL.z], ['Prank_Cushion_01', SOFA.x - 0.5, 0.47, SOFA.z - 0.05, P],
   ['Laptop_02', -3.1, 0.75, 12.6, -H], ['Chair_05', -3.85, 0, 12.5, H], ['Cup_Coffee_Disposable_Open_01', -3.0, 0.75, 13.4],
-  ['Pot_Spilled_01', -8.9, 0, 0.9, 0.6], ['CorkBoard_01', 1.9, 0.46, 3.6, -H],
+  ['CorkBoard_01', 1.9, 0.46, 3.6, -H],
   ['B:FeatureWall_Square_01', -9.845, 0, 0, H], ['B:FeatureWall_Square_02', -9.845, 0, 5, H],
 ];
 

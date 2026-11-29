@@ -214,6 +214,8 @@ export const COFFEE_SPOTS: Spot[] = [
 export const POOL_TABLES = [{ x: -5.6, z: 1.8 }, { x: -1.6, z: 7.2 }];
 export const FOOSBALL = { x: -7.5, z: 7.4 };
 export const SOFA = { x: -5.0, z: 13.6, w: 2.3, d: 0.85 };
+/** Meja komunal 2.8 × 1.0 m (panjang sepanjang x) di tengah lounge, 3 kursi tiap sisi. */
+export const COMMUNAL = { x: -5.0, z: 4.5 };
 export const LOUNGE_TABLE = { x: -5.0, z: 12.2, w: 1.0, d: 0.7 };
 export const BEANBAGS: [number, number, string, number][] = [[-7.6, 11.6, 'Chair_BeanBag_01', 0.8], [-3.4, 11.0, 'Chair_BeanBag_02', -0.8], [-8.6, -0.6, 'Chair_BeanBag_03', 0.5], [0.8, 0.2, 'Chair_BeanBag_04', -0.6]];
 
@@ -368,6 +370,7 @@ export const OBSTACLES: Box[] = [
   box(19.4, -11.3, 0.85, 1.25), // vending machine
   box(11.9, -6.9, 1.9, 1.9), // snack table
   box(BILLIARD.x, BILLIARD.z, 2.4, 1.36), // meja biliar
+  box(COMMUNAL.x, COMMUNAL.z, 2.8, 1.0), // meja komunal lounge
   box(-3.6, -7.0, 0.92, 1.94), // manager couch
   box(1.25, -13.4, 3.6, 2.0), // green screen
   box(7.5, -12.5, 4.2, 1.0), // server racks

@@ -653,3 +653,11 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
 - Nama prop: `Billiard_Table_01`, `Billiard_Lamp_01` dan `Billiard_CueRack_01`, di-hook di `furniture()` (`scene/fallback/kit.ts`). Prop lama `PoolTable_*`/`PoolBall_*` tetap ada di `REMOVED`.
 - Posisi: `BILLIARD = { x: 16.0, z: -8.2 }` di `world/layout.ts`, dengan collider 2.4 × 1.36.
 - Material model baru: `Felt` dan `Purple` (ada di `ModelMat` dan `MODEL_DEFAULT`, serta di `COL` pada `lib.py`).
+
+## 41. Survei ulang semua ruangan; lounge diisi meja komunal (2026-11-29)
+
+- Sudah dicek satu per satu: rapat, manajer, studio, server (lorong rak), game room, Cyber Security, dapur, resepsionis, lounge, toilet, workspace, koridor. Semuanya sudah rapi, kecuali bagian tengah lounge yang kosong sejak biliar/foosball lama dihapus.
+- Lounge diisi meja komunal dari model Blender `communal_table` (`props.py`): daun kayu solid 2.8 × 1.0 m, kaki sled baja hitam, stopkontak tanam di tengah.
+  - Nama prop `Table_Communal_01` (hook di `furniture()`), diletakkan di `COMMUNAL = { x: -5.0, z: 4.5 }` (`world/layout.ts`) dengan collider.
+  - 6 kursi cangkang `Chair_07`, 2 lampu gantung `Light_01`, serta laptop, gelas kopi dan notes di atas meja.
+- Dihapus: pot tanaman tumpah `Pot_Spilled_01` di lantai lounge (`Fitout.tsx`).

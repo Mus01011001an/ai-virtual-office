@@ -851,6 +851,7 @@ function furniture(n: string): THREE.Object3D | null {
   const fhooks: [RegExp, () => THREE.Object3D | null][] = [
     [/^Bathroom_Mirror/, () => kit('bathroom_mirror')],
     // biliar (2026-11-29): model Blender sendiri; prop lama PoolTable_* tetap di REMOVED
+    [/^Table_Communal/, () => kit('communal_table', { Wood: woodPbr('#9a7450'), ...dark })],
     [/^Billiard_Table/, () => kit('pool_table', { WoodDark: woodPbr('#4a2c1c') })],
     [/^Billiard_CueRack/, () => kit('cue_rack', { WoodDark: woodPbr('#4a2c1c') })],
     [/^Billiard_Lamp/, () => kit('pool_lamp', { WoodDark: woodPbr('#4a2c1c'), Glow: mat('#fff2d8', { emissive: '#ffd8a0', ei: 1.6 }) })],

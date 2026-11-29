@@ -1588,6 +1588,21 @@ def pool_lamp():
     return model('pool_lamp', p)
 
 
+def communal_table(W=2.8, D=1.0):
+    """Meja komunal lounge: daun kayu solid 4 cm, kaki sled baja hitam di dua ujung + palang tengah."""
+    p = [box((W, D, 0.04), (0, 0, 0.73), 'Wood', 0.006, 2)]
+    for sx in (-1, 1):
+        x = sx * (W / 2 - 0.22)
+        for sy in (-1, 1):
+            p.append(box((0.05, 0.05, 0.69), (x, sy * (D / 2 - 0.12), 0.355), 'Metal', 0.004))
+        p.append(box((0.05, D - 0.19, 0.05), (x, 0, 0.025), 'Metal', 0.004))
+        p.append(box((0.05, D - 0.19, 0.05), (x, 0, 0.685), 'Metal', 0.004))
+    p.append(box((W - 0.49, 0.05, 0.05), (0, 0, 0.685), 'Metal', 0.004))
+    # kotak stopkontak tanam di tengah daun meja
+    p.append(box((0.32, 0.12, 0.006), (0, 0, 0.753), 'Plastic', 0.002))
+    return model('communal_table', p)
+
+
 def build():
     reception_desk()
     sofa_3()
@@ -1725,6 +1740,7 @@ def build():
     pool_table()
     cue_rack()
     pool_lamp()
+    communal_table()
     drafting_table()
     coat_rack()
     mic_stand()

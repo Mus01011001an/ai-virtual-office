@@ -10,7 +10,7 @@ import {
   FLOOR, ROOMS, WALL_RUNS, PIECE, piecePlacement, DESKS, STAFF_DESKS, MEETING_TABLE, MEETING_SEATS, GUEST_SEATS, MEETING_SCREEN,
   WHITEBOARD, SOFA, LOUNGE_TABLE, KITCHEN_ISLAND, RECEPTION, RECEPTIONIST, LOBBY_SOFA, PLANTS,
   FLOOR_DECOR, WIDE, DOOR_OPEN, LARGE_DOOR_HALF, DESK_ROT, SOC_DESKS, roomAt, type WallStyle,
-  BILLIARD, WALL_H,
+  BILLIARD, COMMUNAL, WALL_H,
 } from '../world/layout';
 import { Bookcase, StaffDesk, Workstation } from './Furniture';
 import { Fitout } from './Fitout';
@@ -695,6 +695,17 @@ function Lounge() {
       <Prop name="Cup_Red_01" position={[-8.0, 0.53, 9.3]} />
       <Prop name="Plant_14" position={[-9.2, 0, 6.6]} />
       <Prop name="Plant_06" position={[1.4, 0, 5.4]} />
+      {/* meja komunal untuk kerja santai mengisi tengah lounge (2026-11-29) */}
+      <Prop name="Table_Communal_01" position={[COMMUNAL.x, 0, COMMUNAL.z]} />
+      {[-0.9, 0, 0.9].flatMap((dx) => [
+        <Prop key={`n${dx}`} name="Chair_07" position={[COMMUNAL.x + dx, 0, COMMUNAL.z - 0.78]} rot={dx * 0.05} />,
+        <Prop key={`s${dx}`} name="Chair_07" position={[COMMUNAL.x + dx, 0, COMMUNAL.z + 0.78]} rot={Math.PI - dx * 0.05} />,
+      ])}
+      <Prop name="Light_01" position={[COMMUNAL.x - 0.8, WALL_H, COMMUNAL.z]} />
+      <Prop name="Light_01" position={[COMMUNAL.x + 0.8, WALL_H, COMMUNAL.z]} />
+      <Prop name="Laptop_01" position={[COMMUNAL.x - 0.9, 0.755, COMMUNAL.z - 0.2]} rot={Math.PI} />
+      <Prop name="Cup_Coffee_Disposable_Closed_01" position={[COMMUNAL.x - 0.5, 0.755, COMMUNAL.z - 0.25]} />
+      <Prop name="NotePad_01" position={[COMMUNAL.x + 0.85, 0.755, COMMUNAL.z + 0.2]} rot={2.9} />
     </group>
   );
 }
