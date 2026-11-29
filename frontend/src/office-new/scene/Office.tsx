@@ -397,8 +397,8 @@ function BlueLed({ from, to, y, z, alongZ = false, vertical = false, x = 0, colo
 }
 
 /**
- * Ruang meeting modern (2026-11-29): lantai batu gelap poles, dinding arang polos, meja putih berkaki panel hitam,
- * lampu linear LED, aksen LED biru di tepi plafon & bawah meja, kaca depan cermin satu arah. Tanpa barang klasik
+ * Ruang meeting modern (2026-11-29/30): lantai batu gelap poles, dinding hitam, meja walnut gelap berdasar pedestal hitam,
+ * lampu linear LED, aksen LED biru di tepi plafon, meja walnut gelap berpendar hangat di bawahnya, kaca depan cermin satu arah. Tanpa barang klasik
  * (jam, karpet, rak, papan berkaki). Smart whiteboard (Excalidraw) di MeetingBoards.
  */
 function MeetingRoom() {
@@ -407,7 +407,7 @@ function MeetingRoom() {
   return (
     <group>
       <group onClick={click(() => openModal('meeting'))} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
-        <Prop name="Table_Meeting_Long_01" position={[t.x, 0, t.z]} />
+        <Prop name="Table_Meeting_Walnut_01" position={[t.x, 0, t.z]} />
       </group>
       {MEETING_SEATS.map((s, i) => <Prop key={i} name="Chair_Conference_01" position={[s.x, 0, s.z]} rot={s.rot} />)}
       <Prop name="Phone_Conference_01" position={[t.x, 0.755, t.z]} />
@@ -434,11 +434,11 @@ function MeetingRoom() {
       <BlueLed from={-17.5} to={-12.5} y={2.5} z={-14.83} />
       {[-17.45, -12.55, -10.05, -5.0].map((x) => <BlueLed key={x} from={0.04} to={2.95} y={0} x={x} z={-14.83} vertical />)}
       {[-12.6, -7.4].map((z) => <BlueLed key={z} from={0.04} to={2.95} y={0} x={-2.68} z={z} vertical />)}
-      {/* cahaya hangat di bawah daun meja (seperti referensi), keempat sisi */}
-      <BlueLed color="#ffd7a3" from={t.x - t.w / 2 + 0.15} to={t.x + t.w / 2 - 0.15} y={0.7} z={t.z - t.d / 2 + 0.06} />
-      <BlueLed color="#ffd7a3" from={t.x - t.w / 2 + 0.15} to={t.x + t.w / 2 - 0.15} y={0.7} z={t.z + t.d / 2 - 0.06} />
-      <BlueLed color="#ffd7a3" from={t.z - t.d / 2 + 0.2} to={t.z + t.d / 2 - 0.2} y={0.7} x={t.x - t.w / 2 + 0.06} alongZ />
-      <BlueLed color="#ffd7a3" from={t.z - t.d / 2 + 0.2} to={t.z + t.d / 2 - 0.2} y={0.7} x={t.x + t.w / 2 - 0.06} alongZ />
+      {/* cahaya hangat di bawah daun meja (seperti referensi), keempat sisi, sedikit menjorok ke dalam */}
+      <BlueLed color="#ffd7a3" from={t.x - t.w / 2 + 0.3} to={t.x + t.w / 2 - 0.3} y={0.69} z={t.z - t.d / 2 + 0.22} />
+      <BlueLed color="#ffd7a3" from={t.x - t.w / 2 + 0.3} to={t.x + t.w / 2 - 0.3} y={0.69} z={t.z + t.d / 2 - 0.22} />
+      <BlueLed color="#ffd7a3" from={t.z - t.d / 2 + 0.25} to={t.z + t.d / 2 - 0.25} y={0.69} x={t.x - t.w / 2 + 0.22} alongZ />
+      <BlueLed color="#ffd7a3" from={t.z - t.d / 2 + 0.25} to={t.z + t.d / 2 - 0.25} y={0.69} x={t.x + t.w / 2 - 0.22} alongZ />
     </group>
   );
 }

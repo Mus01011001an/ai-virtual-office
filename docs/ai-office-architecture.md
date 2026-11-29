@@ -895,3 +895,33 @@ Rujukannya foto ruang rapat gelap dengan neon biru. Tiga balok putih yang tergel
   - Satu pesan dikirim ke semua yang hadir; mereka menjawab bergiliran lewat `adapter.ask` (demo: simulasi; live: AI agen).
   - Menyebut nama ("Leo, …") membuat hanya agen itu yang menjawab.
   - Pesan masuk kanal tim `inMeeting` (terlihat juga di Comms). Chat per agen (tombol Chat) tetap ada.
+
+## 54. Diskusi hanya agen relevan; kaca luar hitam mengilap opak; meja walnut (2026-11-30)
+
+- **Siapa yang menjawab diskusi** (`core/meetingRouting.ts`, dipakai `store/meetingChat.ts`). Aturannya berurutan:
+  1. menyebut nama → hanya agen itu;
+  2. "semua", "kalian", "everyone" → semua yang hadir;
+  3. kata kunci topik (Indonesia + Inggris, termasuk bentuk berimbuhan: dites, dicek, dideploy, …) per peran → agen dengan skor ≥ 50% skor teratas:
+     - manajer: jadwal, prioritas, tugas, rilis;
+     - riset: data, pasar, analisis;
+     - developer: kode, API, deploy, error;
+     - desainer: UI, warna, mockup;
+     - QA: tes, bug, verifikasi;
+  4. tanpa topik (sapaan) → satu koordinator (manajer).
+  - Diuji, contoh:
+    - "API login error" → Max;
+    - "warna tombol landing" → Mia;
+    - "sudah di-deploy, sudah dites?" → Max + Sam;
+    - "deadline rilis" → Olivia;
+    - "Hai" → Olivia;
+    - "Halo semuanya" → semua.
+- **Kaca meeting dari luar** (`mirrorGlass.tsx`):
+  - Kini **hitam mengilap**: memantulkan kilau lampu sekitar, ditambah guratan glare diagonal halus (emissiveMap redup) di tiap panel, tetap tanpa pantulan HDRI.
+  - **Bug "dari samping masih terlihat bayangan isi ruangan"**: penyebabnya kaca transparan yang tidak menulis depth, sehingga benda transparan/aditif di dalam (mis. pendar whiteboard) tergambar di atasnya. Kini dari luar kaca **opak dan menulis depth** (`transparent=false`, `depthWrite=true`); dari dalam kembali bening.
+- **Meja rapat** Blender baru `meeting_table_walnut` (prop `Table_Meeting_Walnut_01`):
+  - daun walnut 5 cm dengan bawah tepi miring;
+  - list aluminium tipis mengelilingi daun;
+  - dasar pedestal hitam pejal yang menjorok ke dalam;
+  - 2 kotak kabel tanam.
+  - Garis cahaya hangat di bawah daun meja digeser ke dalam di keempat sisi.
+  - Dulu daun meja putih, terlalu silau.

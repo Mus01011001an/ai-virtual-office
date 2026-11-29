@@ -26,7 +26,7 @@ export function MeetingChat() {
         <div className="flex -space-x-1.5">{present.map((id) => <AgentBadge key={id} id={id} size={18} />)}</div>
       </div>
       <div ref={box} className="scroll-thin min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-2">
-        {!messages.length && <p className="text-[12px] text-muted">Ask everyone at once. Mention a name (e.g. “{PROFILES[present[0]].name}, …”) to ask just that person.</p>}
+        {!messages.length && <p className="text-[12px] text-muted">Ask the room. Only the agents relevant to your question answer; say “everyone” for all, or a name (e.g. “{PROFILES[present[0]].name}, …”) for one.</p>}
         {messages.map((m) => m.from === 'user' ? (
           <div key={m.id} className="ml-8 rounded-xl rounded-br-sm bg-accent/90 px-2.5 py-1.5 text-[12.5px] text-slate-950">{m.text}</div>
         ) : m.from === 'system' ? (

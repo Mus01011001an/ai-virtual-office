@@ -2214,8 +2214,30 @@ def chair_conference():
     return model('chair_conference', p)
 
 
+def meeting_table_walnut(W=7.2, D=1.7):
+    """Meja rapat modern gelap: daun walnut 5 cm bertepi miring (tipis terlihat dari samping), list aluminium di tepi,
+    dasar pedestal hitam pejal menjorok ke dalam (tempat cahaya hangat di bawah meja), 2 kotak kabel tanam."""
+    p = []
+    top = prism(rounded_rect(W, D, 0.12), 0.725, 0.758, 'WoodDark', 0.006, 2, name='mtop')
+    p.append(top)
+    # sisi bawah miring (knife edge): lapisan sedikit lebih kecil di bawah daun
+    p.append(prism(rounded_rect(W - 0.08, D - 0.08, 0.1), 0.705, 0.726, 'WoodDark', 0.004, 2, name='mtop2'))
+    # list aluminium tipis mengelilingi daun
+    p.append(prism(rounded_rect(W + 0.006, D + 0.006, 0.123), 0.738, 0.744, 'Chrome', 0, 1, name='inlay'))
+    # dasar pedestal pejal hitam (dua blok + balok penghubung), menjorok 45 cm dari tepi
+    for sx in (-1, 1):
+        p.append(box((1.6, D - 0.9, 0.68), (sx * (W / 2 - 1.55), 0, 0.37), 'Metal', 0.012))
+        p.append(box((1.64, D - 0.86, 0.03), (sx * (W / 2 - 1.55), 0, 0.015), 'Metal', 0.006))
+    p.append(box((W - 4.7, 0.3, 0.12), (0, 0, 0.64), 'Metal', 0.01))
+    for x in (-1.5, 1.5):
+        p.append(box((0.38, 0.14, 0.006), (x, 0, 0.759), 'Grille', 0.002))
+        p.append(box((0.3, 0.004, 0.003), (x, 0.0, 0.7625), 'Chrome'))
+    return model('meeting_table_walnut', p)
+
+
 def build_batch5():
     chair_conference()
+    meeting_table_walnut()
     meeting_table_long()
     led_linear()
     pallet()

@@ -1,11 +1,12 @@
-// Diskusi grup di ruang meeting: satu pesan untuk semua agen yang hadir (dipanggil). Agen menjawab bergiliran lewat
-// adapter.ask (demo: simulasi; live: AI agen sungguhan). Menyebut nama agen ("Leo, …") = hanya dia yang menjawab.
+// Diskusi grup di ruang meeting: satu pesan untuk semua agen yang hadir (dipanggil); yang menjawab hanya agen yang
+// relevan dengan isi pertanyaan (core/meetingRouting.ts), lewat adapter.ask (demo: simulasi; live: AI agen sungguhan).
 // Pesan masuk kanal tim dengan `inMeeting` (ikut terlihat di Comms / modal Meeting).
 import { create } from 'zustand';
 import { uid, type AgentId, type Message } from '../core/types';
 import { PROFILES } from '../core/agents';
 import { detectLang } from '../core/simulation/dialogue';
 import { useOffice } from './useOffice';
+import { meetingResponders } from '../core/meetingRouting';
 
 interface MeetingChatState {
   /** Agen yang sedang menyusun jawaban. */
@@ -27,8 +28,7 @@ export const useMeetingChat = create<MeetingChatState>((set, get) => ({
     if (!q || get().pending || !present.length) return;
     const lang = detectLang(q, useOffice.getState().lang);
     push({ id: uid('msg'), ts: Date.now(), from: 'user', to: 'all', text: q, channel: 'team', inMeeting: true });
-    const named = present.filter((id) => new RegExp(`\\b${PROFILES[id].name}\\b`, 'i').test(q));
-    const who = named.length ? named : present;
+    const who = meetingResponders(present, q);
     for (const id of who) {
       set({ pending: id });
       try {
