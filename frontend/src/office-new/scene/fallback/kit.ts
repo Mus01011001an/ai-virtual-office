@@ -109,7 +109,8 @@ function plane(g: THREE.Object3D, m: THREE.Material, w: number, h: number, x: nu
 }
 
 // ------------------------------------------------------------------ palet
-const WALL: Record<string, string> = { '01': '#ad9881', '02': '#8f877b', '03': '#6a2b21', '04': '#3c3a3b' };
+// '05' = hitam (ruang meeting modern, 2026-11-30)
+const WALL: Record<string, string> = { '01': '#ad9881', '02': '#8f877b', '03': '#6a2b21', '04': '#3c3a3b', '05': '#131418' };
 const C = {
   wood: '#a9774a', woodDark: '#5b3a24', woodLight: '#c9a26e', white: '#e8e4da', grey: '#8d9096', dark: '#26282d', black: '#16171a',
   metal: '#6f7378', teal: '#5a7a7a', cream: '#d8cdb4', leather: '#1d1d20', green: '#2f7a46', red: '#b8352b', glassTint: '#c7e0f4',
@@ -199,7 +200,7 @@ function floorMatRaw(name: string, pal: string) {
   if (/Panel/.test(name)) return mat('#ffffff', { map: tiles('#2c3a31', 4) });
   if (/Tiles/.test(name)) return mat('#ffffff', { map: tiles(pal === '01' ? '#cfcbc2' : '#8f8d87', 6), rough: 0.5 });
   if (/Carpet/.test(name)) return carpetMat(pal === '02' ? '#5e2620' : pal === '04' ? '#363942' : pal === '03' ? '#4b2a2a' : '#5a6070');
-  if (/Stone/.test(name)) return stoneFloor(pal === '04' ? '#5b5650' : pal === '03' ? '#8e8274' : '#c9bfb2');
+  if (/Stone/.test(name)) return stoneFloor(pal === '05' ? '#202228' : pal === '04' ? '#5b5650' : pal === '03' ? '#8e8274' : '#c9bfb2');
   // kayu: papan PBR (dulu 03/04 herringbone kanvas → tampak seperti balok-balok/petak mainan)
   return woodPbr(pal === '02' ? '#a87c55' : pal === '03' ? '#a87a52' : pal === '04' ? '#7a5638' : '#c29766');
 }
@@ -399,7 +400,8 @@ function building(short: string, pal: string): THREE.Object3D | null {
   }
   if (/^Ceiling_(0\d)$/.test(n) || /^Ceiling_Panel_0\d$/.test(n)) {
     const g = new THREE.Group();
-    const m = /Panel/.test(n) ? pbr('ceiling', '#ffffff', tiles('#6f675c', 4)) : pbr('ceiling', n.endsWith('02') ? '#4a3022' : n.endsWith('03') ? '#15161a' : '#5f5446');
+    // 03 = plafon hitam halus ruang meeting modern (tanpa tekstur plester)
+    const m = /Panel/.test(n) ? pbr('ceiling', '#ffffff', tiles('#6f675c', 4)) : n.endsWith('03') ? mat('#0f1013', { rough: 0.92 }) : pbr('ceiling', n.endsWith('02') ? '#4a3022' : '#5f5446');
     r(g, m, [0, 2.5], [0, 0.03], [0, 2.5]);
     return g;
   }

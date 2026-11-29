@@ -14,7 +14,7 @@ export const PROPS_URL = `${MODELS_BASE}/office_props.gltf`;
  * Synty ships the same atlas in twelve palettes (01–04, each in A/B/C): floors, walls, upholstery and clothes
  * change color between them. '02' means 02_A, '03B' means 03_B.
  */
-export type Palette = '01' | '02' | '03' | '04' | '01B' | '01C' | '02B' | '02C' | '03B' | '03C' | '04B' | '04C';
+export type Palette = '01' | '02' | '03' | '04' | '05' | '01B' | '01C' | '02B' | '02C' | '03B' | '03C' | '04B' | '04C';
 /** Screen images for monitors, TVs and arcade cabinets. `Live_*` screens are canvases drawn at runtime (see liveScreen). */
 export type ScreenImage = 'Sceen_01' | 'Sceen_02' | 'Sceen_03' | 'Sceen_04' | 'Sceen_05' | 'Sceen_Arcade_01' | 'Live_Soc';
 const textures = new Map<string, THREE.Texture>();

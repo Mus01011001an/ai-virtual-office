@@ -841,3 +841,23 @@ permanen), tombol panggil AI khusus di ruang meeting.
     - Nonaktif saat editor whiteboard terbuka, di Agent HQ, dan saat merekam (`RENDER` memakai `advance` sendiri).
   - `Precompile`: `gl.compileAsync(scene, camera)` 1,2 dtk setelah mount dan setiap ganti mode. Semua shader dikompilasi di awal (paralel bila didukung), jadi tidak patah-patah saat material pertama kali terlihat.
   - `powerPreference: 'high-performance'`: laptop Windows dengan dua GPU memakai GPU utama, bukan GPU Intel bawaan.
+
+## 51. Ruang meeting mengikuti foto referensi pemilik (2026-11-30)
+
+Rujukannya foto ruang rapat gelap dengan neon biru. Tiga balok putih yang tergeletak di foto sengaja tidak dibuat, sesuai permintaan.
+- **Dinding hitam:**
+  - Palet baru `'05'` (`#131418`, `WALL` di `kit.ts`; tipe `Pal`/`Palette`).
+  - Dinding timur sisi meeting dilapis panel hitam, karena muka dinding mengikuti warna kantor manajer di baliknya.
+  - Dinding barat ruang meeting kini **solid**; dulu dua jendela lebar.
+- **Lantai batu gelap mengilap** (`Floor_Stone` palet 05, `#202228`). **Plafon hitam halus** (`Ceiling_03` → material polos `#0f1013`, tanpa tekstur plester).
+- **Bingkai panel neon biru** seperti di foto:
+  - tepi plafon 4 sisi;
+  - list lantai 4 sisi (termasuk sepanjang kaca);
+  - garis atas panel setinggi 2,5 m di dinding barat dan utara;
+  - garis tegak pembagi panel di dinding barat (z −12,5 / −7,5), di sisi jendela utara, dan mengapit whiteboard.
+- **Meja:**
+  - Cahaya **hangat** di bawah daun meja di keempat sisi (dulu biru), plus lampu hangat redup di bawah meja yang memantul di lantai.
+  - 3 tanaman kecil di atas meja.
+- **Kursi hitam** (`Chair_05`).
+- **Whiteboard:** bingkai **sudut membulat** (`RoundedBox`) dengan pendar biru.
+- Dua lampu biru diturunkan ke ketinggian 1,5 m, supaya cahayanya mengenai dinding dan tidak meninggalkan noda di plafon.

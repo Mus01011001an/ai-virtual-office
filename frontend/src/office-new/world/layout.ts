@@ -30,7 +30,7 @@ export const PIECE = 2.5;
 export const box = (cx: number, cz: number, w: number, d: number): Box => ({ minX: cx - w / 2, minZ: cz - d / 2, maxX: cx + w / 2, maxZ: cz + d / 2 });
 
 // ------------------------------------------------------------------ rooms
-type Pal = '01' | '02' | '03' | '04';
+type Pal = '01' | '02' | '03' | '04' | '05';
 /** Synty wall families: plain, with skirting and cornice, with skirting only, or exposed brick. */
 export type WallStyle = 'blank' | 'trim' | 'baseboard' | 'brick';
 /**
@@ -42,7 +42,7 @@ export const ROOMS: Room[] = [
   // Tata ruang ramping (2026-11-29, disetujui pemilik): studio, server & game room dihapus; meeting = gabungan meeting +
   // kantor manajer lama (17,5 × 10 m); manajer pindah ke bekas studio; dapur pindah ke pantry (bekas server + game room);
   // dapur lama jadi bagian lobi.
-  { id: 'meeting', name: 'Meeting room', minX: -20, maxX: -2.5, minZ: -15, maxZ: -5, floor: 'B:Floor_Stone_01', palette: '04', walls: '04', style: 'blank' },
+  { id: 'meeting', name: 'Meeting room', minX: -20, maxX: -2.5, minZ: -15, maxZ: -5, floor: 'B:Floor_Stone_01', palette: '05', walls: '05', style: 'blank' },
   { id: 'manager', name: 'Manager office', minX: -2.5, maxX: 5, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '02', walls: '03', style: 'trim' },
   { id: 'pantry', name: 'Pantry', minX: 5, maxX: 20, minZ: -15, maxZ: -5, floor: 'B:Floor_Wood_01', palette: '01', walls: '01', style: 'brick' },
   { id: 'security', name: 'Cyber Security', minX: 20, maxX: 30, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '04', walls: '04', style: 'blank' },
@@ -70,7 +70,7 @@ const repeat = (k: PieceKind, n: number): PieceKind[] => Array(n).fill(k);
 export const WALL_RUNS: WallRun[] = [
   // outer walls
   { a: [-20, -15], b: [30, -15], face: '+z', pieces: ['window', 'solid', 'solid', 'window', 'window2x', 'covered', 'solid', 'window', 'window', 'window', 'solid', 'solid', 'solid', 'solid', 'window', 'window', ...repeat('solid', 4)] },
-  { a: [-20, -15], b: [-20, 15], face: '+x', pieces: ['window2x', 'covered', 'window2x', 'covered', 'elevator', 'window', 'solid', 'window', 'glassdoor', 'solid', 'window', 'window'] },
+  { a: [-20, -15], b: [-20, 15], face: '+x', pieces: ['solid', 'solid', 'solid', 'solid', 'elevator', 'window', 'solid', 'window', 'glassdoor', 'solid', 'window', 'window'] },
   // the old east wall: the game room's side of the Cyber Security wall, then open where the corridor runs on into the wing
   { a: [20, -15], b: [20, 15], face: '-x', pieces: ['solid', 'solid', 'solid', 'solid', 'open', 'window', 'window', 'solid', 'window2x', 'covered', 'solid', 'window'] },
   { a: [-20, 15], b: [20, 15], face: '-z', pieces: ['window', 'glassLargeDoor', 'covered', 'window', 'window', 'window', 'window', 'solid', 'solid', 'window2x', 'covered', 'window', 'window2x', 'covered', 'window', 'window'] },

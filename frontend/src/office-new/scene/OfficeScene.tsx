@@ -176,7 +176,9 @@ export function OfficeScene() {
         <pointLight key={k} position={[x, 2.7, z]} intensity={inside ? insideIntensity(i, 2.7) : i} distance={inside ? d * INSIDE.reach : d} decay={inside ? INSIDE.decay : 2} color={c ?? '#ffcf98'} />
       ))}
       {/* ruang meeting: cahaya neon biru (selalu menyala, seperti lampu lain) */}
-      {[-15.5, -7].map((x) => <pointLight key={x} position={[x, 2.6, -10]} intensity={inside ? insideIntensity(16, 2.6) : 16} distance={inside ? 11 * INSIDE.reach : 11} decay={inside ? INSIDE.decay : 2} color="#2f66ff" />)}
+      {/* cahaya hangat di bawah meja meeting (memantul di lantai mengilap, seperti referensi) */}
+      <pointLight position={[-11.25, 0.4, -10]} intensity={7} distance={5} decay={2} color="#ffcf98" />
+      {[-15.5, -7].map((x) => <pointLight key={x} position={[x, 1.5, -10]} intensity={inside ? insideIntensity(16, 2.6) : 16} distance={inside ? 11 * INSIDE.reach : 11} decay={inside ? INSIDE.decay : 2} color="#2f66ff" />)}
 
       {/* cahaya pantul asli: HDRI interior Poly Haven "lebombo" (CC0) — pantulan & isian lembut di semua bahan */}
       <Suspense fallback={null}><Environment files="/assets/hdri/lebombo_1k.hdr" environmentIntensity={inside ? (day ? 0.38 : 0.28) : sky.env} /></Suspense>

@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
+import { RoundedBox } from '@react-three/drei';
 import { useOffice } from '../store/useOffice';
 import { useMeetingBoard } from '../store/meetingBoard';
 import { MEETING_BOARD } from '../world/layout';
@@ -73,13 +74,13 @@ export function MeetingBoards() {
         <planeGeometry />
         <meshBasicMaterial map={halo} transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
       </mesh>
-      <mesh position={[0, 0, 0.02]} material={BEZEL}><boxGeometry args={[b.w + 0.06, b.h + 0.06, 0.035]} /></mesh>
-      <mesh position={[0, 0, 0.0385]} onClick={openEditor} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
+      <RoundedBox args={[b.w + 0.16, b.h + 0.16, 0.05]} radius={0.07} smoothness={4} position={[0, 0, 0.015]} material={BEZEL} />
+      <mesh position={[0, 0, 0.0415]} onClick={openEditor} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
         <planeGeometry args={[b.w, b.h]} />
         <meshBasicMaterial map={tex ?? empty} toneMapped={false} />
       </mesh>
       {/* lampu status kecil di bingkai bawah */}
-      <mesh position={[b.w / 2 - 0.08, -b.h / 2 - 0.015, 0.039]}>
+      <mesh position={[b.w / 2 - 0.08, -b.h / 2 - 0.045, 0.042]}>
         <circleGeometry args={[0.008, 12]} />
         <meshBasicMaterial color="#4f8bff" toneMapped={false} />
       </mesh>
