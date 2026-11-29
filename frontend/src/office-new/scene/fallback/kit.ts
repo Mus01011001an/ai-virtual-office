@@ -914,8 +914,8 @@ function furniture(n: string): THREE.Object3D | null {
     // biliar (2026-11-29): model Blender sendiri; prop lama PoolTable_* tetap di REMOVED
     [/^Table_Communal/, () => kit('communal_table', { Wood: woodPbr('#9a7450'), ...dark })],
     // ruang meeting modern: daun putih matte, kaki panel hitam
-    // kursi rapat eksekutif Blender (ruang meeting): jaring hitam, dudukan kulit, aluminium poles
-    [/^Chair_Conference/, () => kit('chair_conference', { Fabric: pbr('fabric', '#18191d'), Leather: pbr('leather', '#141518'), Chrome: MODEL_CHROME(), Metal: mat('#1c1d21', { rough: 0.4, metal: 0.6, smooth: true }), Plastic: mat('#101113', { rough: 0.5, smooth: true }) })],
+    // kursi rapat eksekutif Blender (ruang meeting): kulit hitam empuk, rangka & kaki grafit (tanpa chrome putih)
+    [/^Chair_Conference/, () => kit('chair_conference', { Leather: pbr('leather', '#1c1d21'), Metal: mat('#2b2d32', { rough: 0.38, metal: 0.6, smooth: true }), Plastic: mat('#111215', { rough: 0.5, smooth: true }), Grille: mat('#0b0c0e', { rough: 0.6, smooth: true }) })],
     // meja rapat gelap (2026-11-30, putih terlalu silau): daun walnut, dasar pedestal hitam, list aluminium
     [/^Table_Meeting_Walnut/, () => kit('meeting_table_walnut', { WoodDark: woodPbr('#6a4a33'), Metal: mat('#121316', { rough: 0.45, metal: 0.4, smooth: true }), Chrome: MODEL_CHROME(), Grille: mat('#1d1e22', { rough: 0.5, smooth: true }) })],
     [/^Table_Meeting_Long/, () => kit('meeting_table_long', { Wood: mat('#eef0f3', { rough: 0.35, smooth: true }), Metal: mat('#16171a', { rough: 0.35, metal: 0.6, smooth: true }), Grille: mat('#2a2c31', { rough: 0.5, smooth: true }) })],

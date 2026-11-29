@@ -925,3 +925,15 @@ Rujukannya foto ruang rapat gelap dengan neon biru. Tiga balok putih yang tergel
   - 2 kotak kabel tanam.
   - Garis cahaya hangat di bawah daun meja digeser ke dalam di keempat sisi.
   - Dulu daun meja putih, terlalu silau.
+
+## 55. Kursi rapat lebih empuk, tanpa bagian putih (2026-11-30)
+
+- `chair_conference` (Blender) diganti:
+  - **sandaran kulit tebal berlapis busa** (permukaan melengkung tebal 7,5 cm, subdivisi 2) dengan bantal lumbar menonjol dan 3 jahitan kanal;
+  - **dudukan dua lapis busa** bertepi sangat membulat;
+  - sandaran lengan berbantal kulit.
+- Rangka, tiang dan kaki bintang kini **grafit gelap** (`Metal #2b2d32`). Dulu chrome/aluminium poles tampak putih menyilaukan di ruangan gelap.
+- Tim AI di Office Baru: **5 kursi agen** (manager, research, developer, designer, qa).
+  - Demo: Olivia, Leo, Max, Mia, Sam.
+  - Live: `seatTeam` (`BackendAdapter`) memilih maksimal 5 AI kantor yang paling cocok dengan peran tiap kursi. AI lain tetap tercatat di backend/roster tapi tidak tampil sebagai figur.
+  - Panel Meeting hanya mendaftar kursi yang terisi (`vacant` dilewati).
