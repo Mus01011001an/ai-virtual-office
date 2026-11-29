@@ -122,9 +122,9 @@ const OUTSIDE: Item[] = [
   ['Spouting_01', -20.3, 0, -14.4], ['Spouting_Top_01', -20.3, 0, -14.4], ['Spouting_02', 30.3, 0, -14.4], ['Spouting_Top_01', 30.3, 0, -14.4],
   ['Spouting_03', 20.3, 0, 7.2, P], ['Spouting_Top_01', 20.3, 0, 7.2], ['Spouting_01', -20.3, 0, 4.8], ['Spouting_Top_01', -20.3, 0, 4.8],
   // awnings over the windows (west side faces -x, east side faces +x)
-  ['B:Window_Awning_01', -19.83, 2.45, -15, -H], ['B:Window_Awning_01', -19.83, 2.45, -10, -H],
+  // (kanopi jendela dinding barat ruang meeting dihapus 2026-11-30: dinding itu kini solid tanpa jendela)
   ['B:Window_Awning_Half_01', -19.83, 2.45, -2.5, -H], ['B:Window_Awning_Half_01', -19.83, 2.45, 2.5, -H], ['B:Window_Awning_Half_01', -19.83, 2.45, 5, -H],
-  ['B:Window_Awning_Corner_01', -19.83, 2.45, -15, P], ['B:Window_Awning_Corner_02', -20, 2.45, 15, -H],
+  ['B:Window_Awning_Corner_02', -20, 2.45, 15, -H],
   ['B:Window_Awning_01', 29.83, 2.45, -7.5, H],
   ['B:Window_Awning_01', 19.83, 2.45, 2.5, H], ['B:Window_Awning_01', 19.83, 2.45, 10, H],
   ['B:Window_Cover_Glass_Gap_01', 19.83, 0, 15, H], ['B:Window_Cover_Pole_01', 19.83, 0, 15, H], ['B:Window_Cover_Pole_01', 19.83, 0, 12.5, H],
@@ -149,11 +149,19 @@ const OUTSIDE: Item[] = [
 ];
 
 /** Raised garden beds on the lawn: edges, corners, grass and plants. */
+/**
+ * Bedeng taman 2,5 (x) × 5 (z) m dengan tepi beton. Potongan tepi (2,5 m, lokal +x) di rot 0 membentang ke +x, di rot
+ * π/2 membentang ke −z. Dulu sisi panjangnya dipasang membentang ke +x sejauh 5 m → tepi beton bedeng barat menembus
+ * dinding ke ruang meeting (2026-11-30). Kini tepat mengelilingi rumput, tidak melewati x0 + 2,5.
+ */
 function GardenBed({ x0, z0 }: { x0: number; z0: number }) {
+  const T = 0.2;
   const list: Item[] = [
-    ['B:GardenEdge_01', x0, 0.15, z0], ['B:GardenEdge_01', x0, 0.15, z0 + 2.5], ['B:GardenEdge_01', x0 + 2.5, 0.15, z0], ['B:GardenEdge_01', x0 + 2.5, 0.15, z0 + 2.5],
-    ['B:GardenEdge_01', x0, 0.15, z0, H], ['B:GardenEdge_01', x0, 0.15, z0 + 5, H],
-    ['B:GardenEdge_Corner_01', x0, 0.15, z0], ['B:GardenEdge_Corner_01', x0 + 2.5, 0.15, z0], ['B:GardenEdge_Corner_01', x0, 0.15, z0 + 5], ['B:GardenEdge_Corner_01', x0 + 2.5, 0.15, z0 + 5],
+    // sisi pendek (sepanjang x) di depan & belakang
+    ['B:GardenEdge_01', x0, 0.15, z0], ['B:GardenEdge_01', x0, 0.15, z0 + 5 - T],
+    // sisi panjang (sepanjang z): kiri & kanan, dua potong masing-masing
+    ['B:GardenEdge_01', x0, 0.15, z0 + 2.5, H], ['B:GardenEdge_01', x0, 0.15, z0 + 5, H],
+    ['B:GardenEdge_01', x0 + 2.5 - T, 0.15, z0 + 2.5, H], ['B:GardenEdge_01', x0 + 2.5 - T, 0.15, z0 + 5, H],
     ['B:Floor_Grass_01', x0, 0.04, z0], ['B:Floor_Grass_01', x0, 0.04, z0 + 2.5],
     ['Small_Hedge_01', x0 + 1.25, 0.05, z0 + 1.2, H], ['Plant_05', x0 + 1.25, 0.05, z0 + 3.0], ['Plant_04', x0 + 1.0, 0.05, z0 + 4.2],
   ];

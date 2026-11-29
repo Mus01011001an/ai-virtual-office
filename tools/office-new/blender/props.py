@@ -2171,8 +2171,7 @@ def led_linear(L=3.0):
 
 
 def chair_conference():
-    """Kursi rapat eksekutif empuk (2026-11-30): sandaran kulit tebal berlapis busa (melengkung, bertepi membulat,
-    jahitan kanal horizontal), dudukan bantal tebal bertepi air terjun, sandaran lengan berbantal, kaki bintang & tiang
+    """Kursi rapat eksekutif empuk (2026-11-30): sandaran kulit tebal berlapis busa (melengkung, bertepi membulat), dudukan bantal tebal bertepi air terjun, sandaran lengan berbantal, kaki bintang & tiang
     grafit gelap (tanpa chrome putih). Depan = −Y (glTF +Z)."""
     p = []
     p.append(cyl(0.055, 0.06, (0, 0, 0.1), 'Metal', 16, bevel=0.01))
@@ -2189,7 +2188,7 @@ def chair_conference():
     p.append(box((0.5, 0.48, 0.03), (0, 0.0, 0.425), 'Plastic', 0.012))
     p.append(box((0.54, 0.52, 0.09), (0, -0.01, 0.478), 'Leather', 0.042, 5))
     p.append(box((0.46, 0.42, 0.03), (0, -0.02, 0.525), 'Leather', 0.014, 4))
-    # sandaran empuk: permukaan melengkung tebal (busa) + bantal lumbar menonjol + jahitan kanal
+    # sandaran empuk: permukaan melengkung tebal (busa) + bantal lumbar menonjol (garis jahitan dihapus: menonjol keluar)
     rows = []
     for i in range(9):
         t = i / 8
@@ -2199,10 +2198,6 @@ def chair_conference():
         rows.append([(-hw + 2 * hw * j / 10, y - 0.06 * (1 - (2 * j / 10 - 1) ** 2), z) for j in range(11)])
     p.append(surface('pad_back', rows, 'Leather', 0.075, 2))
     p.append(box((0.36, 0.05, 0.12), (0, 0.235, 0.72), 'Leather', 0.024, 4, rot=(0.12, 0, 0)))
-    for k in range(3):
-        z = 0.86 + k * 0.08
-        t = (z - 0.6) / 0.52
-        p.append(box((0.38, 0.006, 0.006), (0, 0.27 + t * 0.07 - 0.075 - 0.002, z), 'Grille', 0.002, rot=(0.13, 0, 0)))
     # rangka belakang & tulang punggung grafit
     p.append(rod((0, 0.13, 0.4), (0, 0.31, 0.6), 0.022, 'Metal', 10))
     p.append(box((0.08, 0.03, 0.4), (0, 0.345, 0.8), 'Metal', 0.01, rot=(0.12, 0, 0)))

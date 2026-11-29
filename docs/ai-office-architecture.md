@@ -937,3 +937,12 @@ Rujukannya foto ruang rapat gelap dengan neon biru. Tiga balok putih yang tergel
   - Demo: Olivia, Leo, Max, Mia, Sam.
   - Live: `seatTeam` (`BackendAdapter`) memilih maksimal 5 AI kantor yang paling cocok dengan peran tiap kursi. AI lain tetap tercatat di backend/roster tapi tidak tampil sebagai figur.
   - Panel Meeting hanya mendaftar kursi yang terisi (`vacant` dilewati).
+
+## 56. Garis kursi dihapus; tepi beton taman tidak menembus gedung (2026-11-30)
+
+- `chair_conference`: 3 garis jahitan sandaran dihapus. Garisnya menonjol keluar dari permukaan sandaran yang melengkung.
+- **Bug bedeng taman** (`GardenBed`, `Fitout.tsx`):
+  - Sisi panjang tepi beton dipasang membentang 5 m ke +x, padahal rumputnya hanya 2,5 m. Akibatnya bedeng barat (x −22,95) menembus dinding barat ±2 m ke dalam ruang meeting.
+  - Kini 6 potong tepi (2 sisi pendek di rot 0, 4 sisi panjang di rot π/2) tepat mengelilingi bedeng 2,5 × 5 m.
+  - Potongan sudut yang bertumpuk dihapus.
+- Kanopi jendela di dinding barat ruang meeting (z −15 dan −10, plus sudutnya) dihapus, karena dinding itu sudah solid tanpa jendela (§51).
