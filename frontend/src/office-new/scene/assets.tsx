@@ -160,7 +160,7 @@ function footprintOf(full: string, palette: string) {
  * Tidak digambar (disetujui pemilik 2026-11-28, office lebih lapang & tidak seperti mainan): permainan, mainan meja,
  * dekorasi pesta, bola gym, kipas berdiri. Berlaku untuk semua daftar prop (Office, Fitout, isi meja, rak).
  */
-const REMOVED = /^(PoolTable|PoolBall|PoolCue|PoolTriangle|TableFootball|TableTennis|Chair_BeanBag|ArcadeMachine|Jukebox|Console_PlayBox|Controller|Prank_|DeskToy|Figure_|Spaceship|PuzzleCube|Balloon|Bunting|Streamer|Party_Hat|Minigolf|SwissBall|Fan_Pedistal|Air_Horn|Xmas_|Employee_Wall|Certificate|Child_Art|Janitor_|Mop_|Broom_|Bucket_|Sign_Wetfloor|SprayBottle|Rubbish_|Paper_Plane|Snack_|Donut|Sandwich|Pills_|Inhaler|Mints_|Lunchbox)/;
+const REMOVED = /^(PoolTable|PoolBall|PoolCue|PoolTriangle|TableFootball|TableTennis|Chair_BeanBag|ArcadeMachine|Jukebox|Console_PlayBox|Controller|Prank_|DeskToy|Figure_|Spaceship|PuzzleCube|Balloon|Bunting|Streamer|Party_Hat|Minigolf|SwissBall|Fan_Pedistal|Air_Horn|Xmas_|Employee_Wall|Certificate|Child_Art|Janitor_|Mop_|Broom_|Bucket_|Sign_Wetfloor|SprayBottle|Rubbish_|Paper_Plane|Snack_|Donut|Sandwich|Pills_|Inhaler|Mints_|Lunchbox|SM_Wep_|Console_|Joystick|Cake_|Vacuum_|Sign_OutofOrder|Phone_Rotary|Emergency_Axe|Cd_0|Dvd_|VCR_|VHS_)/;
 
 export function Prop(props: PropProps) {
   if (REMOVED.test(props.name.replace(/^(SM_Prop_|B:)/, ''))) return null;

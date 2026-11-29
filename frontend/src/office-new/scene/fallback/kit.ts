@@ -475,7 +475,7 @@ const BRASS = () => mat('#b48f58', { metal: 0.9, rough: 0.3, smooth: true });
 type ModelMat = 'Fabric' | 'Fabric2' | 'Leather' | 'Wood' | 'WoodDark' | 'Laminate' | 'Stone' | 'Metal' | 'Chrome' | 'Plastic' | 'Keys' | 'Brass'
   | 'Steel' | 'Glow' | 'GlowBlue' | 'Screen' | 'Glass' | 'Leaf' | 'Leaf2' | 'Pot' | 'Soil' | 'Trunk' | 'Shell'
   | 'Book1' | 'Book2' | 'Book3' | 'Book4' | 'Pages' | 'Water' | 'Gravel' | 'Fish' | 'Ceramic' | 'Grille' | 'GlowGreen'
-  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing' | 'Art' | 'Mat' | 'Board' | 'Chart' | 'Red' | 'Cork' | 'Paper' | 'Note' | 'Cardboard' | 'Tape' | 'Coffee' | 'Mirror' | 'Felt' | 'Purple';
+  | 'Door' | 'Frame' | 'Can1' | 'Can2' | 'Can3' | 'Casing' | 'Art' | 'Mat' | 'Board' | 'Chart' | 'Red' | 'Cork' | 'Paper' | 'Note' | 'Cardboard' | 'Tape' | 'Coffee' | 'Mirror' | 'Felt' | 'Purple' | 'Chroma' | 'Amber';
 const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Fabric: () => pbr('fabric', '#3a3d45'), Fabric2: () => pbr('fabric', '#b9a58a'), Leather: () => pbr('leather', '#4a3022'),
   Wood: () => pbr('wood', C.wood), WoodDark: () => pbr('wood', '#4a2e1e'), Laminate: () => mat('#d9d4cb', { smooth: true }),
@@ -497,6 +497,7 @@ const MODEL_DEFAULT: Record<ModelMat, () => THREE.Material> = {
   Cardboard: () => mat('#a98157', { rough: 0.95, smooth: true }), Tape: () => mat('#c9a978', { rough: 0.5, smooth: true }),
   Coffee: () => mat('#2a1a10', { rough: 0.15, smooth: true }),
   Mirror: () => mat('#cfe0ea', { rough: 0.05, metal: 0.9, smooth: true }),
+  Chroma: () => pbr('fabric', '#2f9a4a'), Amber: () => mat('#7a3c0e', { rough: 0.08, smooth: true }),
   Felt: () => pbr('fabric', '#1d5c3e'), Purple: () => mat('#4a2466', { rough: 0.2, smooth: true }),
   Cork: () => pbr('fabric', '#a87a50'), Paper: () => mat('#f2efe8', { rough: 0.9, smooth: true }), Note: () => mat('#f0d860', { rough: 0.9, smooth: true }),
   Art: () => mat('#ffffff', { map: artTexture(0), rough: 0.8 }), Mat: () => mat('#ece7dd', { rough: 0.9, smooth: true }),
@@ -850,6 +851,64 @@ function furniture(n: string): THREE.Object3D | null {
   const dark = { Metal: mat('#2c2e33', { rough: 0.45, smooth: true }) };
   const fhooks: [RegExp, () => THREE.Object3D | null][] = [
     [/^Bathroom_Mirror/, () => kit('bathroom_mirror')],
+    // batch 5 (2026-11-29): sisa prop prosedural → model Blender (instalasi, dinding, meja, dapur, alat tulis)
+    [/^(Ducting_0[12]|Pipe_01|CableTray_01)/, () => {
+      const pre = /^Ducting_01/.test(n) ? 'dr' : /^Ducting_02/.test(n) ? 'ds' : /^Pipe/.test(n) ? 'pp' : 'tray';
+      const v = /Cable_End/.test(n) ? 'end' : /Cross/.test(n) ? 'cross' : /Tee|_T_|_T$/.test(n) ? 'tee' : /Curve|RightAngle|Corner/.test(n) ? 'elbow'
+        : /Vent/.test(n) ? 'vent' : /Cap/.test(n) ? 'cap' : /Long/.test(n) ? 'long' : 'short';
+      // Ducting_01 Curve*/Cross hanya dipakai tergeletak di halaman → varian tanpa batang gantung
+      const free = pre === 'dr' && /Curve|Cross/.test(n) ? '_free' : '';
+      const name = pre === 'tray' && (v === 'vent' || v === 'cap') ? 'tray_short' : `${pre}_${v}${free}`;
+      return kit(name, { Steel: mat('#a9adb2', { metal: 0.7, rough: 0.38, smooth: true }), Metal: pre === 'pp' ? mat('#6d7a5a', { rough: 0.5, metal: 0.3, smooth: true }) : MODEL_METAL() });
+    }],
+    [/^Propane/, () => kit('gas_cylinder', { Laminate: mat('#2f5f9a', { rough: 0.4, metal: 0.3, smooth: true }) })],
+    [/^BikeStand/, () => kit('bike_stand')],
+    [/^Spouting_Top/, () => kit('gutter_head', { Grille: mat('#3a3d42', { rough: 0.5, smooth: true }) })],
+    [/^Spouting/, () => kit('downpipe', { Grille: mat('#3a3d42', { rough: 0.5, smooth: true }) })],
+    [/^GreenScreen/, () => kit('green_screen', num === 2 ? { Chroma: pbr('fabric', '#f0efe9') } : {})],
+    [/^Guillotine_02/, () => kit('trimmer', dark)],
+    [/^Guillotine/, () => kit('guillotine', dark)],
+    [/^Sculpture_Base/, () => kit('plinth')],
+    [/^FruitBowl/, () => kit('fruit_bowl')],
+    [/^Dishes/, () => kit('plates')],
+    [/^Card_Scanner/, () => kit('card_reader')],
+    [/^Keypad/, () => kit('keypad')],
+    [/^FireAlarm_Switch/, () => kit('alarm_pull')],
+    [/^Elevator_Button/, () => kit('lift_buttons')],
+    [/^Socket_Wall/, () => kit('socket_plate')],
+    [/^Socket_Switch/, () => kit('switch_plate')],
+    [/^Socket_Floor/, () => kit('floor_box')],
+    [/^GraphicsTablet_StylusStand/, () => kit('stylus_stand')],
+    [/^GraphicsTablet_Stylus/, () => kit('stylus')],
+    [/^GraphicsTablet_04/, () => kit('pen_display')],
+    [/^GraphicsTablet/, () => kit('pen_tablet')],
+    [/^Alcohol_Bottle/, () => kit('whisky_bottle')],
+    [/^Alcohol_Glass/, () => kit('tumbler')],
+    [/^Divider_Half/, () => kit('divider_1', { Fabric: pbr('fabric', '#6c6f75') })],
+    [/^Divider_0/, () => kit('divider_2', { Fabric: pbr('fabric', '#6c6f75') })],
+    [/^ToiletStalls/, () => kit('toilet_stalls', { Laminate: mat('#7d756a', { rough: 0.45, smooth: true }) })],
+    [/^Cord_Pile/, () => kit('cable_coil')],
+    [/^Cord_Wall/, () => kit('cable_run')],
+    [/^NetCable/, () => kit('patch_cable', { Can2: mat(['#2f6fb0', '#d9a43a', '#c3322b'][(num - 1) % 3], { rough: 0.5, smooth: true }) })],
+    [/^Flash_Drive/, () => kit('flash_drive')],
+    [/^HolePunch/, () => kit('hole_punch')],
+    [/^Napkins/, () => kit('napkin_holder')],
+    [/^PaperRoll/, () => kit('towel_roll')],
+    [/^NamePlate/, () => kit('name_plate')],
+    [/^Photo_0/, () => kit('photo_frame')],
+    [/^Clipboard/, () => kit('clipboard')],
+    [/^Folder_(Manila|PVC)/, () => kit('folder', { Cardboard: /Manila/.test(n) ? mat('#e2c27a', { rough: 0.8, smooth: true }) : mat(['#2f6fb0', '#c3322b', '#3d7a4a'][num % 3], { rough: 0.3, smooth: true }) })],
+    [/^Book_Magazine/, () => kit('magazine', { Art: mat(['#c3322b', '#2a3b5a', '#e0b04a'][num % 3], { rough: 0.25, smooth: true }) })],
+    [/^Book_Phone/, () => kit('phone_book')],
+    [/^NotePad/, () => kit('legal_pad')],
+    [/^Note_0/, () => kit('sticky_note', { Note: mat(['#f2e36b', '#f29bb3', '#9ad7f2', '#b6e39a'][num % 4], { rough: 0.9, smooth: true }) })],
+    [/^Pen_0/, () => kit('pen', { Plastic: mat(['#1f3b78', '#1d1e22', '#b3271f', '#1f3b78', '#2d6a3e', '#1d1e22'][(num - 1) % 6], { rough: 0.35, smooth: true }) })],
+    [/^Pencil_0/, () => kit('pencil')],
+    [/^Cup_Lid/, () => kit('cup_lid', { Ceramic: mat('#f0eee8', { rough: 0.4, smooth: true }) })],
+    [/^Computer_Mousepad/, () => kit('mousepad', { Fabric: pbr('fabric', num === 2 ? '#3a3d45' : '#22252b') })],
+    [/^(Paper_0|Papers_)/, () => kit('paper_sheets')],
+    [/^Pallet/, () => kit('pallet', { Cardboard: woodPbr('#b4926a') })],
+    [/^Fan_USB/, () => { const f = kit('fan_desk', { Laminate: mat('#e9e7e1', { rough: 0.5, smooth: true }) }); if (!f) return null; f.scale.setScalar(0.55); const w = new THREE.Group(); w.add(f); return w; }],
     // biliar (2026-11-29): model Blender sendiri; prop lama PoolTable_* tetap di REMOVED
     [/^Table_Communal/, () => kit('communal_table', { Wood: woodPbr('#9a7450'), ...dark })],
     [/^Billiard_Table/, () => kit('pool_table', { WoodDark: woodPbr('#4a2c1c') })],
@@ -882,7 +941,9 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^Lobby_CoffeeTable/.test(n)) { const t = kit('coffee_round', { Stone: stoneMat('#d9d1c6') }); if (t) return t; }
   if (/^Lobby_SideTable/.test(n)) { const t = kit('side_table', { Stone: stoneMat('#d9d1c6') }); if (t) return t; }
   if (/^Lobby_Pendant/.test(n)) { const l = kit('pendant_ring'); if (l) return l; return lamp(4); }
+  if (/^Lobby_Rug/.test(n)) { const lr = kit('lobby_rug', { Fabric: pbr('fabric', '#8a8074'), Fabric2: pbr('fabric', '#5e554c') }); if (lr) return lr; }
   if (/^Lobby_Rug/.test(n)) { r(g, pbr('fabric', '#8a8074'), [-1.7, 1.7], [0, 0.014], [-1.4, 1.4]); r(g, pbr('fabric', '#5e554c'), [-1.7, 1.7], [0.0005, 0.0145], [-1.4, -1.3]); r(g, pbr('fabric', '#5e554c'), [-1.7, 1.7], [0.0005, 0.0145], [1.3, 1.4]); return g; }
+  if (/^Lobby_Mat/.test(n)) { const dm = kit('door_mat', { Fabric: pbr('fabric', '#2a2826'), Fabric2: pbr('fabric', '#1a1918') }); if (dm) return dm; }
   if (/^Lobby_Mat/.test(n)) { r(g, mat('#2a2826', { rough: 1 }), [-1.2, 1.2], [0, 0.014], [-0.7, 0.7]); return g; }
   if (/^Sculpture_\d/.test(n)) {
     const br = mat('#b07a48', { metal: 0.7, rough: 0.35 });
@@ -929,7 +990,7 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^Computer_Tower/.test(n)) { const t = kit('pc_tower'); if (t) return t; }
   if (/^Computer_Tower/.test(n)) { b(g, mat('#1c1d21'), 0.2, 0.45, 0.45); plane(g, mat('#4a7aff', { emissive: '#4a7aff', ei: 1.5 }), 0.02, 0.3, 0.05, 0.25, 0.226); return g; }
   if (/^Laptop_/.test(n)) { const lp = kit('laptop', { Screen: SKIN_SCREEN(num) }); if (lp) return lp; }
-  if (/^Laptop/.test(n)) { b(g, mat('#b9bcc2', { metal: 0.4 }), 0.34, 0.015, 0.24); const lid = new THREE.Group(); lid.position.set(0, 0.015, -0.12); lid.rotation.x = -0.25; r(lid, mat('#b9bcc2', { metal: 0.4 }), [-0.17, 0.17], [0, 0.23], [-0.012, 0]); r(lid, SKIN_SCREEN(num), [-0.155, 0.155], [0.015, 0.215], [0, 0.003]); g.add(lid); return g; }
+  if (/^Laptop(?!Stand)/.test(n)) { b(g, mat('#b9bcc2', { metal: 0.4 }), 0.34, 0.015, 0.24); const lid = new THREE.Group(); lid.position.set(0, 0.015, -0.12); lid.rotation.x = -0.25; r(lid, mat('#b9bcc2', { metal: 0.4 }), [-0.17, 0.17], [0, 0.23], [-0.012, 0]); r(lid, SKIN_SCREEN(num), [-0.155, 0.155], [0.015, 0.215], [0, 0.003]); g.add(lid); return g; }
   if (/^TV_Wall|^Rolling_TV/.test(n)) { const tv = kit(/Rolling/.test(n) ? 'tv_rolling' : 'tv_wall', { Screen: SKIN_SCREEN(1) }); if (tv) { if (!/Rolling/.test(n)) tv.position.set(0, 0.35, 0.02); return tv; } }
   if (/^TV_Wall|^Rolling_TV/.test(n)) { g.add(screenBoard(1.2, 0.7, 1, /Rolling/.test(n) ? 1.0 : 0)); if (/Rolling/.test(n)) b(g, mat('#2b2d31'), 0.06, 1.0, 0.06); return g; }
   if (/^ArcadeMachine/.test(n)) { b(g, mat('#3a1f6a'), 0.7, 1.8, 0.75); const s = plane(g, SKIN_SCREEN(3), 0.5, 0.4, 0, 1.35, 0.376); s.rotation.x = -0.2; b(g, mat('#2b2d31'), 0.6, 0.06, 0.25, 0, 0.95, 0.45); return g; }
@@ -1000,6 +1061,11 @@ function furniture(n: string): THREE.Object3D | null {
   if (/^Small_Hedge/.test(n)) { const hd = kit('hedge', { Leaf: mat('#355e34', { rough: 0.85, smooth: true }), Leaf2: mat('#4a6e38', { rough: 0.85, smooth: true }) }); if (hd) { hd.scale.set(0.55, 0.6, 0.6); return hd; } }
   if (/^Plant|^Tree_Round|^Small_Hedge|^Neon_Cactus/.test(n)) { if (/Tree/.test(n)) { cyl(g, mat('#5a3d28'), 0.1, 1.2); ball(g, mat('#3f7a3a'), [1.6, 1.4, 1.6], [0, 1.9, 0]); return g; } if (/Hedge/.test(n)) { b(g, mat('#2f6a34'), 1.2, 0.6, 0.5); return g; } return plant(num); }
   if (/^Rug/.test(n)) {
+    // Blender (2026-11-29): alas tebal bertepi, pita tepi lebih gelap, rumbai pada Rug_02/04
+    const field = ['#7a2f2a', '#7c2a26', '#8a5a3a', '#3d5a3f', '#8a2b2b'][(num - 1) % 5];
+    const edge = ['#9a7c5e', '#4a1c18', '#5e3c26', '#25382a', '#521a1a'][(num - 1) % 5];
+    const rg = kit(`rug_${((num - 1) % 5) + 1}`, { Fabric: pbr('fabric', field), Fabric2: pbr('fabric', edge), Pages: mat('#e6dcc8', { rough: 1 }) });
+    if (rg) return rg;
     // karpet merah tua seperti video (koridor & lounge); dulu panel tengah krem `.visible = false` tetap ikut tergabung
     // (mergeByMaterial tidak melihat visible) → semua karpet berpusat krem terang
     const cols = ['#7a2f2a', '#7c2a26', '#8a5a3a', '#3d5a3f', '#8a2b2b']; const w = [3, 2.4, 2, 3.2, 2.6][(num - 1) % 5], d = [2, 1.6, 1.4, 2.2, 1.8][(num - 1) % 5];

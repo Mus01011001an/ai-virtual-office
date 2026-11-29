@@ -309,7 +309,6 @@ export const FLOOR_DECOR: [string, number, number, number, number, number][] = [
   ['Table_03', 9.5, 14.3, Math.PI, 1.9, 0.9],
   ['Desk_Standing_01', 6.4, 14.1, Math.PI, 1.6, 0.85],
   ['Desk_05', 13.4, 13.8, Math.PI, 2.75, 2.1],
-  ['Vacuum_01', 5.0, -4.5, 0.3, 0.9, 0.7],
   // lounge: a laptop desk against the restroom wall
   ['Desk_01', -3.1, 12.9, -Math.PI / 2, 0.9, 2.0],
   // cyber security: racks in the north-east corner, a supply rack and the incident board on the west wall, files, shredder

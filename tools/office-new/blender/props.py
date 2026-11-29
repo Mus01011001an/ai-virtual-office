@@ -6,7 +6,7 @@ import math
 import bpy
 import mathutils
 
-from lib import box, cyl, leaf, model, prism, rng, rod, rounded_rect, screen, sphere, stadium, torus
+from lib import box, cyl, leaf, model, prism, rng, rod, rounded_rect, screen, sphere, stadium, surface, torus
 
 
 # ------------------------------------------------------------------ lobi
@@ -1603,6 +1603,582 @@ def communal_table(W=2.8, D=1.0):
     return model('communal_table', p)
 
 
+# ================================================================== batch 5 (2026-11-29): sisa prop prosedural
+# Konvensi jalur (duct/pipa/tray): membentang +X dari 0..L, terpusat di sumbu lintang; cabang ke ±Y Blender.
+DUCT_PROF = {
+    'dr': ('round', 0.14, -0.12, 'Steel'),     # Ducting_01: spiral bulat
+    'ds': ('rect', 0.4, 0.0, 'Steel'),         # Ducting_02: persegi 0.4 × 0.45
+    'pp': ('round', 0.07, -0.12, 'Metal'),     # Pipe_01
+}
+
+
+def _seg(prof, x0, x1, y=0.0, axis='x'):
+    kind, r, zc, m = DUCT_PROF[prof]
+    p = []
+    if axis == 'x':
+        a, b = (x0, y, zc), (x1, y, zc)
+    else:
+        a, b = (y, x0, zc), (y, x1, zc)
+    if kind == 'round':
+        p.append(rod(a, b, r, m, 24))
+        L = abs(x1 - x0)
+        n = max(1, int(L / 0.6))
+        for i in range(n + 1):
+            t = x0 + (x1 - x0) * i / n
+            c = (t, y, zc) if axis == 'x' else (y, t, zc)
+            rr = r + (0.006 if prof == 'dr' else 0.012)
+            ax = (1, 0, 0) if axis == 'x' else (0, 1, 0)
+            p.append(rod(tuple(c[k] - ax[k] * 0.012 for k in range(3)), tuple(c[k] + ax[k] * 0.012 for k in range(3)), rr, m, 24))
+    else:
+        L = abs(x1 - x0)
+        cx = (x0 + x1) / 2
+        if axis == 'x':
+            p.append(box((L, r, 0.45), (cx, y, zc), m, 0.006))
+            for t in (x0, x1):
+                p.append(box((0.03, r + 0.04, 0.49), (t, y, zc), m, 0.004))
+        else:
+            p.append(box((r, L, 0.45), (y, cx, zc), m, 0.006))
+            for t in (x0, x1):
+                p.append(box((r + 0.04, 0.03, 0.49), (y, t, zc), m, 0.004))
+    return p
+
+
+def run(prof, name, L, branch=0, elbow=False, vent=False, cap=False, hung=True):
+    """branch: 0 lurus, 1 tee (ke -Y), 2 silang (±Y). elbow: belok 90° ke -Y di ujung. vent: kisi di bawah/samping."""
+    kind, r, zc, m = DUCT_PROF[prof]
+    w = r * 2 if kind == 'round' else r
+    p = []
+    end = L - (w / 2 + 0.05 if elbow else 0)
+    p += _seg(prof, 0, end)
+    if elbow:
+        if kind == 'round':
+            p.append(sphere(r * 1.02, (end, 0, zc), m, segs=20, rings=10))
+        else:
+            p.append(box((w, w, 0.45), (end + w / 2 - 0.0, 0, zc), m, 0.006))
+        p += _seg(prof, -0.0 - w / 2, -0.6, y=end + (0 if kind == 'round' else w / 2), axis='y')
+    for k in ((-1,) if branch == 1 else (-1, 1) if branch == 2 else ()):
+        p += _seg(prof, k * w / 2, k * 0.55, y=L / 2, axis='y')
+    if vent:
+        g = 'Grille'
+        if kind == 'round':
+            p.append(box((0.28, 0.2, 0.03), (L / 2, 0, zc - r - 0.01), g, 0.004))
+            p.append(box((0.24, 0.16, 0.06), (L / 2, 0, zc - r + 0.03), m, 0.004))
+        else:
+            p.append(box((0.45, 0.03, 0.3), (L / 2, -w / 2 - 0.012, zc), g, 0.004))
+    if cap:
+        if kind == 'round':
+            p.append(cyl(r + 0.01, 0.03, (0.0, 0, zc), m, 24, rot=(0, math.pi / 2, 0)))
+        else:
+            p.append(box((0.03, w + 0.04, 0.49), (0.0, 0, zc), m, 0.004))
+    # gantungan/penyangga: duct bulat digantung batang ulir ke atas, persegi & pipa bertumpu kaki ke bawah
+    for t in (0.3, L - 0.3) if L > 0.7 else (L / 2,):
+        if prof == 'dr':
+            if hung:
+                p.append(rod((t, 0, zc + r), (t, 0, zc + 0.9), 0.005, 'Metal', 6))
+            p.append(torus(r + 0.008, 0.006, (t, 0, zc), 'Metal', rot=(0, math.pi / 2, 0), seg=24, ring=6))
+        else:
+            bot = zc - (r if kind == 'round' else 0.225)
+            p.append(box((0.05, w + 0.08, 0.04), (t, 0, bot - 0.02), 'Metal', 0.004))
+            for s in (-1, 1):
+                p.append(box((0.04, 0.04, 0.6), (t, s * (w / 2 + 0.03), bot - 0.32), 'Metal', 0.004))
+    return model(name, p)
+
+
+def cable_tray(name, L, branch=0, elbow=False, drop=False):
+    """Tray tangga: rel samping + anak tangga + bundel kabel, digantung batang ulir ke plafon."""
+    W, z = 0.3, -0.1
+    p = []
+    def straight(x0, x1, y=0.0, axis='x'):
+        q = []
+        cx = (x0 + x1) / 2
+        Lx = abs(x1 - x0)
+        for s in (-1, 1):
+            if axis == 'x':
+                q.append(box((Lx, 0.012, 0.07), (cx, y + s * W / 2, z), 'Steel', 0.002))
+            else:
+                q.append(box((0.012, Lx, 0.07), (y + s * W / 2, cx, z), 'Steel', 0.002))
+        n = max(1, int(Lx / 0.25))
+        for i in range(n + 1):
+            t = min(x0, x1) + Lx * i / n
+            q.append(box((0.025, W, 0.012), (t, y, z - 0.03), 'Steel', 0.002) if axis == 'x' else box((W, 0.025, 0.012), (y, t, z - 0.03), 'Steel', 0.002))
+        for j, (dy, m) in enumerate(((-0.08, 'Plastic'), (-0.03, 'Can2'), (0.02, 'Plastic'), (0.07, 'Grille'), (-0.05, 'Plastic'))):
+            hz = z - 0.012 + (0.02 if j > 2 else 0)
+            if axis == 'x':
+                q.append(rod((x0, y + dy, hz), (x1, y + dy, hz), 0.011, m, 8))
+            else:
+                q.append(rod((y + dy, x0, hz), (y + dy, x1, hz), 0.011, m, 8))
+        return q
+    end = L - (W / 2 if elbow else 0)
+    p += straight(0, end)
+    if elbow:
+        p += straight(end - W / 2 + 0.0, end + W / 2, 0)  # pojok
+        p += straight(-W / 2, -0.6, y=end, axis='y')
+    for k in ((-1,) if branch == 1 else (-1, 1) if branch == 2 else ()):
+        p += straight(k * W / 2, k * 0.6, y=L / 2, axis='y')
+    for t in (0.15, L - 0.15) if L > 0.5 else (L / 2,):
+        for s in (-1, 1):
+            p.append(rod((t, s * (W / 2 + 0.01), z - 0.04), (t, s * (W / 2 + 0.01), 0.8), 0.005, 'Metal', 6))
+        p.append(box((0.03, W + 0.06, 0.02), (t, 0, z - 0.045), 'Metal', 0.002))
+    if drop:
+        for j, (dy, m) in enumerate(((-0.06, 'Plastic'), (-0.02, 'Can2'), (0.02, 'Plastic'), (0.06, 'Grille'))):
+            p.append(rod((L, dy, z - 0.012), (L + 0.12, dy, z - 0.1), 0.011, m, 8))
+            p.append(rod((L + 0.12, dy, z - 0.1), (L + 0.14, dy, -2.3), 0.011, m, 8))
+    return model(name, p)
+
+
+def gas_cylinder():
+    p = [cyl(0.15, 0.62, (0, 0, 0.36), 'Laminate', 24, bevel=0.01)]
+    p.append(sphere(0.15, (0, 0, 0.67), 'Laminate', scale=(1, 1, 0.45), segs=24, rings=10))
+    p.append(cyl(0.135, 0.05, (0, 0, 0.025), 'Laminate', 24))
+    p.append(cyl(0.07, 0.12, (0, 0, 0.78), 'Laminate', 16, r2=0.06))
+    for a in (0, math.pi):
+        p.append(box((0.04, 0.012, 0.09), (0.06 * math.cos(a), 0.06 * math.sin(a), 0.8), 'Laminate', 0.003, rot=(0, 0, a)))
+    p.append(cyl(0.02, 0.06, (0, 0, 0.75), 'Brass', 10))
+    p.append(box((0.03, 0.03, 0.025), (0.03, 0, 0.75), 'Brass', 0.003))
+    p.append(cyl(0.152, 0.12, (0, 0, 0.4), 'Paper', 24))
+    return model('gas_cylinder', p)
+
+
+def bike_stand():
+    p = []
+    for i in range(4):
+        x = -0.75 + i * 0.5
+        a, b2 = (x, -0.35, 0.0), (x, 0.35, 0.0)
+        p.append(rod((x, -0.35, -0.05), (x, -0.35, 0.62), 0.024, 'Steel', 12))
+        p.append(rod((x, 0.35, -0.05), (x, 0.35, 0.62), 0.024, 'Steel', 12))
+        p.append(torus(0.15, 0.024, (x, -0.2, 0.62), 'Steel', rot=(math.pi / 2, 0, math.pi / 2), seg=24, ring=8))
+        p.append(torus(0.15, 0.024, (x, 0.2, 0.62), 'Steel', rot=(math.pi / 2, 0, math.pi / 2), seg=24, ring=8))
+        p.append(rod((x, -0.2, 0.77), (x, 0.2, 0.77), 0.024, 'Steel', 12))
+    for i in range(4):
+        x = -0.75 + i * 0.5
+        p.append(box((0.08, 0.95, 0.04), (x, 0, 0.62), 'Steel', 0.002)) if False else None
+    return model('bike_stand', [o for o in p if o is not None])
+
+
+def downpipe():
+    p = [cyl(0.045, 3.1, (0, 0, 1.65), 'Grille', 16)]
+    p.append(rod((0, 0, 0.2), (0.0, -0.12, 0.05), 0.045, 'Grille', 16))
+    for z in (0.6, 1.4, 2.2, 2.95):
+        p.append(torus(0.05, 0.008, (0, 0, z), 'Metal', seg=20, ring=6))
+        p.append(box((0.02, 0.06, 0.02), (0, 0.07, z), 'Metal', 0.002))
+    return model('downpipe', p)
+
+
+def gutter_head():
+    p = [box((0.24, 0.2, 0.22), (0, 0, 3.28), 'Grille', 0.01)]
+    p.append(cyl(0.07, 0.12, (0, 0, 3.15), 'Grille', 16, r2=0.045))
+    p.append(box((0.6, 0.14, 0.1), (0, 0.04, 3.42), 'Grille', 0.01))
+    return model('gutter_head', p)
+
+
+def green_screen():
+    p = []
+    for sx in (-1, 1):
+        x = sx * 1.55
+        p.append(cyl(0.018, 2.7, (x, 0, 1.4), 'Metal', 10))
+        for k in range(3):
+            a = k * 2 * math.pi / 3 + math.pi / 2
+            p.append(rod((x, 0, 0.45), (x + math.cos(a) * 0.4, math.sin(a) * 0.4, 0.0), 0.011, 'Metal', 8))
+        p.append(cyl(0.03, 0.06, (x, 0, 0.45), 'Metal', 10))
+    p.append(rod((-1.6, 0, 2.62), (1.6, 0, 2.62), 0.016, 'Metal', 10))
+    # kain: lipatan halus + sedikit melandai ke lantai (sweep)
+    rows = []
+    for i in range(14):
+        t = i / 13
+        z = 2.6 - t * 2.6
+        y = 0.0 if z > 0.35 else -(0.35 - z) * 0.9
+        z = max(z, 0.004)
+        rows.append([(-1.5 + 3.0 * j / 16, y + 0.012 * math.sin(j * 1.7 + t * 2), z) for j in range(17)])
+    p.append(surface('cloth', rows, 'Chroma', 0.004, 1))
+    for j in range(6):
+        p.append(cyl(0.022, 0.03, (-1.25 + j * 0.5, 0, 2.6), 'Plastic', 10, rot=(math.pi / 2, 0, 0)))
+    return model('green_screen', p)
+
+
+def guillotine():
+    p = [box((0.46, 0.34, 0.025), (0, 0, 0.0125), 'Laminate', 0.004)]
+    for i in range(1, 8):
+        p.append(box((0.003, 0.32, 0.001), (-0.2 + i * 0.05, 0, 0.0255), 'Grille'))
+    p.append(box((0.46, 0.02, 0.03), (0, -0.16, 0.035), 'Metal', 0.003))
+    p.append(box((0.03, 0.34, 0.03), (0.215, 0, 0.035), 'Steel', 0.003))
+    arm = box((0.03, 0.38, 0.015), (0, 0, 0), 'Steel', 0.003)
+    arm.rotation_euler = (0.55, 0, 0)
+    arm.location = (0.215, 0.02, 0.15)
+    p.append(arm)
+    p.append(cyl(0.018, 0.12, (0.215, -0.135, 0.26), 'Red', 12, rot=(0, math.pi / 2, 0)))
+    return model('guillotine', p)
+
+
+def trimmer():
+    p = [box((0.42, 0.3, 0.025), (0, 0, 0.0125), 'Laminate', 0.004)]
+    p.append(box((0.42, 0.035, 0.03), (0, -0.13, 0.04), 'Plastic', 0.004))
+    p.append(box((0.07, 0.06, 0.05), (0.05, -0.13, 0.065), 'Red', 0.008))
+    for i in range(1, 7):
+        p.append(box((0.002, 0.24, 0.001), (-0.18 + i * 0.05, 0.02, 0.0255), 'Grille'))
+    return model('trimmer', p)
+
+
+def plinth():
+    p = [box((1.2, 1.2, 0.05), (0, 0, 0.025), 'Metal', 0.004)]
+    p.append(box((1.1, 1.1, 0.26), (0, 0, 0.18), 'Stone', 0.01, 3))
+    return model('plinth', p)
+
+
+def fruit_bowl():
+    p = [cyl(0.15, 0.07, (0, 0, 0.035), 'Ceramic', 32, r2=0.17, bevel=0.01)]
+    for x, y, m, r in ((-0.05, 0.02, 'Red', 0.04), (0.05, 0.04, 'Fish', 0.043), (0.01, -0.06, 'Leaf2', 0.038), (0.06, -0.03, 'Red', 0.039), (-0.06, -0.04, 'Fish', 0.041)):
+        p.append(sphere(r, (x, y, 0.07 + r * 0.5), m, segs=14, rings=8))
+    for i in range(3):
+        a = 0.15 * i
+        p.append(rod((-0.11, -0.02 + a * 0.1, 0.11 + i * 0.01), (0.0, 0.09 + a * 0.1, 0.13 + i * 0.01), 0.016, 'Note', 8, r2=0.012))
+    return model('fruit_bowl', p)
+
+
+def plates():
+    p = []
+    for i in range(4):
+        z = i * 0.016
+        p.append(cyl(0.12, 0.012, (0, 0, z + 0.006), 'Ceramic', 32, r2=0.13, bevel=0.002))
+    return model('plates', p)
+
+
+def wall_plate(name, w, h, d, mat, extras):
+    """Pelat dinding: belakang sedikit di dalam dinding (y +0.03), menonjol ke -y."""
+    p = [box((w, d + 0.03, h), (0, 0.015 - d / 2, 0), mat, 0.004)]
+    p += extras(-d - 0.0)
+    return model(name, p)
+
+
+def card_reader():
+    return wall_plate('card_reader', 0.08, 0.13, 0.025, 'Plastic', lambda f: [
+        box((0.05, 0.004, 0.05), (0, f - 0.001, 0.02), 'Grille', 0.002),
+        box((0.012, 0.004, 0.012), (0, f - 0.001, -0.045), 'GlowGreen')])
+
+
+def keypad():
+    def keys(f):
+        q = [box((0.06, 0.004, 0.018), (0, f - 0.001, 0.045), 'Screen', 0.001)]
+        for r_ in range(4):
+            for c in range(3):
+                q.append(box((0.017, 0.006, 0.014), (-0.022 + c * 0.022, f - 0.002, 0.018 - r_ * 0.02), 'Steel', 0.002))
+        return q
+    return wall_plate('keypad', 0.085, 0.14, 0.022, 'Metal', keys)
+
+
+def alarm_pull():
+    return wall_plate('alarm_pull', 0.11, 0.13, 0.035, 'Red', lambda f: [
+        box((0.07, 0.006, 0.05), (0, f - 0.002, -0.01), 'Shell', 0.003),
+        box((0.05, 0.02, 0.012), (0, f - 0.01, -0.04), 'Shell', 0.003)])
+
+
+def lift_buttons():
+    return wall_plate('lift_buttons', 0.1, 0.24, 0.012, 'Steel', lambda f: [
+        cyl(0.018, 0.008, (0, f - 0.003, 0.045), 'Glow', 20, rot=(math.pi / 2, 0, 0)),
+        cyl(0.018, 0.008, (0, f - 0.003, -0.045), 'Steel', 20, rot=(math.pi / 2, 0, 0))])
+
+
+def socket_plate():
+    return wall_plate('socket_plate', 0.15, 0.085, 0.012, 'Shell', lambda f: [
+        cyl(0.022, 0.004, (sx * 0.037, f - 0.002, 0), 'Laminate', 20, rot=(math.pi / 2, 0, 0)) for sx in (-1, 1)])
+
+
+def switch_plate():
+    return wall_plate('switch_plate', 0.085, 0.085, 0.012, 'Shell', lambda f: [
+        box((0.03, 0.008, 0.05), (0, f - 0.004, 0), 'Laminate', 0.003)])
+
+
+def floor_box():
+    p = [box((0.16, 0.16, 0.012), (0, 0, 0.006), 'Steel', 0.003)]
+    p.append(box((0.13, 0.13, 0.002), (0, 0, 0.0125), 'Grille', 0.001))
+    return model('floor_box', p)
+
+
+def pen_tablet():
+    p = [box((0.36, 0.24, 0.01), (0, 0, 0.005), 'Plastic', 0.004)]
+    p.append(box((0.26, 0.17, 0.001), (0.03, 0, 0.0105), 'Grille'))
+    for i in range(4):
+        p.append(box((0.025, 0.02, 0.003), (-0.155, 0.07 - i * 0.045, 0.011), 'Keys', 0.002))
+    return model('pen_tablet', p)
+
+
+def pen_display():
+    p = []
+    panel = box((0.56, 0.34, 0.022), (0, 0, 0), 'Plastic', 0.006)
+    scr = box((0.5, 0.29, 0.002), (0, 0, 0.012), 'Screen')
+    for o in (panel, scr):
+        o.rotation_euler = (math.radians(-20), 0, 0)
+    panel.location = (0, 0.0, 0.08)
+    scr.location = (0, -0.004 * 0, 0.08 + 0.011)
+    p += [panel, scr]
+    for sx in (-1, 1):
+        p.append(box((0.05, 0.12, 0.08), (sx * 0.2, 0.08, 0.04), 'Metal', 0.006))
+    return model('pen_display', p)
+
+
+def stylus():
+    return model('stylus', [rod((-0.075, 0, 0.006), (0.065, 0, 0.006), 0.0055, 'Plastic', 10), rod((0.065, 0, 0.006), (0.08, 0, 0.006), 0.0055, 'Grille', 10, r2=0.001)])
+
+
+def stylus_stand():
+    return model('stylus_stand', [cyl(0.03, 0.012, (0, 0, 0.006), 'Plastic', 20, bevel=0.002), cyl(0.012, 0.05, (0, 0, 0.035), 'Plastic', 14, r2=0.008)])
+
+
+def whisky_bottle():
+    p = [box((0.08, 0.08, 0.2), (0, 0, 0.1), 'Glass', 0.012, 3)]
+    p.append(box((0.07, 0.07, 0.15), (0, 0, 0.08), 'Amber', 0.01, 3))
+    p.append(cyl(0.016, 0.05, (0, 0, 0.225), 'Glass', 14))
+    p.append(cyl(0.019, 0.025, (0, 0, 0.26), 'WoodDark', 14))
+    p.append(box((0.06, 0.002, 0.06), (0, -0.041, 0.1), 'Paper'))
+    return model('whisky_bottle', p)
+
+
+def tumbler():
+    p = [cyl(0.037, 0.085, (0, 0, 0.0425), 'Glass', 20)]
+    p.append(cyl(0.034, 0.02, (0, 0, 0.022), 'Amber', 20))
+    p.append(cyl(0.037, 0.012, (0, 0, 0.006), 'Glass', 20))
+    return model('tumbler', p)
+
+
+def divider(name, x0, x1, h=1.38):
+    L = x1 - x0
+    cx = (x0 + x1) / 2
+    p = [box((L - 0.04, 0.045, h - 0.06), (cx, 0, h / 2 + 0.02), 'Fabric', 0.01, 3)]
+    for x in (x0 + 0.015, x1 - 0.015):
+        p.append(box((0.03, 0.055, h - 0.02), (x, 0, h / 2), 'Chrome', 0.004))
+        p.append(box((0.05, 0.42, 0.025), (x if x < cx else x, 0, 0.0125), 'Chrome', 0.006))
+    p.append(box((L, 0.055, 0.025), (cx, 0, h - 0.0125), 'Chrome', 0.004))
+    return model(name, p)
+
+
+def toilet_stalls():
+    """2 bilik: lebar 2.1 m, dalam 1.46 m dari dinding belakang (pivot, y=0) ke -y; pintu sedikit terbuka."""
+    p = []
+    for x in (-1.05, 0, 1.05):
+        p.append(box((0.025, 1.43, 1.85), (x, -0.72, 0.15 + 0.925), 'Laminate', 0.004))
+        p.append(box((0.05, 0.05, 0.15), (x, -1.42, 0.075), 'Chrome', 0.004))
+        for y in (-0.02, -0.7):
+            p.append(box((0.04, 0.04, 0.05), (x, y - 0.2 if y < -0.1 else -0.1, 0.13), 'Chrome', 0.003))
+    for x0 in (-1.05, 0):
+        p.append(box((0.38, 0.025, 1.85), (x0 + 0.19, -1.445, 1.075), 'Laminate', 0.004))
+        door = []
+        door.append(box((0.64, 0.025, 1.8), (0.32, 0, 1.05), 'Laminate', 0.004))
+        door.append(box((0.04, 0.03, 0.06), (0.58, -0.02, 1.03), 'Chrome', 0.004))
+        door.append(box((0.03, 0.03, 0.08), (0.02, -0.01, 1.6), 'Chrome', 0.003))
+        door.append(box((0.03, 0.03, 0.08), (0.02, -0.01, 0.4), 'Chrome', 0.003))
+        for o in door:
+            m = mathutils.Matrix.Translation((x0 + 0.39, -1.445, 0)) @ mathutils.Matrix.Rotation(0.45, 4, 'Z')
+            o.matrix_world = m @ o.matrix_world
+        p += door
+    p.append(box((2.12, 0.04, 0.05), (0, -1.43, 2.025), 'Chrome', 0.004))
+    return model('toilet_stalls', p)
+
+
+def cable_coil():
+    p = []
+    for i in range(4):
+        p.append(torus(0.16 + i * 0.012, 0.009, (0.0, 0.0, 0.01 + i * 0.012), 'Plastic', rot=(0.06 * i, 0.05, 0), seg=28, ring=6))
+    p.append(rod((0.17, 0, 0.012), (0.6, 0.15, 0.009), 0.009, 'Plastic', 6))
+    p.append(box((0.04, 0.05, 0.025), (0.62, 0.16, 0.013), 'Plastic', 0.004))
+    return model('cable_coil', p)
+
+
+def cable_run():
+    p = [rod((-0.6, 0, 0.008), (0.0, 0.02, 0.008), 0.008, 'Plastic', 6), rod((0.0, 0.02, 0.008), (0.05, 0.02, 0.06), 0.008, 'Plastic', 6),
+         rod((0.05, 0.02, 0.06), (0.05, 0.02, 0.3), 0.008, 'Plastic', 6), switch_plate_obj()]
+    return model('cable_run', p)
+
+
+def switch_plate_obj():
+    return box((0.085, 0.02, 0.085), (0.05, 0.03, 0.32), 'Shell', 0.004)
+
+
+def patch_cable():
+    p = []
+    for i in range(3):
+        p.append(torus(0.06 + i * 0.006, 0.0035, (0, 0, 0.004 + i * 0.004), 'Can2', rot=(0.05 * i, 0.04, 0), seg=20, ring=5))
+    for sx in (-1, 1):
+        p.append(box((0.015, 0.03, 0.012), (sx * 0.08, 0.06, 0.006), 'Glass', 0.002))
+    return model('patch_cable', p)
+
+
+def flash_drive():
+    return model('flash_drive', [box((0.045, 0.018, 0.008), (0, 0, 0.004), 'Plastic', 0.003), box((0.013, 0.012, 0.005), (0.029, 0, 0.004), 'Steel', 0.001)])
+
+
+def hole_punch():
+    p = [box((0.12, 0.1, 0.02), (0, 0, 0.01), 'Metal', 0.006)]
+    lever = box((0.13, 0.08, 0.018), (0, 0, 0), 'Metal', 0.008)
+    lever.rotation_euler = (0.18, 0, 0)
+    lever.location = (0, 0.005, 0.055)
+    p.append(lever)
+    for sx in (-1, 1):
+        p.append(cyl(0.008, 0.035, (sx * 0.04, -0.02, 0.035), 'Chrome', 10))
+    return model('hole_punch', p)
+
+
+def napkin_holder():
+    p = [box((0.16, 0.06, 0.012), (0, 0, 0.006), 'Steel', 0.003)]
+    for sy in (-1, 1):
+        p.append(box((0.15, 0.004, 0.1), (0, sy * 0.028, 0.06), 'Steel', 0.002))
+    p.append(box((0.14, 0.045, 0.11), (0, 0, 0.065), 'Paper', 0.004))
+    return model('napkin_holder', p)
+
+
+def towel_roll():
+    p = [cyl(0.075, 0.018, (0, 0, 0.009), 'Steel', 24, bevel=0.003), cyl(0.008, 0.3, (0, 0, 0.16), 'Steel', 10)]
+    p.append(cyl(0.06, 0.24, (0, 0, 0.14), 'Paper', 24, bevel=0.004))
+    p.append(cyl(0.02, 0.242, (0, 0, 0.14), 'Cardboard', 14))
+    return model('towel_roll', p)
+
+
+def name_plate():
+    p = [prism([(-0.035, 0.0), (0.035, 0.0), (0.0, 0.055)], -0.1, 0.1, 'WoodDark', 0.003)]
+    p[0].rotation_euler = (math.pi / 2, 0, math.pi / 2)
+    p[0].location = (0, 0, 0)
+    p.append(box((0.17, 0.002, 0.03), (0, -0.0185, 0.026), 'Brass'))
+    p[-1].rotation_euler = (-0.57, 0, 0)
+    return model('name_plate', p)
+
+
+def photo_frame():
+    p = [box((0.18, 0.015, 0.22), (0, 0, 0.11), 'WoodDark', 0.004)]
+    p.append(box((0.14, 0.002, 0.18), (0, -0.008, 0.11), 'Art'))
+    leg = box((0.03, 0.006, 0.17), (0, 0, 0), 'WoodDark', 0.002)
+    leg.rotation_euler = (-0.35, 0, 0)
+    leg.location = (0, 0.04, 0.08)
+    p.append(leg)
+    for o in p:
+        o.rotation_euler = (o.rotation_euler[0] - 0.12, 0, 0)
+    return model('photo_frame', p)
+
+
+def clipboard():
+    p = [box((0.23, 0.32, 0.004), (0, 0, 0.002), 'Cork', 0.002)]
+    p.append(box((0.21, 0.28, 0.002), (0, -0.01, 0.005), 'Paper'))
+    p.append(box((0.1, 0.035, 0.012), (0, 0.14, 0.01), 'Steel', 0.003))
+    return model('clipboard', p)
+
+
+def folder():
+    p = [box((0.235, 0.31, 0.003), (0, 0, 0.0015), 'Cardboard', 0.001)]
+    p.append(box((0.225, 0.3, 0.008), (0.004, 0.003, 0.007), 'Paper'))
+    p.append(box((0.235, 0.31, 0.003), (0.002, -0.002, 0.0125), 'Cardboard', 0.001))
+    p.append(box((0.06, 0.012, 0.0032), (-0.06, 0.16, 0.0125), 'Cardboard', 0.001))
+    return model('folder', p)
+
+
+def magazine():
+    p = [box((0.21, 0.28, 0.006), (0, 0, 0.003), 'Pages', 0.001)]
+    p.append(box((0.212, 0.282, 0.001), (0, 0, 0.0065), 'Art'))
+    return model('magazine', p)
+
+
+def phone_book():
+    p = [box((0.21, 0.28, 0.05), (0, 0, 0.025), 'Pages', 0.002)]
+    p.append(box((0.215, 0.285, 0.003), (0, 0, 0.0515), 'Note', 0.001))
+    p.append(box((0.215, 0.285, 0.003), (0, 0, 0.0015), 'Note', 0.001))
+    p.append(box((0.006, 0.285, 0.053), (-0.107, 0, 0.0265), 'Note', 0.002))
+    return model('phone_book', p)
+
+
+def legal_pad():
+    p = [box((0.21, 0.3, 0.008), (0, 0, 0.004), 'Note', 0.001)]
+    p.append(box((0.21, 0.025, 0.01), (0, 0.15, 0.005), 'Red', 0.002))
+    for i in range(10):
+        p.append(box((0.19, 0.002, 0.0003), (0, 0.11 - i * 0.025, 0.0082), 'Book2'))
+    return model('legal_pad', p)
+
+
+def sticky_note():
+    return model('sticky_note', [box((0.076, 0.076, 0.006), (0, 0, 0.003), 'Note', 0.001)])
+
+
+def pen():
+    p = [rod((-0.065, 0, 0.005), (0.06, 0, 0.005), 0.0045, 'Plastic', 10)]
+    p.append(rod((0.06, 0, 0.005), (0.072, 0, 0.005), 0.0045, 'Chrome', 10, r2=0.001))
+    p.append(box((0.04, 0.002, 0.003), (-0.04, 0.0045, 0.008), 'Chrome'))
+    return model('pen', p)
+
+
+def pencil():
+    p = [rod((-0.08, 0, 0.004), (0.06, 0, 0.004), 0.0042, 'Note', 6)]
+    p.append(rod((0.06, 0, 0.004), (0.08, 0, 0.004), 0.0042, 'Wood', 6, r2=0.0008))
+    p.append(rod((-0.092, 0, 0.004), (-0.08, 0, 0.004), 0.0043, 'Red', 10))
+    return model('pencil', p)
+
+
+def cup_lid():
+    return model('cup_lid', [cyl(0.045, 0.012, (0, 0, 0.006), 'Ceramic', 24, r2=0.04, bevel=0.002)])
+
+
+def mousepad():
+    return model('mousepad', [box((0.25, 0.21, 0.004), (0, 0, 0.002), 'Fabric', 0.002, 3)])
+
+
+def paper_sheets():
+    p = []
+    for i, (dx, a) in enumerate(((0, 0), (0.01, 0.06), (-0.008, -0.04))):
+        p.append(box((0.21, 0.297, 0.0008), (dx, 0, 0.0004 + i * 0.0009), 'Paper', rot=(0, 0, a)))
+    return model('paper_sheets', p)
+
+
+def pallet():
+    """Palet kayu 1.2 × 1.0 × 0.144 m: 3 balok bawah, 9 balok kaki, papan atas."""
+    p = []
+    for y in (-0.45, 0, 0.45):
+        p.append(box((1.2, 0.1, 0.022), (0, y, 0.011), 'Cardboard', 0.002))
+        for x in (-0.55, 0, 0.55):
+            p.append(box((0.1, 0.1, 0.078), (x, y, 0.061), 'Cardboard', 0.004))
+    for x in (-0.55, 0, 0.55):
+        p.append(box((0.1, 1.0, 0.022), (x, 0, 0.111), 'Cardboard', 0.002))
+    for i in range(7):
+        p.append(box((0.145 if i in (0, 6) else 0.1, 1.0, 0.022), (-0.5275 + i * 0.176, 0, 0.133), 'Cardboard', 0.003))
+    return model('pallet', p)
+
+
+def rug(name, w, d, band=0.1, fringe=False):
+    """Karpet: alas tebal 12 mm bertepi membulat, pita tepi beda warna, rumbai di sisi pendek (opsional)."""
+    p = [box((w, d, 0.012), (0, 0, 0.006), 'Fabric2', 0.005, 2)]
+    p.append(box((w - 2 * band, d - 2 * band, 0.0125), (0, 0, 0.00625), 'Fabric', 0.003, 2))
+    if fringe:
+        for sx in (-1, 1):
+            p.append(box((0.04, d - 0.04, 0.004), (sx * (w / 2 + 0.02), 0, 0.002), 'Pages'))
+    return model(name, p)
+
+
+def build_batch5():
+    pallet()
+    for n, (w, d) in enumerate([(3, 2), (2.4, 1.6), (2, 1.4), (3.2, 2.2), (2.6, 1.8)], 1):
+        rug(f'rug_{n}', w, d, 0.12 if n != 3 else 0.06, fringe=n in (2, 4))
+    rug('lobby_rug', 3.4, 2.8, 0.1)
+    rug('door_mat', 2.4, 1.4, 0.05)
+    for prof in ('dr', 'ds', 'pp'):
+        run(prof, f'{prof}_long', 2.5)
+        run(prof, f'{prof}_short', 1.25)
+        run(prof, f'{prof}_tee', 1.25, branch=1)
+        run(prof, f'{prof}_cross', 1.25, branch=2)
+        run(prof, f'{prof}_elbow', 1.25, elbow=True)
+        run(prof, f'{prof}_vent', 1.25, vent=True)
+        run(prof, f'{prof}_cap', 0.3, cap=True)
+    # duct bulat tergeletak di halaman (stok material): tanpa batang gantung
+    run('dr', 'dr_tee_free', 1.25, branch=1, hung=False)
+    run('dr', 'dr_cross_free', 1.25, branch=2, hung=False)
+    run('dr', 'dr_elbow_free', 1.25, elbow=True, hung=False)
+    cable_tray('tray_long', 2.5)
+    cable_tray('tray_short', 1.25)
+    cable_tray('tray_tee', 1.25, branch=1)
+    cable_tray('tray_cross', 1.25, branch=2)
+    cable_tray('tray_elbow', 1.25, elbow=True)
+    cable_tray('tray_end', 1.25, drop=True)
+    gas_cylinder(); bike_stand(); downpipe(); gutter_head(); green_screen(); guillotine(); trimmer(); plinth()
+    fruit_bowl(); plates(); card_reader(); keypad(); alarm_pull(); lift_buttons(); socket_plate(); switch_plate(); floor_box()
+    pen_tablet(); pen_display(); stylus(); stylus_stand(); whisky_bottle(); tumbler()
+    divider('divider_2', -2.0, 0.0); divider('divider_1', 0.0, 1.0)
+    toilet_stalls(); cable_coil(); cable_run(); patch_cable(); flash_drive(); hole_punch(); napkin_holder(); towel_roll()
+    name_plate(); photo_frame(); clipboard(); folder(); magazine(); phone_book(); legal_pad(); sticky_note(); pen(); pencil()
+    cup_lid(); mousepad(); paper_sheets()
+
+
 def build():
     reception_desk()
     sofa_3()
@@ -1741,6 +2317,7 @@ def build():
     cue_rack()
     pool_lamp()
     communal_table()
+    build_batch5()
     drafting_table()
     coat_rack()
     mic_stand()

@@ -661,3 +661,31 @@ untuk `Cup_Pens*`/`PencilCup*`. Barang meja lain yang sangat kecil (penghapus, f
   - Nama prop `Table_Communal_01` (hook di `furniture()`), diletakkan di `COMMUNAL = { x: -5.0, z: 4.5 }` (`world/layout.ts`) dengan collider.
   - 6 kursi cangkang `Chair_07`, 2 lampu gantung `Light_01`, serta laptop, gelas kopi dan notes di atas meja.
 - Dihapus: pot tanaman tumpah `Pot_Spilled_01` di lantai lounge (`Fitout.tsx`).
+
+## 42. Audit penuh: semua prop kini model Blender (2026-11-29)
+
+- Audit dilakukan dengan menandai sementara setiap prop yang dirender `fallbackProp` tanpa `kitModel`. Hasil awal: 249 prop prosedural. Sekarang tinggal:
+  - cangkang bangunan `SM_Bld_*` (dinding, lantai, plafon, jendela, pilar), yaitu struktur bertekstur;
+  - papan tanda teks `Sign_*`;
+  - 3 slot yang memang sengaja kosong: `Fish_*` (ikan sudah ada di model akuarium), `Kettle_*_Base` (alas sudah ada di model ketel), dan teko `CoffeeMachine_Dripper_*_Pot`.
+- Model baru di `props.py` (`build_batch5`). Hook-nya ada di `furniture()` (`kit.ts`) supaya didahulukan sebelum kotak generik di `small()`.
+  - Instalasi:
+    - Prop `Ducting_01` (duct spiral bulat, `dr_*`), `Ducting_02` (duct persegi, `ds_*`) dan `Pipe_01` (`pp_*`) memakai varian `long`/`short`/`tee`/`cross`/`elbow`/`vent`/`cap`.
+    - Duct bulat digantung dengan batang ulir, kecuali varian `_free` yang tergeletak di halaman (`Curve*`/`Cross`).
+    - `CableTray_01` menjadi tray tangga berisi kabel (`tray_*`). `Cable_End` berupa kabel yang turun.
+  - Luar gedung: tabung gas, rak sepeda, pipa talang + kepala talang, palet kayu.
+  - Dinding:
+    - pembaca kartu, keypad, alarm kebakaran tarik, tombol lift, stopkontak, sakelar, kotak lantai;
+    - bentuk pelatnya: belakang sedikit masuk dinding, menonjol ke depan (+z).
+  - Ruang dan furnitur: green screen (rangka tripod, kain melandai ke lantai), bilik toilet, partisi lantai `Divider_*`, alas plinth patung, karpet `Rug_*`/`Lobby_Rug`/`Lobby_Mat` (alas tebal + pita tepi, rumbai).
+  - Meja, dapur dan alat tulis:
+    - tablet gambar, pen display, stylus;
+    - botol whisky + gelas, mangkuk buah, tumpukan piring, tempat tisu, gulungan tisu dapur;
+    - papan nama, bingkai foto, clipboard, map, majalah, buku telepon, legal pad, sticky note, pena, pensil, kertas, alas mouse, tutup gelas;
+    - pelubang kertas, pemotong kertas (guillotine/trimmer), flash disk, kabel LAN, gulungan kabel, kabel dinding, kipas USB.
+- Material model baru: `Chroma` dan `Amber`.
+- `LaptopStand_*` sebelumnya tertangkap `/^Laptop/` prosedural; sekarang `/^Laptop(?!Stand)/`.
+- Dihapus karena kesan mainan atau berantakan (`REMOVED` di `assets.tsx`):
+  - pistol mainan `SM_Wep_*`, konsol, joystick, kue ulang tahun;
+  - penyedot debu (beserta collider di `layout.ts`), tanda "Out of order", telepon putar, kapak darurat;
+  - CD/DVD/VCR/VHS.
