@@ -974,3 +974,39 @@ Sebelum perbaikan: 27 dari 50 tampilan berkedip. Sesudah: 10 tampilan kecil (14�
 - **Lain-lain:**
   - Air akuarium kini tidak transparan; akuarium digeser 5 cm dari dinding kaca.
   - Papan logo di atas whiteboard koridor dijauhkan 3 cm.
+
+## 58. Lag di layar Retina/4K: lampu titik & MSAA (2026-11-30)
+
+Keluhan: Office Baru tetap berat, juga di Mac mini. Hasil ukur (build produksi, kanvas 3840×2160 = layar 4K/Retina penuh pada High):
+
+- **Bukan jumlah model Blender/segitiga.**
+  - Sekitar 1 juta segitiga dan ±300 draw call sudah ringan untuk GPU.
+  - three.js sudah melakukan frustum culling per mesh: mesh di luar pandangan kamera tidak digambar.
+  - StaticBatch menggabungkan mesh per material. Akibatnya culling-nya kasar, tetapi biaya simpul (vertex) bukan masalahnya.
+- **Penyebab utama: beban per piksel dari 19 lampu titik.** Semua lampu ruangan selalu menyala (§45). Shader bawaan menghitung BRDF penuh untuk setiap lampu di setiap piksel, termasuk lampu ruangan lain yang cahayanya di piksel itu 0.
+  - Semua lampu titik disembunyikan: 30 → 60 fps.
+  - Hanya 6 lampu: juga 60 fps.
+- **Perbaikan 1 (`scene/lightCull.ts`, diimpor di `OfficeScene.tsx`):**
+  - Tambalan `THREE.ShaderChunk.lights_fragment_begin`: `RE_Direct` lampu titik hanya dipanggil bila `directLight.visible`, yaitu bila warnanya bukan 0 (di dalam `distance` lampu).
+  - Hasil gambar identik, karena yang dilewati hanya penjumlahan nol.
+  - Bila three.js diperbarui dan chunk berubah, tambalan dilewati dengan peringatan di DEV.
+  - Uji banding: tambahkan `?nolightcull` di URL.
+- **Perbaikan 2 (`Post` di `OfficeScene.tsx`):**
+  - MSAA dimatikan bila kanvas lebih dari 4,5 MP (`MSAA_MAX_PIXELS`), misalnya layar 4K/Retina penuh.
+  - Di kepadatan piksel itu gerigi tidak terlihat, sedangkan MSAA 2× memakan ±10 fps.
+  - Layar 1080p dan render video (`RENDER`) tetap memakai MSAA.
+- **Hasil di 4K, High (fps per preset):**
+
+  | Preset | Sebelum | Sesudah |
+  |---|---|---|
+  | Whole building | 23 | 52 |
+  | Workspace | 19 | 50 |
+  | Meeting | 26 | 60 |
+  | Pantry | 24 | 60 |
+  | Lounge | 20 | 49 |
+  | Walk in | ±22 | 50 |
+
+  Di 1080p tetap 60 fps.
+- **Catatan ukur:**
+  - Mode dev (Vite) punya jeda ±60 ms tiap 0,5–1 detik akibat React dev mode. Build produksi tidak punya jeda ini, jadi ukur performa selalu di build produksi (`vite build` + `vite preview`, `?source=demo&zscan`).
+  - Bila lampu titik ditambah, tambalan `lightCull` sudah menanggung biayanya. Yang mahal adalah lampu dengan `distance` yang sangat besar, karena menjangkau banyak piksel.

@@ -28,6 +28,7 @@ import { MeetingBoards } from './MeetingBoards';
 import { MirrorGlassController } from './mirrorGlass';
 import { MeetingFloor } from './MeetingFloor';
 import { FrameDriver, Precompile } from './frameDriver';
+import './lightCull';
 
 /** ?zscan: pemindai kedip (dev/zscan.ts) juga di build server. */
 const ZSCAN = new URLSearchParams(location.search).has('zscan');
@@ -112,6 +113,26 @@ function PerfMeter() {
 }
 
 /** Telinga = kamera: posisi & arah pandang untuk volume dan kiri/kanan efek suara. */
+/** Kanvas di atas ±4,5 MP (layar Retina/4K penuh: Mac mini + monitor 4K = 8,3 MP) tanpa MSAA: piksel sudah sangat
+ *  rapat sehingga gerigi tak terlihat, sedangkan MSAA 2× di 8 MP memakan ±10 fps (uji 2026-11-30). Render video tetap MSAA. */
+const MSAA_MAX_PIXELS = 4.5e6;
+
+function Post({ inside }: { inside: boolean }) {
+  const px = useThree((s) => s.size.width * s.size.height * s.viewport.dpr * s.viewport.dpr);
+  const msaa = !RENDER && px > MSAA_MAX_PIXELS ? 0 : Q.msaa;
+  return (
+    <EffectComposer multisampling={msaa}>
+      {/* AO: N8AO crash di three r187, SSAO berbintik → diganti bayangan kontak (fallback/kit.ts, CharacterShadows) */}
+      {Q.bloom ? <Bloom intensity={0.28} luminanceThreshold={0.85} luminanceSmoothing={0.2} mipmapBlur /> : <></>}
+      {/* inside: a muted, contrasty grade (the reference video), outside the brighter overview look */}
+      <HueSaturation saturation={inside ? -0.1 : -0.04} />
+      <BrightnessContrast brightness={inside ? -0.05 : 0.02} contrast={inside ? 0.12 : 0.08} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <Vignette offset={0.26} darkness={inside ? 0.72 : 0.5} />
+    </EffectComposer>
+  );
+}
+
 function SfxListener() {
   const camera = useThree((s) => s.camera);
   const d = useMemo(() => new THREE.Vector3(), []);
@@ -208,15 +229,7 @@ export function OfficeScene() {
       <SfxListener />
       {perfOn && <PerfMeter />}
       {/* tanpa depth of field: semua tajam (blur lensa membuat gambar kabur & terasa seperti miniatur/mainan) */}
-      <EffectComposer multisampling={Q.msaa}>
-        {/* AO: N8AO crash di three r187, SSAO berbintik → diganti bayangan kontak (fallback/kit.ts, CharacterShadows) */}
-        {Q.bloom ? <Bloom intensity={0.28} luminanceThreshold={0.85} luminanceSmoothing={0.2} mipmapBlur /> : <></>}
-        {/* inside: a muted, contrasty grade (the reference video), outside the brighter overview look */}
-        <HueSaturation saturation={inside ? -0.1 : -0.04} />
-        <BrightnessContrast brightness={inside ? -0.05 : 0.02} contrast={inside ? 0.12 : 0.08} />
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        <Vignette offset={0.26} darkness={inside ? 0.72 : 0.5} />
-      </EffectComposer>
+      <Post inside={inside} />
     </Canvas>
   );
 }
