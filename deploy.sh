@@ -6,8 +6,8 @@ set -euo pipefail
 # ==============================================================================
 # Target Host  : 192.168.64.10 (Debian 13 ARM64)
 # Remote User  : musyan
-# Frontend URL : https://office.musyan.my.id
-# Backend API  : https://office-api.musyan.my.id/api/v1
+# Frontend URL : https://office.musyan.id
+# Backend API  : https://office-api.musyan.id/api/v1
 # ==============================================================================
 
 SERVER_HOST="192.168.64.10"
@@ -46,7 +46,7 @@ deploy_frontend() {
   local start_time=$(date +%s)
 
   # Export API URL produksi untuk bundel Vite
-  VITE_API_URL="https://office-api.musyan.my.id/api/v1" npm --prefix frontend run build
+  VITE_API_URL="https://office-api.musyan.id/api/v1" npm --prefix frontend run build
 
   log_ok "Build Frontend sukses! Memulai Rsync ke ${SERVER_HOST}..."
 
@@ -55,11 +55,11 @@ deploy_frontend() {
     frontend/dist/ \
     "${SERVER_USER}@${SERVER_HOST}:${REMOTE_FE_DIR}/dist/"
 
-  # Pastikan file dist terbaca oleh Nginx
+  # Pastikan file dist terbaca oleh container web
   ssh_cmd "chmod -R 755 '${REMOTE_FE_DIR}'"
 
   local duration=$(( $(date +%s) - start_time ))
-  log_ok "Frontend berhasil dideploy dalam ${duration} detik! URL: https://office.musyan.my.id"
+  log_ok "Frontend berhasil dideploy dalam ${duration} detik! URL: https://office.musyan.id"
 }
 
 # ------------------------------------------------------------------------------
@@ -101,13 +101,12 @@ deploy_backend() {
     npx prisma generate
     echo \"Menjalankan migrasi skema database...\"
     npx prisma migrate deploy || true
-    echo \"Reloading PM2 process (office-api)...\"
-    pm2 describe office-api >/dev/null 2>&1 && pm2 reload office-api || pm2 start dist/src/main.js --name office-api --time
-    pm2 save
+    echo \"Restart container office-api (Dokploy)...\"
+    docker restart \$(docker ps -q --filter label=com.docker.compose.service=api --filter label=dokploy.application=office)
   '"
 
   local duration=$(( $(date +%s) - start_time ))
-  log_ok "Backend berhasil dideploy dalam ${duration} detik! API: https://office-api.musyan.my.id/api/v1"
+  log_ok "Backend berhasil dideploy dalam ${duration} detik! API: https://office-api.musyan.id/api/v1"
 }
 
 # ------------------------------------------------------------------------------
@@ -121,12 +120,12 @@ run_migration() {
 
 check_status() {
   log_info "Memeriksa status layanan di ${SERVER_HOST}..."
-  ssh_cmd "pm2 status office-api; echo '--- NGINX STATUS ---'; systemctl status nginx --no-pager | head -n 5; echo '--- CLOUDFLARED STATUS ---'; systemctl status cloudflared --no-pager | head -n 5"
+  ssh_cmd "docker ps --filter label=dokploy.application=office --filter name=office; docker ps --filter name=dokploy-traefik; systemctl is-active cloudflared-dev"
 }
 
 view_logs() {
   log_info "Streaming log office-api dari remote (Ctrl+C untuk keluar)..."
-  ssh_cmd "pm2 logs office-api --lines 50"
+  ssh_cmd "docker logs -f --tail 50 \$(docker ps -q --filter label=com.docker.compose.service=api --filter label=dokploy.application=office)"
 }
 
 # ------------------------------------------------------------------------------
@@ -149,9 +148,9 @@ case "$COMMAND" in
     deploy_backend
     echo ""
     log_ok "🎉 SELURUH SISTEM AI VIRTUAL OFFICE BERHASIL DIDELPOY!"
-    log_info "Frontend 3D Canvas : https://office.musyan.my.id"
-    log_info "Backend API Health : https://office-api.musyan.my.id/api/v1/health"
-    log_info "Swagger API Docs   : https://office-api.musyan.my.id/api/docs"
+    log_info "Frontend 3D Canvas : https://office.musyan.id"
+    log_info "Backend API Health : https://office-api.musyan.id/api/v1/health"
+    log_info "Swagger API Docs   : https://office-api.musyan.id/api/docs"
     ;;
   migrate)
     run_migration

@@ -133,7 +133,7 @@ export function IntegrationsModal() {
   }
 
   const currentChannelMeta = CHANNELS.find((c) => c.id === channel)!
-  const githubWebhookUrl = `https://office-api.musyan.my.id/api/v1/office/integrations/github/webhook?companyId=${currentOfficeId}`
+  const githubWebhookUrl = `https://office-api.musyan.id/api/v1/office/integrations/github/webhook?companyId=${currentOfficeId}`
 
   return (
     <Modal title="Pusat Integrasi Eksternal & Notifikasi Webhook" onClose={close}>

@@ -13,7 +13,7 @@ export function IdeIntegrationModal() {
 
   const close = () => set({ ideModalOpen: false })
   const token = getToken() || '<TOKEN_SESI_ANDA>'
-  const sseEndpoint = 'https://office-api.musyan.my.id/api/v1/office/mcp/server/sse'
+  const sseEndpoint = 'https://office-api.musyan.id/api/v1/office/mcp/server/sse'
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text).then(() => {
