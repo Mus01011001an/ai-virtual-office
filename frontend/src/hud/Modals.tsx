@@ -69,7 +69,7 @@ export function NewOfficeModal() {
           {isProvisionOther && (
             <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
               <Field label="Nama SuperAdmin Klien"><input className={inputCls} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder="mis. John Doe" /></Field>
-              <Field label="Email SuperAdmin Klien"><input type="email" className={inputCls} value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} placeholder="client.owner@musyan.my.id" /></Field>
+              <Field label="Email SuperAdmin Klien"><input type="email" className={inputCls} value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} placeholder="client.owner@perusahaan.com" /></Field>
               <Field label="Password Sementara"><input type="password" className={inputCls} value={ownerPassword} onChange={(e) => setOwnerPassword(e.target.value)} placeholder="Minimal 8 karakter" /></Field>
             </div>
           )}
